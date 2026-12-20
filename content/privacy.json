@@ -1,0 +1,47 @@
+{
+  "title": "LoopBatch Privacy Policy | Audio and Account Data",
+  "description": "Read what stays in your browser, what sign-in and checkout providers handle, and how to request access or deletion.",
+  "h1": "LoopBatch Privacy Policy",
+  "heroText": "LoopBatch is an independent site run by its owner. This policy covers the private preview.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "audio",
+      "title": "Audio and settings",
+      "body": "Your browser processes files, names and tempo settings locally for the check you request. LoopBatch doesn’t upload your audio or keep those inputs after the task; anything you save yourself stays under your control."
+    },
+    {
+      "id": "records",
+      "title": "Accounts and messages",
+      "body": "LoopBatch uses the following information to provide the services you request.",
+      "items": [
+        {
+          "title": "Sign-in",
+          "body": "The sign-in provider processes your email to verify your identity. LoopBatch uses your account email for access, purchases, receipts and related notices while your account is open and deletes it on request after closure."
+        },
+        {
+          "title": "Test orders",
+          "body": "PayPal Sandbox handles and retains checkout details under its own policies. LoopBatch keeps the order record to verify and restore Pro access, never your payment credentials."
+        },
+        {
+          "title": "Support",
+          "body": "The site stores form messages and reply details for the owner to handle your request."
+        },
+        {
+          "title": "Site activity",
+          "body": "Only sign-in and checkout need cookies; see the [cookie policy](/cookies/) for how to clear them."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "Your data rights",
+      "body": "[Contact the owner](/contact/) to request a copy, correction or deletion of your records or to close your account. Any stronger protections under your local law still apply."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "LoopBatch Privacy Policy"
+  }
+}

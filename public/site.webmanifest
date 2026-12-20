@@ -1,0 +1,16 @@
+{
+  "name": "LoopBatch",
+  "short_name": "LoopBatch",
+  "description": "Detect WAV and MP3 tempo in your browser, check half or double BPM, and preview a filename that uses your chosen tempo.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

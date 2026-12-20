@@ -1,0 +1,839 @@
+{
+  "title": "Audio BPM Calculator | LoopBatch",
+  "description": "Detect WAV and MP3 tempo in your browser, check half or double BPM, and preview a filename that uses your chosen tempo.",
+  "brandName": "LoopBatch",
+  "domain": "loopbatch.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Free Audio BPM Calculator for Loops | LoopBatch",
+    "description": "Use this free audio BPM calculator to check a WAV or MP3 loop, review tempo confidence and preview a filename with the BPM you choose.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "BPM Calculator",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "73eaf8d2d37297e6198f515015333ff2416fb20e5fe6416230ad87b2d046fd3e",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:b28bb26df8437544282aa32f911c38bb6ec706e6daf03cdb223344e6e630fe30",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/batch/",
+    "contentKey": "batch",
+    "title": "Batch Rename Audio Files by BPM | LoopBatch",
+    "description": "See how confirmed tempos become pack filenames, how duplicate names get suffixes and how to trace a renamed copy back to its source.",
+    "index": false,
+    "canonical": "/batch/",
+    "navLabel": "Batch Rename",
+    "role": "feature",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/batch/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "e7ad15ba560d2f1db9168ad4d569c4fd5152a6875f40ac293023f8ccf0b37e50",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:b8a051b8f25b2c996bc22d16b90f9cb4916f07d7a8c89f88df04e44ba811a0f5",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "LoopBatch Pro Pricing | Free vs Pro",
+    "description": "Compare LoopBatch Pro pricing with Free for single loops and sample packs. PayPal Sandbox only, with no real charge or batch downloads.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "3fb4e0878ea864a8f42f1dacaa8609b7fb430af30e429fa6623165e0f083a507",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:d8276e7bfa942092f3bcba134d7662bec7e731db2a59663427035c2ebc8c1486",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "LoopBatch Contact | Tempo and Account Support",
+    "description": "Report an unexpected tempo, suggest a naming feature or ask about a sandbox order or account data.",
+    "index": false,
+    "canonical": "/contact/",
+    "navLabel": "LoopBatch Contact | Tempo and Account Support",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "7e0695dad9f1e298fd73072e7a34ad2b90f3168d9b07fafdb69710671a12dcb1",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:d9592d59dea90b9136477656fea598cc5fef954a9745c0a554d6aeff1dd3961a",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "LoopBatch Privacy Policy | Audio and Account Data",
+    "description": "Read what stays in your browser, what sign-in and checkout providers handle, and how to request access or deletion.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "LoopBatch Privacy Policy | Audio and Account Data",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "327dc74dbf519e942c78799f0879f6692ec6970b1bc3d8a48a5bba3e7df8406a",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:0bc26e77617ce8e29d7f2fa1d0b14f9a04839e229ba1b4f23e332dc6bf3b428e",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "LoopBatch Terms of Use",
+    "description": "Check your rights to distribute loops and review tempo labels before sharing a sample pack made with LoopBatch.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "LoopBatch Terms of Use",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "a7d49aed394fad3c4266f9cbf2a367e3e0d6cfaf5f16592577e19743d67068a8",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:94f34487fbd8f3fad645bce933bcd41d2bb2bc3cd86d045060cae60087b3c151",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "LoopBatch Cookies and Site Data",
+    "description": "Find and clear LoopBatch site data in your browser and see how that differs from managing audio files on your device.",
+    "index": false,
+    "canonical": "/cookies/",
+    "navLabel": "LoopBatch Cookies and Site Data",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "2feb2abb1624664b16a62051d00e96ad9b51ec68cff285270ed8ead3149aa605",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:2e7cffca1312647b56c6740d815ca49594c8e7256858d387e8a5d560c705d8ca",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "LoopBatch Refunds and Cancellations",
+    "description": "LoopBatch uses PayPal Sandbox in this private preview. See what a test payment means and how to report a problem with Pro access.",
+    "index": false,
+    "canonical": "/refund/",
+    "navLabel": "LoopBatch Refunds and Cancellations",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "51c9d9bec1ab6e585cadd89dc5fed3f0a24292d3354764d053adc8f9f1305f5e",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:8a5a86217732514991c1330c56b306ebe5bab58d5c808d3e60c9c589aa787906",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-20"
+  }
+],
+  "nav": [
+  {
+    "label": "BPM Calculator",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  },
+  {
+    "label": "Batch Rename",
+    "href": "/batch/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#ffffff",
+  "surface": "#fff6bb",
+  "text": "#073b35",
+  "accent": "#00604e",
+  "font": "system-ui, sans-serif"
+},
+  "visual": {
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "responsive",
+  "motionMotifs": [],
+  "typeScale": 1.24,
+  "headingWeight": 800,
+  "headingCase": "none",
+  "contentMeasure": 80,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#ffffff",
+    "surface": "#fff6bb",
+    "text": "#073b35",
+    "accent": "#00604e",
+    "secondary": "#ffda32",
+    "gradient": {
+      "angle": 195,
+      "from": "#e0ecea",
+      "to": "#b3cfca"
+    },
+    "font": "'DM Sans', sans-serif",
+    "headingFont": "'Bricolage Grotesque', sans-serif"
+  },
+  "variantDefaults": {},
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1,
+      "section": 1
+    },
+    "textureOpacity": 0
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Which beat counts?",
+    "lede": "Use this free audio BPM calculator to put the tempo you confirm into a filename preview."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "hero"
+      },
+      {
+        "type": "tool",
+        "variant": "速度插段随确认值落入名称",
+        "source": "tool",
+        "capability": "loop-tempo"
+      },
+      {
+        "type": "prose",
+        "source": "interpret"
+      },
+      {
+        "type": "steps",
+        "source": "example"
+      },
+      {
+        "type": "faq",
+        "source": "faq"
+      },
+      {
+        "type": "prose",
+        "source": "pack"
+      },
+      {
+        "type": "actions",
+        "source": "return"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/batch/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "actions"
+        },
+        {
+          "type": "prose",
+          "source": "batch-review"
+        },
+        {
+          "type": "steps",
+          "source": "name-preview"
+        },
+        {
+          "type": "media",
+          "source": "name-preview"
+        },
+        {
+          "type": "steps",
+          "source": "export-manifest"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "cards",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "source": "comparison",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "actions",
+          "variant": "真实联系表单与发送状态"
+        },
+        {
+          "type": "prose",
+          "source": "details"
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "audio"
+        },
+        {
+          "type": "prose",
+          "source": "records"
+        },
+        {
+          "type": "prose",
+          "source": "rights"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "tempo"
+        },
+        {
+          "type": "prose",
+          "source": "export"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "inspect"
+        },
+        {
+          "type": "prose",
+          "source": "clear"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "renewal"
+        },
+        {
+          "type": "prose",
+          "source": "access"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "tool",
+          "variant": "速度插段随确认值落入名称",
+          "source": "tool",
+          "capability": "loop-tempo"
+        },
+        {
+          "type": "prose",
+          "source": "interpret"
+        },
+        {
+          "type": "steps",
+          "source": "example"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "prose",
+          "source": "pack"
+        },
+        {
+          "type": "actions",
+          "source": "return"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "loop-tempo",
+    "title": "Audio BPM Calculator",
+    "jtbd": "Analyze a local WAV or MP3 loop to estimate BPM and confidence, show half and double tempo choices, and preview a filename using the user's confirmed or manually entered BPM.",
+    "inputs": [
+      {
+        "id": "audio",
+        "kind": "file",
+        "label": "Choose audio file",
+        "required": true,
+        "typical": {
+          "kind": "instrumental",
+          "profile": "4–32 秒鼓循环，WAV 或 MP3，约 0.1–6 MB"
+        }
+      },
+      {
+        "id": "bpm",
+        "kind": "number",
+        "label": "Confirm or manually enter BPM",
+        "help": "[data-bpm]"
+      },
+      {
+        "id": "beats",
+        "kind": "number",
+        "label": "Beats"
+      },
+      {
+        "id": "seconds",
+        "kind": "number",
+        "label": "Seconds"
+      }
+    ],
+    "output": {
+      "label": "Filename preview",
+      "description": "保留估值、Confidence、半倍和双倍，确认后原文件主名加下划线、速度、BPM 与原扩展名；辅助显示每秒拍数及每分钟拍数。"
+    },
+    "acceptance": [
+      {
+        "id": "edit-loop",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "120 BPM"
+          },
+          {
+            "kind": "contains",
+            "value": "Confidence"
+          },
+          {
+            "kind": "contains",
+            "value": "240 BPM"
+          },
+          {
+            "kind": "contains",
+            "value": "_91.5BPM.wav"
+          }
+        ],
+        "actions": [
+          {
+            "do": "wait-for",
+            "target": "[data-bpm]",
+            "attr": "data-state",
+            "value": "ready",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "click",
+            "target": "[data-half]"
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-name]",
+            "contains": "_60BPM.wav"
+          },
+          {
+            "do": "type",
+            "target": "[data-bpm]",
+            "text": "91.5"
+          },
+          {
+            "do": "click",
+            "target": "Confirm BPM"
+          }
+        ],
+        "files": {
+          "audio": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "本机解码与确定性分析，不发送文件、名称或速度。"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Analyze a local WAV or MP3 loop to estimate BPM and confidence, show half and double tempo choices, and preview a filename using the user's confirmed or manually entered BPM."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in","live_payment_keys"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "6d5518327834834e772a08feebdcdefb0e80ee6403d012805597cad4fc20c3dc",
+  "assetPlan": [
+  {
+    "path": "/images/entities/files-per-export-batch.svg",
+    "subject": "Files per export batch",
+    "purpose": "",
+    "alt": "Files per export batch",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Files per export batch",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/template-scope.svg",
+    "subject": "Template scope",
+    "purpose": "",
+    "alt": "Template scope",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Template scope",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/collision-protection.svg",
+    "subject": "Collision protection",
+    "purpose": "",
+    "alt": "Collision protection",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "Collision protection",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/zip-of-byte-identical-copies.svg",
+    "subject": "ZIP of byte-identical copies",
+    "purpose": "",
+    "alt": "ZIP of byte-identical copies",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "ZIP of byte-identical copies",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/csv-manifest.svg",
+    "subject": "CSV manifest",
+    "purpose": "",
+    "alt": "CSV manifest",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "CSV manifest",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#ffffff;--surface:#fff6bb;--surface-alt:#ffda32;--text:#073b35;--accent:#00604e;--on-accent:#ffffff;--line:#38635b;--radius:18px}body{background:var(--background);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.55}h1,h2,h3,[data-name]{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;font-weight:800}header,.ss-hero,mark{background:var(--surface-alt);color:var(--text)}.ss-tool{background:var(--surface);border-radius:var(--radius)}.ss-drop{border:2px dashed var(--line);border-radius:12px;background:var(--surface)}.ss-drop.is-over{border-style:solid;background:#c2f4db}button,input,select,textarea,.ss-secondary{font:inherit;color:var(--text);background:white;border:2px solid var(--line);border-radius:10px;transition:background-color .14s,transform .1s}button,a,summary{cursor:pointer;font-weight:700}a,summary{color:inherit;text-underline-offset:.2em}button:hover,input:hover,select:hover,textarea:hover,.ss-secondary:hover{outline:2px solid var(--accent)}button:active,.ss-secondary:active{background:#afe6d2;transform:translateY(2px)}.ss-primary{color:white;background:var(--accent);border-color:var(--accent)}.ss-primary:hover{background:#004638}.ss-primary:active{background:#002f27}:focus-visible{outline:3px solid currentColor;outline-offset:4px}.ss-primary:focus-visible{outline-color:var(--text)}button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled=true]{opacity:.56;cursor:not-allowed}a:hover,summary:hover{text-decoration:underline 3px}output,td{font-variant-numeric:tabular-nums}[data-name]{overflow-wrap:anywhere;animation:settle .16s ease-out}footer{background:var(--text);color:white}@keyframes settle{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "loop-tempo"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap"],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Loops",
+    "links": [
+      {
+        "label": "BPM Calculator",
+        "href": "/"
+      },
+      {
+        "label": "Batch Rename",
+        "href": "/batch/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "Support",
+    "links": [
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      },
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refund/"
+      }
+    ]
+  }
+],
+  "footerNote": "LoopBatch is an independent site run by its owner."
+}

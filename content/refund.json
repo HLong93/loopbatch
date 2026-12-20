@@ -1,0 +1,24 @@
+{
+  "title": "LoopBatch Refunds and Cancellations",
+  "description": "LoopBatch uses PayPal Sandbox in this private preview. See what a test payment means and how to report a problem with Pro access.",
+  "h1": "Refunds and cancellations",
+  "heroText": "This private preview uses PayPal Sandbox only. Test payments move no real money, so there’s nothing to refund.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "renewal",
+      "title": "No automatic renewal",
+      "body": "The [Pro price](/pricing/) is $4.99 once. There’s no subscription to cancel."
+    },
+    {
+      "id": "access",
+      "title": "Missing Pro access",
+      "body": "If checkout shows success but batch export stays locked, use the [contact form](/contact/) to report the test time, time zone and exact message you saw. Leave out passwords and payment details."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "LoopBatch Refunds and Cancellations"
+  }
+}

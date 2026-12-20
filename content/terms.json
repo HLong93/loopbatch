@@ -1,0 +1,24 @@
+{
+  "title": "LoopBatch Terms of Use",
+  "description": "Check your rights to distribute loops and review tempo labels before sharing a sample pack made with LoopBatch.",
+  "h1": "Terms of use",
+  "heroText": "Use LoopBatch only with audio you have permission to process. Before sharing a sample pack, check that your license allows redistribution of individual loops, even if it allows use in a finished track.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "tempo",
+      "title": "Your tempo labels",
+      "body": "You’re responsible for the BPM you publish. Even with high confidence, the [audio BPM calculator](/) may suggest 75 BPM when your project counts in double time at 150 BPM."
+    },
+    {
+      "id": "export",
+      "title": "Before sharing a pack",
+      "body": "Check the filename preview for each loop and make sure your naming template distinguishes different takes. The [batch rename](/batch/) ZIP export preserves the original audio bytes, so changing a tempo label won’t change playback speed."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "LoopBatch Terms of Use"
+  }
+}

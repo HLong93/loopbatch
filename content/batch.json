@@ -1,0 +1,74 @@
+{
+  "title": "Batch Rename Audio Files by BPM | LoopBatch",
+  "description": "See how confirmed tempos become pack filenames, how duplicate names get suffixes and how to trace a renamed copy back to its source.",
+  "h1": "Batch Rename Audio Files by BPM",
+  "heroText": "Here’s how Pro would name a sample pack. This private preview illustrates the workflow without generating downloads.",
+  "ctas": [
+    {
+      "label": "Check one file",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "batch-review",
+      "title": "Review the takes",
+      "body": "Imagine two percussion takes, RimDry.wav and RimRoom.wav, recorded in the same session. Before grouping them, check that each uses the tempo you confirmed rather than the first estimate.",
+      "items": [
+        {
+          "title": "Dry take",
+          "body": "Use the close microphone track as your reference. Its sharp attacks mark the downbeats at 96 BPM."
+        },
+        {
+          "title": "Room take",
+          "body": "The quieter recording might suggest a slower count. Line up the starts in your session and check that both takes still agree at the last bar."
+        }
+      ]
+    },
+    {
+      "id": "name-preview",
+      "title": "Spot duplicate names",
+      "body": "A naming template that keeps only the instrument and tempo would give both takes the same destination. Here’s how a numeric suffix would keep the second copy from replacing the first.",
+      "steps": [
+        {
+          "title": "Choose the pattern",
+          "body": "For this example, put Rim first, followed by an underscore and the confirmed tempo. That groups the two recordings together when someone sorts the folder alphabetically."
+        },
+        {
+          "title": "Check import order",
+          "body": "With the dry take first, the proposed names might be Rim_96.wav and Rim_96_2.wav. Reverse the order and the dry recording would get the suffix instead."
+        },
+        {
+          "title": "Decide what to keep",
+          "body": "If microphone position matters more than a short name, keep Dry and Room in the names so a collaborator can tell the takes apart by ear and by sight."
+        }
+      ]
+    },
+    {
+      "id": "export-manifest",
+      "title": "Trace a renamed file",
+      "body": "The Pro ZIP export would contain renamed copies with the original audio bytes intact. The CSV manifest is a spreadsheet you can use to match old names to new ones.",
+      "steps": [
+        {
+          "title": "Start with the request",
+          "body": "Suppose a collaborator asks for the source of the second rim sound. Search the new-name column for the exact filename they sent, including its suffix and extension."
+        },
+        {
+          "title": "Follow the row",
+          "body": "Read across to the original name. In the first ordering above, you would reopen RimRoom.wav in your session rather than guessing which microphone you used."
+        },
+        {
+          "title": "Check the handoff",
+          "body": "Compare each listed destination with the unpacked folder. A missing match is a reason to check for a skipped copy before sharing the pack."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LoopBatch",
+    "description": "Sample pack naming example for confirmed tempos."
+  }
+}
