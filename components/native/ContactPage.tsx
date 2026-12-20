@@ -8,7 +8,7 @@ export default function ContactPage({config,content,route}:NativeRouteProps){ret
 <Section title={content.h1} level={1} band aside={<Message/>}><p><Copy text={content.heroText||''}/></p></Section>
 {content.sections.map((s,i)=><Section id={s.id} key={s.id} title={s.title} >
 {s.body&&<p><Copy text={s.body}/></p>}
-{s.items&&<Points items={s.items}/>}{s.steps&&<Points items={s.steps} ordered/>}
+{s.items&&<Points items={s.items.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}{s.steps&&<Points items={s.steps.map(({title,body})=>({title,text:<Copy text={body}/>}))} ordered/>}
 {i===content.sections.length-1&&<p><a href="/">{t.tool}</a></p>}
 </Section>)}
 </main><SiteFooter config={config}/></>}

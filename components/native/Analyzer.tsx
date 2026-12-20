@@ -32,7 +32,7 @@ export default function Analyzer(){
  {working?<progress max={3} value={stage} aria-label={t.run}/>:!file&&<p>{t.local}</p>}
  {result&&<div className="reading" data-tool-output="filename" aria-live="polite">
  <strong className="figure">{result.bpm||''} {result.bpm?t.unit:''}</strong><p>{result.bpm?result.strong?t.high:t.low:t.none}</p>
- <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button aria-describedby={`tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{base*scale} {t.unit}</span></div>)}</div>
+ <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button id={`scale-${i}`} aria-labelledby={`scale-${i} tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{`${base*scale} ${t.unit}`}</span></div>)}</div>
  <label>{t.manual}<input name="bpm" data-tool-input="bpm" data-bpm data-state="ready" type="number" step="any" value={text} onChange={e=>{confirm(false);edit(e.target.value)}}/></label>
  {n>0&&isFinite(n)?<div>{confirmed?t.done:t.preview}<output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
  </div>}

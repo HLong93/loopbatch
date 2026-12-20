@@ -26,13 +26,14 @@ export async function api(req,env){
  const key=await digest(JSON.stringify([ip,email.toLowerCase(),message.replace(/\s+/g,' ')])),now=Date.now()
  if(await db.prepare('SELECT id FROM shipsite_contact_messages WHERE dedupe_hash=? AND created_at>?').bind(key,now-300000).first())return json({ok:true},201)
  if(over('short'+ip,5,600000)||over('day'+ip,20,86400000))return error('rate_limited',429)
- await db.prepare('INSERT INTO shipsite_contact_messages(id,name,email,subject,message,dedupe_hash,created_at) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shipsite_contact_messages WHERE dedupe_hash=? AND created_at>?)').bind(crypto.randomUUID(),name,email,subject,message,key,now,key,now-300000).run()
+ await db.prepare('INSERT INTO shipsite_contact_messages(id,name,email,subject,message,dedupe_hash,created_at,path,payload) SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shipsite_contact_messages WHERE dedupe_hash=? AND created_at>?)').bind('msg_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,email,subject,message,key,now,'/contact/',JSON.stringify({name,email,message}),key,now-300000).run()
  return json({ok:true},201)
  }
  if(over('events'+(h.get('x-shipsite-qa-visit')||ip),180,60000))return error('rate_limited',429)
  const {name,path}=b
  if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
  const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
+ if(name==="page_view"&&b.props?.entrance===true)props.entrance=true
  if(h.has('x-shipsite-qa-visit')||h.get('x-shipsite-probe')==='1')props.probe=1
  await db.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind('evt_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,path,JSON.stringify(props),new Date().toISOString(),'').run()
  return json({ok:true})
