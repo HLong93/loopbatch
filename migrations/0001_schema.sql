@@ -1,0 +1,15 @@
+CREATE TABLE users(id TEXT PRIMARY KEY,google_sub TEXT NOT NULL UNIQUE,email TEXT NOT NULL,created_at INTEGER NOT NULL);
+CREATE TABLE auth_states(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,nonce TEXT NOT NULL,pkce_verifier TEXT NOT NULL,plan TEXT CHECK(plan IS NULL OR plan='pro'),expires_at INTEGER NOT NULL);
+CREATE INDEX auth_expiry ON auth_states(expires_at);
+CREATE TABLE sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,kind TEXT NOT NULL CHECK(kind IN ('login','buyer')),expires_at INTEGER NOT NULL);
+CREATE INDEX sessions_owner ON sessions(user_id,kind);
+CREATE INDEX sessions_expiry ON sessions(expires_at);
+CREATE TABLE orders(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),provider_order_id TEXT UNIQUE,capture_id TEXT UNIQUE,merchant_id TEXT,return_state_hash TEXT UNIQUE,plan TEXT NOT NULL CHECK(plan='pro'),amount_cents INTEGER NOT NULL CHECK(amount_cents=499),currency TEXT NOT NULL CHECK(currency='USD'),status TEXT NOT NULL CHECK(status IN ('creating','pending','capturing','completed','cancelled','failed','refunded','reversed')),verified_events TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(verified_events)),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+CREATE INDEX orders_owner ON orders(user_id,created_at);
+CREATE TABLE plans(user_id TEXT PRIMARY KEY REFERENCES users(id),order_id TEXT NOT NULL UNIQUE REFERENCES orders(id),tier TEXT NOT NULL CHECK(tier='pro'),active INTEGER NOT NULL CHECK(active IN (0,1)),updated_at INTEGER NOT NULL);
+CREATE TABLE rate_limits(bucket TEXT PRIMARY KEY,hits INTEGER NOT NULL,expires_at INTEGER NOT NULL);
+CREATE INDEX limits_expiry ON rate_limits(expires_at);
+CREATE TABLE shipsite_contact_messages(id TEXT PRIMARY KEY,name TEXT,email TEXT NOT NULL,subject TEXT,message TEXT NOT NULL,dedupe_hash TEXT NOT NULL,created_at INTEGER NOT NULL,resolved_at INTEGER);
+CREATE INDEX contact_inbox ON shipsite_contact_messages(created_at DESC);
+CREATE INDEX contact_dedupe ON shipsite_contact_messages(dedupe_hash,created_at);
+CREATE TABLE shipsite_events(id TEXT PRIMARY KEY,name TEXT,path TEXT,props TEXT,occurred_at TEXT,sid TEXT); CREATE INDEX event_time ON shipsite_events(occurred_at);

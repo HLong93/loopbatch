@@ -1,0 +1,39 @@
+const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
+const error=(error,status=400)=>json({error},status)
+const rates=new Map()
+function over(key,limit,ms){const now=Date.now(),times=(rates.get(key)||[]).filter(t=>t>now-ms);if(times.length>=limit)return true; times.push(now);if(rates.size>5000)rates.delete(rates.keys().next().value);rates.set(key,times);return false}
+async function digest(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('')}
+export async function api(req,env){
+ const {pathname:p,origin}=new URL(req.url),h=req.headers,db=env.DB
+ if(req.method==='POST'&&h.get('origin')&&h.get('origin')!==origin)return error('invalid_origin',403)
+ if(p==='/api/auth/config')return json({sign_in_ready:false})
+ if(p==='/api/auth/me')return json({user:null,plan:'free'})
+ if(p==='/api/auth/logout'&&req.method==='POST')return json({ok:true})
+ if(p==='/api/auth/google/start'||p==='/api/auth/google/callback')return error('api_key_missing',503)
+ if(p==='/api/pay/status')return json({ready:false,keysBound:false,mode:'setup',project:env.SHIPSITE_PROJECT_ID,products:[]})
+ if(p==='/api/pay/plan')return json({plan:'free',active:false,plans:{free:{files:1},pro:{files:50}}})
+ if(p==='/api/pay/webhook')return error('invalid_signature',400)
+ if(['/api/pay/return','/api/pay/portal','/api/pay/checkout'].includes(p))return error('sales_paused',403)
+ if(req.method!=='POST'||!['/api/_site/events','/api/_site/contact'].includes(p))return error('not_found',404)
+ const ip=h.get('cf-connecting-ip')||'local',raw=await req.text();if(raw.length>20000)return error('payload_too_large',413)
+ let b;try{b=JSON.parse(raw)}catch{return error('invalid_input')}
+ if(!b||typeof b!=='object')return error('invalid_input')
+ if(p==='/api/_site/contact'){
+ if(h.get('origin')!==origin)return error('invalid_origin',403)
+ const clean=k=>typeof b[k]==='string'?b[k].trim():''
+ const email=clean('email'),message=clean('message'),name=clean('name'),subject=clean('subject')
+ if(!/^\S+@[^@\s]+\.\S+$/.test(email)||email.length>254||!message||message.length>4000||name.length>100||subject.length>160)return error('invalid_input')
+ const key=await digest(JSON.stringify([ip,email.toLowerCase(),message.replace(/\s+/g,' ')])),now=Date.now()
+ if(await db.prepare('SELECT id FROM shipsite_contact_messages WHERE dedupe_hash=? AND created_at>?').bind(key,now-300000).first())return json({ok:true},201)
+ if(over('short'+ip,5,600000)||over('day'+ip,20,86400000))return error('rate_limited',429)
+ await db.prepare('INSERT INTO shipsite_contact_messages(id,name,email,subject,message,dedupe_hash,created_at) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM shipsite_contact_messages WHERE dedupe_hash=? AND created_at>?)').bind(crypto.randomUUID(),name,email,subject,message,key,now,key,now-300000).run()
+ return json({ok:true},201)
+ }
+ if(over('events'+(h.get('x-shipsite-qa-visit')||ip),180,60000))return error('rate_limited',429)
+ const {name,path}=b
+ if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
+ const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
+ if(h.has('x-shipsite-qa-visit')||h.get('x-shipsite-probe')==='1')props.probe=1
+ await db.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind('evt_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,path,JSON.stringify(props),new Date().toISOString(),'').run()
+ return json({ok:true})
+}

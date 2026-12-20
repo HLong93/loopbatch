@@ -1,0 +1,5 @@
+'use client'
+import {useState} from 'react'
+import {support as t} from '@/lib/ui-strings'
+export default function Message(){const [status,set]=useState('');return <form className="message" data-shipsite-contact onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;set(t.pending);try{const r=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!r.ok||!(await r.json()).ok)throw Error();set(t.ok);form.reset()}catch{set(t.error)}}}>
+<label>{t.email}<input type="email" name="email" maxLength={254} required/></label><label>{t.message}<textarea name="message" rows={6} maxLength={4000} required/></label><button className="ss-primary" disabled={status===t.pending}>{status===t.pending?t.pending:t.submit}</button><p data-shipsite-status role="status" aria-live="polite">{status}</p></form>}

@@ -43,3 +43,29 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+.ss-drop[data-over]{background:#c2f4db;border-style:solid}
+.ss-drop:focus-within .ss-file{outline:3px solid var(--text);outline-offset:4px}
+.ss-file input{cursor:pointer}
+.ss-drop strong,output{overflow-wrap:anywhere}
+.ss-drop strong{font-size:1.25rem}
+.ss-tool details summary{text-decoration:underline;text-align:center;padding:8px}
+.ss-tool input:not([type=file]),textarea{display:block;min-height:46px;padding:8px 12px;width:100%;margin:6px auto}
+.ss-tool label:not(.ss-file){display:block;max-width:26rem;margin:12px auto;font-weight:700}
+.choices{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.choices button{padding:8px 14px;min-height:44px}
+.choices button[aria-pressed=true]{background:var(--text);color:white}
+.ss-tool output{display:block;font-size:clamp(20px,3vw,36px);font-weight:800}
+.ss-tool [data-tool-output]{text-align:center;animation:settle .2s ease-out}
+.ss-tool [role=alert]{color:#892110;text-align:center;font-weight:bold}
+.ss-tool [aria-disabled=true]{opacity:1;background:#64897a;color:#fff;border-color:#64897a}
+.ss-tool progress{width:100%;accent-color:var(--accent)}
+.ss-tool:has([data-bpm]) .ss-drop{min-height:0;padding:10px}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+header a,footer a{display:inline-flex;gap:8px;align-items:center;min-height:40px}
+header a[aria-current=page]{text-decoration:underline}
+main p a{text-decoration:underline}
+footer a{color:white}
+@font-face{font-family:'DM Sans Variable';font-weight:100 900;font-display:swap;src:url('/fonts/dm-sans-latin-wght-normal.woff2')}
+@font-face{font-family:'Bricolage Grotesque Variable';font-weight:200 800;font-display:swap;src:url('/fonts/bricolage-grotesque-latin-wght-normal.woff2')}
+
+.inside h1{font-size:clamp(42px,6vw,84px);line-height:1.04;text-wrap:balance}.inside p a,.contents a{text-decoration:underline;text-underline-offset:4px}.contents,.message,.message label,.tiers article{display:grid;gap:16px}.contents,.message,.tiers article{background:white;border-radius:20px;padding:clamp(18px,3vw,40px)}.message input,.message textarea{border:2px solid var(--line);border-radius:10px;padding:12px;width:100%}.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}.tiers article{background:var(--surface)}.tiers article:last-child{background:var(--surface-alt)}.tiers h3{font-size:32px}.tiers a{align-self:end}.inside table{width:100%;text-align:left}.inside :is(th,td){padding:14px}.inside th,.inside tr:nth-child(even){background:var(--surface)}

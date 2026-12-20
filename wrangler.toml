@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-85053277-b7f-loopbatch.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_85053277-b7f"
 
 [env.preview]
 name = "loopbatch-preview"
@@ -41,6 +42,7 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-85053277-b7f-loopbatch.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_85053277-b7f"
 
 [env.production]
 name = "loopbatch"
@@ -61,3 +63,12 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-85053277-b7f-loopbatch.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_85053277-b7f"
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "loopbatch-preview"
+database_id = "6e74c046-26b2-4eba-9e77-fcf97f487fe7"
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "loopbatch-production"
+database_id = "592310b2-18f2-476d-be2b-8d7faeae7b4f"

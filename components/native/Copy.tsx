@@ -1,0 +1,1 @@
+export function Copy({text}:{text:string}){return <>{text.split(/(\[[^\]]+\]\([^)]+\))/g).map((part,i)=>{const m=part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);return m?<a key={i} href={m[2]}>{m[1]}</a>:part})}</>}

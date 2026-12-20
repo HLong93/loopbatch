@@ -1,24 +1,25 @@
 {
-  "title": "LoopBatch Cookies and Site Data",
-  "description": "Find and clear LoopBatch site data in your browser and see how that differs from managing audio files on your device.",
-  "h1": "Cookies and site data",
-  "heroText": "Cookies are small records your browser stores for websites. When you analyze a WAV or MP3 loop in LoopBatch, the audio stays on your device.",
+  "title": "Cookie Policy — LoopBatch",
+  "description": "Cookie Policy for LoopBatch: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for LoopBatch. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "inspect",
-      "title": "Check stored data",
-      "body": "Open your browser’s privacy settings and look for cookies and site data. Search for the address in this tab to see what your browser lists for LoopBatch."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "clear",
-      "title": "Clear this site’s data",
-      "body": "Select the matching site entry to remove its stored data without clearing other sites. This won’t delete files in your downloads folder or messages you’ve sent through the [contact form](/contact/)."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "LoopBatch Cookies and Site Data"
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-20"
   }
 }

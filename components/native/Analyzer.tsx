@@ -1,0 +1,40 @@
+'use client'
+import {useState,useRef} from 'react'
+import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
+import {tempo} from '@/lib/tempo'
+import {loopWords as t} from '@/lib/ui-strings'
+export default function Analyzer(){
+ const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{file:File,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
+ const [confirmed,confirm]=useState(false)
+ const input=useRef<HTMLInputElement>(null),job=useRef(0)
+ async function analyze(f=file){
+ if(!f){input.current?.focus();return}
+ const id=++job.current;setFile(f);fail('');set(1)
+ try{
+ await new Promise(r=>setTimeout(r,40));if(!/\.(wav|mp3)$/i.test(f.name))throw Error()
+ const bytes=await f.arrayBuffer(),context=new OfflineAudioContext(1,1,22050)
+ const header=new TextDecoder().decode(bytes.slice(0,44))
+ const empty=header.startsWith('RIFF')&&header.slice(8,12)==='WAVE'&&header.slice(36,40)==='data'&&new DataView(bytes).getUint32(40,true)===0
+ const data=empty?null:await context.decodeAudioData(bytes);if(id!==job.current)return
+ set(2);await new Promise(r=>setTimeout(r,40));if(id!==job.current)return
+ const reading=data?tempo(data):{bpm:0,strong:false};confirm(false);show({file:f,...reading});edit(String(reading.bpm||120));set(3)
+ }catch{if(id===job.current){set(0);fail(t.error)}}
+ }
+ function pick(files:FileList|null){if(files?.length===1)void analyze(files[0]);else if(files?.length)fail(t.many)}
+ const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
+ return <div data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={working?'working':error?'error':result?'result':'idle'} error="decode">
+ <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
+ <Dropzone over={over} choose={file?t.change:t.choose} file={<input type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
+ {!file&&<svg width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
+ {error&&<p role="alert">{error}</p>}
+ {stage!==3&&<PrimaryAction aria-disabled={!file||working} data-tool-action="run" onClick={()=>!working&&analyze()}>{working?stage===1?t.wait:t.count:file?t.run:t.start}</PrimaryAction>}
+ {working?<progress max={3} value={stage} aria-label={t.run}/>:!file&&<p>{t.local}</p>}
+ {result&&<div className="reading" data-tool-output="filename" aria-live="polite">
+ <strong className="figure">{result.bpm||''} {result.bpm?t.unit:''}</strong><p>{result.bpm?result.strong?t.high:t.low:t.none}</p>
+ <div className="choices">{[.5,1,2].map((scale,i)=><button type="button" className="ss-secondary" data-half={i===0||undefined} key={scale} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]} {base*scale} {t.unit}</button>)}</div>
+ <label>{t.manual}<input name="bpm" data-tool-input="bpm" data-bpm data-state="ready" type="number" step="any" value={text} onChange={e=>{confirm(false);edit(e.target.value)}}/></label>
+ {n>0&&isFinite(n)?<div>{confirmed?t.done:t.preview}<output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
+ </div>}
+ <details><summary>{t.options}</summary><label>{t.beats}<input name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
+ </ToolFrame></div>
+}
