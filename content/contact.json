@@ -1,30 +1,30 @@
 {
   "title": "LoopBatch Contact | Tempo and Account Support",
-  "description": "Report an unexpected tempo, suggest a naming feature or ask about a sandbox order or account data.",
+  "description": "Report an unexpected tempo, suggest a naming feature or ask about your data.",
   "h1": "Contact LoopBatch",
-  "heroText": "Use the form to write to the owner. Include a reply address if you need an answer by email; there’s no fixed response time.",
+  "heroText": "Use the form to write to the owner. Enter a reply email address; there’s no fixed response time.",
   "ctas": [],
   "sections": [
     {
       "id": "details",
       "title": "What to include",
-      "body": "",
+      "body": "Choose the details that match your question.",
       "items": [
         {
           "title": "Unexpected tempo",
-          "body": "Describe the loop’s format, duration and bar count. Give the detected BPM and the value you expected."
+          "body": "Describe the format, duration and bar count. Include the estimated BPM and the tempo you expected."
         },
         {
           "title": "Feature request",
-          "body": "Show a sample input name and the name you want in your pack."
+          "body": "Show a sample filename and how you want it to look in your pack."
         },
         {
-          "title": "Pro access",
-          "body": "Include your sandbox order reference and what happened after checkout."
+          "title": "File error",
+          "body": "Tell us which browser you used and quote the message beside the file picker."
         },
         {
           "title": "Privacy or deletion",
-          "body": "Identify the account and the records you want to review, correct or delete."
+          "body": "Give the date of your earlier message and explain which records you want to review, correct or delete."
         }
       ]
     },

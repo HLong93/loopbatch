@@ -1,6 +1,6 @@
 {
   "title": "LoopBatch Pro Pricing | Free vs Pro",
-  "description": "Compare LoopBatch Pro pricing with Free for single loops and sample packs. PayPal Sandbox only, with no real charge or batch downloads.",
+  "description": "Compare free single-loop tempo checks with planned LoopBatch Pro pack features. Pro is not available for purchase.",
   "h1": "LoopBatch Pro Pricing",
   "heroText": "Checking a loop or preparing a sample pack? Compare Free with LoopBatch Pro pricing for [batch naming](/batch/).",
   "ctas": [
@@ -8,36 +8,28 @@
       "label": "Use free",
       "href": "/",
       "primary": false
-    },
-    {
-      "label": "Unlock Pro — $4.99 once",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "paypal"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Choose your plan",
-      "body": "Hosted checkout by PayPal.",
+      "body": "Single-loop checks are free. Pro is coming soon.",
       "items": [
         {
-          "title": "Free · Single loops",
+          "title": "Free for single loops",
           "body": "$0\nCheck tempo and confidence on your device.\nHalve, double or edit the BPM and preview the filename.\nOne WAV or MP3 at a time."
         },
         {
-          "title": "Pro · Sample packs · Recommended",
-          "body": "$4.99 once\nApply confirmed tempos to a naming template.\nCheck duplicate names.\nMatch renamed copies to originals.\n1 WAV or MP3 per analysis run."
+          "title": "Pro for sample packs",
+          "body": "$4.99 once\nPlanned features include a shared naming template, duplicate checks and a list matching renamed copies to the originals."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare pack features",
-      "body": "This sandbox preview records Pro access only, with no real charge, renewal or batch download.",
+      "body": "The Pro column shows planned features. Batch downloads are not available yet.",
       "table": {
         "caption": "What each plan includes",
         "columns": [
@@ -87,53 +79,30 @@
     {
       "id": "faq",
       "title": "Billing and access",
-      "body": "For account changes, [contact the owner](/contact/)."
+      "body": "For questions about naming a pack, [contact the owner](/contact/)."
     }
   ],
   "faq": [
     {
-      "question": "Which currency does checkout use?",
-      "answer": "The test order uses US dollars. Hosted checkout shows any tax."
+      "question": "Do I need an account?",
+      "answer": "No. Choose a loop and run the calculator in this tab without registering."
     },
     {
-      "question": "Can I cancel checkout?",
-      "answer": "Yes. Leave before approval and continue with Free. There’s no subscription to cancel."
+      "question": "Can I check a second file?",
+      "answer": "Yes. Use Change file after you’ve copied the first name. The next result replaces the previous one."
     },
     {
-      "question": "How do I restore Pro?",
-      "answer": "Sign back in with the account you used for the order. You don’t need to place another order for each pack."
+      "question": "Is Pro a subscription?",
+      "answer": "The planned price is a single payment in US dollars, with no renewal."
     },
     {
-      "question": "How do refunds work?",
-      "answer": "For a test order reversal, follow the [refund policy](/refund/). Reversing the order returns the account to Free."
+      "question": "Can I pay now?",
+      "answer": "No. LoopBatch isn’t taking orders or collecting payment details. You can keep using Free."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "name": "LoopBatch Pro",
-        "description": "Sandbox access only. No batch downloads.",
-        "offers": {
-          "@type": "Offer",
-          "price": "4.99",
-          "priceCurrency": "USD"
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Which currency does checkout use?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The test order uses US dollars. Hosted checkout shows any tax."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "WebPage",
+    "name": "LoopBatch Pro Pricing"
   }
 }

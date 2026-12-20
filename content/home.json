@@ -8,42 +8,34 @@
       "label": "Check my loop",
       "href": "/#tool",
       "primary": true
-    },
-    {
-      "label": "Unlock Pro — $4.99 once",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "paypal"
     }
   ],
   "sections": [
     {
       "id": "tool",
       "title": "Your original stays intact",
-      "body": "Local processing keeps your audio in your browser. LoopBatch reads a copy for tempo detection without AI or uploads, and leaves the file on disk untouched."
+      "body": "Choose one WAV or MP3 file. The browser checks the pulse locally and suggests a name with the tempo before the extension. Nothing uploads. Confirm BPM keeps the name on screen for you to use in your file manager, without changing the recording."
     },
     {
       "id": "interpret",
       "title": "Which beat counts?",
-      "body": "BPM means beats per minute. Use confidence to judge how carefully to check the estimate against your session, especially when you can hear more than one way to count the beat.",
+      "body": "BPM means beats per minute. Confidence tells you how regularly the sound repeats. Your session determines which of those repeats belongs on a beat.",
       "items": [
         {
           "title": "Strong pulse",
-          "body": "Listen for the first beat of each bar in your music software. A very regular shaker can give a convincing reading even when you would count several shakes to a beat."
+          "body": "Compare the estimate with the first beat of each bar in your music software. A steady shaker can give a confident reading even when you count several shakes to a beat."
         },
         {
           "title": "Half time",
-          "body": "If you nod along to every other detected beat, divide the estimate by two. A reading of 180 becomes 90, a useful count when the faster pulse follows the hats."
+          "body": "If you nod along to every other detected beat, choose Half. A reading of 180 becomes 90, useful when the faster pulse follows the hats."
         },
         {
           "title": "Double time",
-          "body": "If you count a beat halfway between each pair of detected hits, multiply by two. A sparse kick at 70 can sit under a bass line written at 140."
+          "body": "If you count a beat halfway between each pair of detected hits, choose Double. A sparse kick at 70 can sit under a bass line written at 140."
         },
         {
           "title": "Weak pulse",
-          "body": "A soft pad with a slow attack may have few clear beat markers. If you know the recording tempo, use manual BPM entry even when confidence is low."
+          "body": "A soft pad with a slow attack may have few clear beat markers. When confidence is unavailable, 120 is a manual starting point, not a measurement. Enter your recording tempo instead."
         }
       ]
     },
@@ -54,27 +46,27 @@
       "steps": [
         {
           "title": "Count the beats",
-          "body": "Four bars × four beats per bar gives 16 beats. Count the opening hit once and leave the next phrase’s first hit out of the total."
+          "body": "Four bars times four beats per bar gives 16 beats. Count the opening hit once and leave the next phrase’s first hit out of the total."
         },
         {
           "title": "Check the duration",
-          "body": "Divide 16 beats by 8 seconds and multiply by 60 seconds per minute. That gives 120 BPM. At the estimated rate, the same clip would fill only two bars."
+          "body": "Open Calculate from a beat count. Enter 16 beats and 8 seconds. That gives two beats per second, or 120 BPM. At the estimated rate the clip would fill only two bars."
         },
         {
           "title": "Check the name",
-          "body": "Confirm 120 and look for that number rather than 60 in the proposed name, with .wav still at the end. Changing the label does not stretch the recording."
+          "body": "Choose Double and look for Break_120BPM.wav. Keep the original take name so you can trace the loop back to your recording session."
         }
       ]
     },
     {
       "id": "faq",
       "title": "Troubleshooting loops",
-      "body": "For a reproducible problem, [report the result](/contact/) with the expected tempo."
+      "body": "If you can reproduce a problem, [report the result](/contact/) with the tempo you expected."
     },
     {
       "id": "pack",
       "title": "Naming a whole pack?",
-      "body": "See the [batch rename example](/batch/) or [compare plans](/pricing/) before testing Pro. PayPal Sandbox records test orders without real charges, renewals or batch downloads."
+      "body": "Use the [batch rename example](/batch/) as a guide while you label individual files. The [plan comparison](/pricing/) separates today’s filename previews from planned pack exports."
     },
     {
       "id": "return",

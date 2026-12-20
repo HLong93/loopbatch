@@ -1,4 +1,5 @@
 'use client'
+import {decode} from "@/lib/decode"
 import {useState,useRef} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
 import {tempo} from '@/lib/tempo'
@@ -12,10 +13,10 @@ export default function Analyzer(){
  const id=++job.current;setFile(f);fail('');set(1)
  try{
  await new Promise(r=>setTimeout(r,40));if(!/\.(wav|mp3)$/i.test(f.name))throw Error()
- const bytes=await f.arrayBuffer(),context=new OfflineAudioContext(1,1,22050)
+ const bytes=await f.arrayBuffer()
  const header=new TextDecoder().decode(bytes.slice(0,44))
  const empty=header.startsWith('RIFF')&&header.slice(8,12)==='WAVE'&&header.slice(36,40)==='data'&&new DataView(bytes).getUint32(40,true)===0
- const data=empty?null:await context.decodeAudioData(bytes);if(id!==job.current)return
+ const data=empty?null:await decode(bytes,header.startsWith("RIFF"));if(id!==job.current)return
  set(2);await new Promise(r=>setTimeout(r,40));if(id!==job.current)return
  const reading=data?tempo(data):{bpm:0,strong:false};confirm(false);show({file:f,...reading});edit(String(reading.bpm||120));set(3)
  }catch{if(id===job.current){set(0);fail(t.error)}}
@@ -36,5 +37,5 @@ export default function Analyzer(){
  {n>0&&isFinite(n)?<div>{confirmed?t.done:t.preview}<output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
  </div>}
  <details><summary>{t.options}</summary><label>{t.beats}<input name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
- </ToolFrame></div>
+ <div className="sample"><button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}))}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame></div>
 }

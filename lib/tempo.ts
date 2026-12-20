@@ -1,6 +1,6 @@
 // Positive changes in low-band and broadband energy at 200 frames/sec.
 // Compare onset envelopes at candidate beat periods and their multiples.
-export function tempo(buffer:AudioBuffer){
+export function tempo(buffer:{getChannelData:(i:number)=>Float32Array,sampleRate:number,duration:number}){
  const x=buffer.getChannelData(0), step=buffer.sampleRate/200
  const env=new Float64Array(Math.ceil(x.length/step)); let bass=0, prev=0, low=0, sum=0
  for(let i=0;i<env.length;i++){
@@ -24,7 +24,7 @@ export function tempo(buffer:AudioBuffer){
  let best=0, bpm=0
  for(let n=600;n<=2000;n++){
   const t=120000/n
-  const score=(at(t)+.65*at(2*t)+.35*at(3*t)+.3*at(4*t))*Math.exp(-.55*Math.log(n/1150)**2)
+  const score=(at(t)+.65*at(2*t)+.25*at(3*t)+.75*at(4*t))*Math.exp(-.55*Math.log(n/1150)**2)
   if(score>best){best=score;bpm=n/10}
  }
  if(Math.abs(bpm-Math.round(bpm))<.26)bpm=Math.round(bpm)

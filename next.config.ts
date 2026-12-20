@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   turbopack: {
     root: process.cwd(),
+    resolveAlias: { '@eshaz/web-worker': '@eshaz/web-worker/cjs/browser.js' },
   },
   experimental: {
     cpus: 2,

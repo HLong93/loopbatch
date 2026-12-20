@@ -1,6 +1,6 @@
 {
   "title": "LoopBatch Privacy Policy | Audio and Account Data",
-  "description": "Read what stays in your browser, what sign-in and checkout providers handle, and how to request access or deletion.",
+  "description": "Learn how LoopBatch handles local audio, support messages and anonymous activity counts.",
   "h1": "LoopBatch Privacy Policy",
   "heroText": "LoopBatch is an independent site run by its owner. This policy covers the private preview.",
   "ctas": [],
@@ -8,35 +8,27 @@
     {
       "id": "audio",
       "title": "Audio and settings",
-      "body": "Your browser processes files, names and tempo settings locally for the check you request. LoopBatch doesn’t upload your audio or keep those inputs after the task; anything you save yourself stays under your control."
+      "body": "Tempo detection, manual corrections and the filename preview run in your browser. LoopBatch doesn’t keep a library of your recordings or a history of confirmed names. If you want to keep a result, copy the name before leaving the page."
     },
     {
       "id": "records",
-      "title": "Accounts and messages",
-      "body": "LoopBatch uses the following information to provide the services you request.",
+      "title": "Messages and site activity",
+      "body": "The free calculator requires no account or payment information.",
       "items": [
         {
-          "title": "Sign-in",
-          "body": "The sign-in provider processes your email to verify your identity. LoopBatch uses your account email for access, purchases, receipts and related notices while your account is open and deletes it on request after closure."
-        },
-        {
-          "title": "Test orders",
-          "body": "PayPal Sandbox handles and retains checkout details under its own policies. LoopBatch keeps the order record to verify and restore Pro access, never your payment credentials."
-        },
-        {
           "title": "Support",
-          "body": "The site stores form messages and reply details for the owner to handle your request."
+          "body": "Sending a message stores its text and your reply email so the owner can respond. Don’t paste sensitive recording details into the contact form."
         },
         {
           "title": "Site activity",
-          "body": "Only sign-in and checkout need cookies; see the [cookie policy](/cookies/) for how to clear them."
+          "body": "Aggregate activity counts help the owner learn whether checks finish or fail. See the [cookie policy](/cookies/) for details about browser storage."
         }
       ]
     },
     {
       "id": "rights",
       "title": "Your data rights",
-      "body": "[Contact the owner](/contact/) to request a copy, correction or deletion of your records or to close your account. Any stronger protections under your local law still apply."
+      "body": "[Contact the owner](/contact/) to request a copy, correction or deletion of your records. Include the email used for your original request and its approximate date. Any stronger protections under your local law still apply."
     },
     {
       "id": "your-files",
