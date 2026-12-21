@@ -48,13 +48,13 @@
       "path": "/batch/",
       "contentKey": "batch",
       "title": "Batch Rename Audio Files by BPM | LoopBatch",
-      "description": "See how confirmed tempos become pack filenames, how duplicate names get suffixes and how to trace a renamed copy back to its source.",
-      "index": false,
+      "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+      "index": true,
       "canonical": "/batch/",
       "navLabel": "Batch Rename",
       "role": "feature",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "publicExposure": true,
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/batch/",
@@ -76,7 +76,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "LoopBatch Pro Pricing | Free vs Pro",
-      "description": "Compare LoopBatch Pro pricing with Free for single loops and sample packs. PayPal Sandbox only, with no real charge or batch downloads.",
+      "description": "Compare free single-loop checks and 3-file ZIP downloads with planned larger LoopBatch Pro batches.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -850,9 +850,8 @@
   ],
   "footerNote": "LoopBatch is an independent site run by its owner.",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in",
       "live_payment_keys"
     ]
