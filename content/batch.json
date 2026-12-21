@@ -1,8 +1,8 @@
 {
   "title": "Batch Rename Audio Files by BPM | LoopBatch",
-  "description": "See how confirmed tempos become pack filenames, how duplicate names get suffixes and how to trace a renamed copy back to its source.",
+  "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
   "h1": "Batch Rename Audio Files by BPM",
-  "heroText": "See how Pro would name a sample pack. This example shows the naming workflow. Batch downloads are not available yet.",
+  "heroText": "Free • Choose up to 3 WAV or MP3 loops, each up to 8 MB and 30 seconds. Confirm tempos to download one ZIP. Nothing uploads.",
   "ctas": [
     {
       "label": "Check one file",
@@ -13,62 +13,51 @@
   "sections": [
     {
       "id": "batch-review",
-      "title": "Review the takes",
-      "body": "Imagine two percussion takes, RimDry.wav and RimRoom.wav, recorded in the same session. Before grouping them, check that each uses the tempo you confirmed rather than the first estimate.",
-      "items": [
+      "title": "How to rename your loops",
+      "steps": [
         {
-          "title": "Dry take",
-          "body": "Use the close microphone track as your reference. Its sharp attacks mark the downbeats at 96 BPM."
+          "title": "Choose files or try the test loops",
+          "body": "Your browser checks each loop in turn. A damaged file won’t stop the others."
         },
         {
-          "title": "Room take",
-          "body": "The quieter recording might suggest a slower count. Line up the starts in your session and check that both takes still agree at the last bar."
+          "title": "Check each beat",
+          "body": "Compare the estimate with your session grid. Edit the BPM or use half or double, then confirm each name you want."
+        },
+        {
+          "title": "Download the ZIP",
+          "body": "Only confirmed files are included. Extract the archive into a fresh folder to keep the copies separate from your originals."
         }
       ]
     },
     {
       "id": "name-preview",
       "title": "Spot duplicate names",
-      "body": "A naming template that keeps only the instrument and tempo would give both takes the same destination. Here’s how a numeric suffix would keep the second copy from replacing the first.",
-      "steps": [
-        {
-          "title": "Choose the pattern",
-          "body": "For this example, put Rim first, followed by an underscore and the confirmed tempo. That groups the two recordings together when someone sorts the folder alphabetically."
-        },
-        {
-          "title": "Check import order",
-          "body": "With the dry take first, the proposed names might be Rim_96.wav and Rim_96_2.wav. Reverse the order and the dry recording would get the suffix instead."
-        },
-        {
-          "title": "Decide what to keep",
-          "body": "If microphone position matters more than a short name, keep Dry and Room in the names so a collaborator can tell the takes apart by ear and by sight."
-        }
-      ]
+      "body": "Confirm Break.wav at 120 BPM to get Break_120BPM.wav. If break.wav has the same tempo, a numeric suffix keeps both copies safe even on a drive that ignores capitalization. Check the previews again after removing a take."
     },
     {
       "id": "export-manifest",
-      "title": "Trace a renamed file",
-      "body": "The Pro ZIP export would contain renamed copies with the original audio bytes intact. The CSV manifest is a spreadsheet you can use to match old names to new ones.",
-      "steps": [
-        {
-          "title": "Start with the request",
-          "body": "Suppose a collaborator asks for the source of the second rim sound. Search the new-name column for the exact filename they sent, including its suffix and extension."
-        },
-        {
-          "title": "Follow the row",
-          "body": "Read across to the original name. In the first ordering above, you would reopen RimRoom.wav in your session rather than guessing which microphone you used."
-        },
-        {
-          "title": "Check the handoff",
-          "body": "Compare each listed destination with the unpacked folder. A missing match is a reason to check for a skipped copy before sharing the pack."
-        }
-      ]
+      "title": "Batch questions",
+      "body": "For one loop, use the free calculator instead."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "LoopBatch",
-    "description": "Sample pack naming example for confirmed tempos."
-  }
+    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP."
+  },
+  "faq": [
+    {
+      "question": "Why does a 120 BPM beat read as 60?",
+      "answer": "Strong accents on alternate beats can suggest half-time. Double 60 to get 120, or halve 240. Use the value that lines up with your bars."
+    },
+    {
+      "question": "What stays private?",
+      "answer": "Audio, filenames and BPMs stay on your device. The ZIP contains the original bytes under new names, including any embedded tags."
+    },
+    {
+      "question": "What are the free limits?",
+      "answer": "Each batch takes up to 3 WAV or MP3 files, each at most 8 MB and 30 seconds. Reset for another batch. Larger Pro batches are planned but not available yet."
+    }
+  ]
 }

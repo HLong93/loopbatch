@@ -1,12 +1,12 @@
 {
   "title": "LoopBatch Pro Pricing | Free vs Pro",
-  "description": "Compare free single-loop tempo checks with planned LoopBatch Pro pack features. Pro is not available for purchase.",
+  "description": "Compare free single-loop checks and 3-file ZIP downloads with planned larger LoopBatch Pro batches.",
   "h1": "LoopBatch Pro Pricing",
-  "heroText": "Checking a loop or preparing a sample pack? Compare Free with LoopBatch Pro pricing for [batch naming](/batch/).",
+  "heroText": "[Batch rename up to 3 files for free](/batch/) or compare plans for larger packs.",
   "ctas": [
     {
-      "label": "Use free",
-      "href": "/",
+      "label": "Try free batch rename",
+      "href": "/batch/",
       "primary": false
     }
   ],
@@ -14,11 +14,11 @@
     {
       "id": "plans",
       "title": "Choose your plan",
-      "body": "Single-loop checks are free. Pro is coming soon.",
+      "body": "Single-loop checks and small batches are free. Pro is coming soon.",
       "items": [
         {
-          "title": "Free for single loops",
-          "body": "$0\nCheck tempo and confidence on your device.\nHalve, double or edit the BPM and preview the filename.\nOne WAV or MP3 at a time."
+          "title": "Free for up to 3 loops",
+          "body": "$0\nCheck tempo on your device. Halve, double or edit BPM and download confirmed copies in one ZIP."
         },
         {
           "title": "Pro for sample packs",
@@ -29,7 +29,7 @@
     {
       "id": "comparison",
       "title": "Compare pack features",
-      "body": "The Pro column shows planned features. Batch downloads are not available yet.",
+      "body": "Pro features are planned, not available for purchase.",
       "table": {
         "caption": "What each plan includes",
         "columns": [
@@ -41,28 +41,28 @@
           {
             "cells": [
               "Files per export batch",
-              "No export",
+              "3",
               "50"
             ]
           },
           {
             "cells": [
               "Template scope",
-              "Single filename preview only",
+              "Original stem plus BPM",
               "Whole batch"
             ]
           },
           {
             "cells": [
               "Collision protection",
-              "None",
+              "Numeric suffixes",
               "Numeric suffixes before export"
             ]
           },
           {
             "cells": [
               "ZIP of byte-identical copies",
-              "No",
+              "Included",
               "Included"
             ]
           },
@@ -89,7 +89,7 @@
     },
     {
       "question": "Can I check a second file?",
-      "answer": "Yes. Use Change file after you’ve copied the first name. The next result replaces the previous one."
+      "answer": "Yes. Use the calculator again or batch rename up to 3 files together."
     },
     {
       "question": "Is Pro a subscription?",
