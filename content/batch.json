@@ -2,7 +2,7 @@
   "title": "Batch Rename Audio Files by BPM | LoopBatch",
   "description": "See how confirmed tempos become pack filenames, how duplicate names get suffixes and how to trace a renamed copy back to its source.",
   "h1": "Batch Rename Audio Files by BPM",
-  "heroText": "Here’s how Pro would name a sample pack. This private preview illustrates the workflow without generating downloads.",
+  "heroText": "See how Pro would name a sample pack. This example shows the naming workflow. Batch downloads are not available yet.",
   "ctas": [
     {
       "label": "Check one file",
