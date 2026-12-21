@@ -1,0 +1,37 @@
+import {zipSync} from 'fflate'
+
+export type Take = {file:File,bpm:string,note:string,ready:boolean}
+export function checkPack(files: File[]) {
+ if(!files.length || files.length>50)throw Error('Choose 1 to 50 loops.')
+ if(files.some(f=>!f.size || f.size>8000000 || !/\.(wav|mp3)$/i.test(f.name)))throw Error('Choose nonempty WAV or MP3 files up to 8 MB each.')
+ if(files.reduce((n,f)=>n+f.size,0)>64000000)throw Error('Keep the whole batch under 64 MB.')
+}
+export function names(rows:Take[],pattern:string){
+ const used=new Set<string>()
+ return rows.map(({file,bpm},i)=>{
+  const tokens:Record<string,string>={name:file.name.slice(0,-4),bpm,index:String(i+1).padStart(2,'0')}
+  const text=pattern.slice(0,120).replace(/\{(name|bpm|index)\}/g,(_,k)=>tokens[k]).normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} _-]/gu,'_').trim()
+  let base=Array.from(text).slice(0,54).join('').trim()||'loop'
+  if(/^(con|aux|prn|nul|com\d|lpt\d)$/i.test(base))base='_'+base
+  for(let n=1;;n++){
+   const name=base+(n===1?'':'_'+n)+file.name.slice(-4).toLowerCase(),key=name.toUpperCase().toLowerCase()
+   if(!used.has(key)){used.add(key);return name}
+  }
+ })
+}
+function quote(value:string){
+ const safe=/^[\s\p{Cf}\p{Cc}]*[=+@\-\t\r\n]/u.test(value.normalize('NFKC'))?"'"+value:value
+ return '"'+safe.replaceAll('"','""')+'"'
+}
+export function valid(row:Take){return row.ready && /^\d{1,4}(\.\d{1,3})?$/.test(row.bpm)&&Number(row.bpm)>0}
+export async function archive(rows:Take[],pattern:string){
+ checkPack(rows.map(r=>r.file))
+ if(!rows.every(valid))throw Error('Review BPM first.')
+ const paths=names(rows,pattern),entries:Record<string,Uint8Array>={},csv=['Original,Exported,BPM']
+ for(const [i,row] of rows.entries()){
+  entries[paths[i]]=new Uint8Array(await row.file.arrayBuffer())
+  csv.push([quote(row.file.name),quote(paths[i]),row.bpm].join(','))
+ }
+ entries['mapping.csv']=new TextEncoder().encode('\ufeff'+csv.join('\r\n')+'\r\n')
+ return new Blob([new Uint8Array(zipSync(entries,{level:0}))],{type:'application/zip'})
+}

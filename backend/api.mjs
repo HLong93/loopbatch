@@ -1,3 +1,4 @@
+import {previewApi} from "./preview.mjs"
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
 const error=(error,status=400)=>json({error},status)
 const rates=new Map()
@@ -5,6 +6,7 @@ function over(key,limit,ms){const now=Date.now(),times=(rates.get(key)||[]).filt
 async function digest(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('')}
 export async function api(req,env){
  const {pathname:p,origin}=new URL(req.url),h=req.headers,db=env.DB
+ if(p.startsWith("/api/preview/"))return previewApi(req,env)
  if(req.method==='POST'&&h.get('origin')&&h.get('origin')!==origin)return error('invalid_origin',403)
  if(p==='/api/auth/config')return json({sign_in_ready:false})
  if(p==='/api/auth/me')return json({user:null,plan:'free'})
