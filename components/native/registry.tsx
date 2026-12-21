@@ -1,3 +1,4 @@
+import TapTempoPage from "./TapTempoPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -26,6 +27,7 @@ export type NativeRouteProps = {
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
   "/batch/": BatchPage,
+  "/tap-tempo/": TapTempoPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,

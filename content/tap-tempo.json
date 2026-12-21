@@ -1,0 +1,13 @@
+{
+  "title": "Tap Tempo BPM Counter | LoopBatch",
+  "description": "Use a free BPM calculator by tapping the beat or pressing Space. Check your timing, switch between half and double time and copy the BPM without a microphone.",
+  "h1": "Tap Tempo",
+  "heroText": "Tap along with the beat to find the BPM of a song. Four to eight steady taps give a useful starting point.",
+  "ctas": [],
+  "sections": [],
+  "faq": [
+    {"question":"Can I tap along without a file?","answer":"Yes. Listen to the music and tap once per beat. No upload or microphone is needed. Pause for four seconds to keep your reading until the next tap starts a new count."},
+    {"question":"How do taps turn into BPM?","answer":"The counter divides 60,000 by the average time between beats in milliseconds. A 500 ms gap gives 120 BPM. It uses up to eight recent gaps and filters obvious misses once it has three."},
+    {"question":"Is the song 70 or 140 BPM?","answer":"Both can fit the same music. Count the slower pulse for 70 BPM or tap twice as often for 140 BPM. Try Half or Double to match the count in your session."}
+  ]
+}

@@ -70,7 +70,10 @@
       ],
       "copyContractRef": "copy:b8a051b8f25b2c996bc22d16b90f9cb4916f07d7a8c89f88df04e44ba811a0f5",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-21"
+      "lastModified": "2026-12-21",
+      "keywords": [
+        "batch rename audio files by BPM"
+      ]
     },
     {
       "path": "/pricing/",
@@ -235,6 +238,24 @@
       "copyContractRef": "copy:8a5a86217732514991c1330c56b306ebe5bab58d5c808d3e60c9c589aa787906",
       "verdict": "not_applicable",
       "lastModified": "2026-12-20"
+    },
+    {
+      "path": "/tap-tempo/",
+      "contentKey": "tap-tempo",
+      "title": "Tap Tempo BPM Counter | LoopBatch",
+      "description": "Use a free BPM calculator by tapping the beat or pressing Space. Check your timing, switch between half and double time and copy the BPM without a microphone.",
+      "index": true,
+      "canonical": "/tap-tempo/",
+      "navLabel": "Tap Tempo",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "bpm calculator by tapping",
+        "tap tempo BPM counter",
+        "bpm calculator button"
+      ]
     }
   ],
   "nav": [
@@ -249,6 +270,10 @@
     {
       "label": "Batch Rename",
       "href": "/batch/"
+    },
+    {
+      "label": "Tap Tempo",
+      "href": "/tap-tempo/"
     }
   ],
   "navGroups": [],
@@ -679,6 +704,20 @@
       "execution": "client",
       "privacy": "in-browser",
       "privacyNote": "本机解码与确定性分析，不发送文件、名称或速度。"
+    },
+    {
+      "id": "tap-tempo",
+      "title": "Tap Tempo",
+      "jtbd": "Find the tempo by tapping along without a file.",
+      "inputs": [],
+      "output": {
+        "label": "BPM",
+        "description": "Tempo and beat stability"
+      },
+      "acceptance": [],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Tap timing stays on your device."
     }
   ],
   "runtimeRequirements": {
@@ -815,6 +854,10 @@
         {
           "label": "Batch Rename",
           "href": "/batch/"
+        },
+        {
+          "label": "Tap Tempo",
+          "href": "/tap-tempo/"
         },
         {
           "label": "Pricing",

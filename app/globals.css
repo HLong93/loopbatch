@@ -75,3 +75,18 @@ footer a{color:white}
 .choices>div{display:grid;gap:4px;font-variant-numeric:tabular-nums}
 .choices span{font-weight:700;font-size:15px}
 @media(max-width:540px){.choices button{padding-inline:6px;font-size:15px}}
+
+.tempoCounter .ss-grid{--min:19rem;align-items:center}
+.tempoRead{font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.tempoRead strong{font-size:clamp(3rem,12vw,6rem);line-height:1.1;letter-spacing:-.045em}
+.tempoCounter button{font:inherit;font-weight:700;color:inherit;background:none;border:none;cursor:pointer;padding:.6em;min-block-size:44px;touch-action:manipulation}
+.tempoCounter button:focus-visible{outline:3px solid #073b35;outline-offset:4px}
+.tempoCounter button:disabled{cursor:default;color:#475850}
+.tempoCounter button[aria-pressed=true]{text-decoration:underline 3px;text-underline-offset:.35em}
+.tempoCounter .ss-cluster{--gutter:.35rem}
+.tempoCounter .tempoPad{background:#073b35;color:#fff;border-radius:1rem;min-block-size:11rem;user-select:none}
+.tempoPad strong{display:block;font-size:1.8rem;color:#ffe329}
+.tempoPad:active{background:#14584b}
+.beatLights i{display:inline-block;padding:.32rem 1rem;background:#75978b;border-radius:1rem}
+.beatLights i+i{margin-inline-start:.5rem}
+.beatLights i[data-lit=true]{background:#ffe329}

@@ -33,7 +33,7 @@
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. Anonymous counts cover tool selections, starts, outcomes, limits, the first filename confirmation action in a batch and export attempts that fail or start a download. A download start does not mean the file was saved. Example activity is counted separately. We also count navigation between tools and pricing and views of the planned Pro offer. These counts include no filenames, audio, tempo values or entered text."
+      "body": "Processing that runs on your device uploads no file. Anonymous counts cover tool selections, starts, outcomes, limits, the first filename confirmation action in a batch and export attempts that fail or start a download. A download start does not mean the file was saved. Example activity is counted separately. We also count navigation between tools and pricing and views of the planned Pro offer. Tap Tempo counts the start of each round and the first result at four taps, not individual beats or intervals. These counts include no filenames, audio, tempo values or entered text."
     }
   ],
   "schema": {
