@@ -35,6 +35,16 @@
       "body": "Confirm Break.wav at 120 BPM to get Break_120BPM.wav. If break.wav has the same tempo, a numeric suffix keeps both copies safe even on a drive that ignores capitalization. Check the previews again after removing a take. For example, import the dry take before the room take to give the dry recording the shorter name. Reverse the order and the dry recording gets the suffix instead. If microphone position matters more than a short name, keep Dry and Room in your source names so a collaborator can tell the takes apart by ear and by sight."
     },
     {
+      "id": "sample-title",
+      "title": "Why does my sample browser still show the old title?",
+      "body": "Your sample browser may show the embedded Title tag instead of the filename. If Break.wav has the title “Break”, the renamed copy can still appear as “Break” because renaming leaves that tag untouched."
+    },
+    {
+      "id": "check-filename",
+      "title": "Check the extracted filename against the preview",
+      "body": "Open the extracted folder in Finder or File Explorer. If the preview showed Break_120BPM.wav and the Name column matches, the rename worked. If it differs, check that you opened the latest ZIP’s contents rather than the original folder, then compare the full name, including any numeric suffix."
+    },
+    {
       "id": "export-manifest",
       "title": "Batch questions",
       "body": "For one loop, use the free calculator instead."

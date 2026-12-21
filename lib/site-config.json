@@ -70,7 +70,7 @@
       ],
       "copyContractRef": "copy:b8a051b8f25b2c996bc22d16b90f9cb4916f07d7a8c89f88df04e44ba811a0f5",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-20"
+      "lastModified": "2026-12-21"
     },
     {
       "path": "/pricing/",
@@ -849,6 +849,8 @@
     }
   ],
   "footerNote": "LoopBatch is an independent site run by its owner.",
+  "contactEmail": "hello@audiobpmcalculator.com",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [
