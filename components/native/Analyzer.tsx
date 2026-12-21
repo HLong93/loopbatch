@@ -1,4 +1,5 @@
 'use client'
+import {count} from '@/lib/free-events'
 import {decode} from "@/lib/decode"
 import {useState,useRef} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
@@ -6,10 +7,12 @@ import {tempo} from '@/lib/tempo'
 import {loopWords as t} from '@/lib/ui-strings'
 export default function Analyzer(){
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{file:File,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
+ const [sample,setSample]=useState(false)
  const [confirmed,confirm]=useState(false)
  const input=useRef<HTMLInputElement>(null),job=useRef(0)
- async function analyze(f=file){
+ async function analyze(f=file,demo=sample){
  if(!f){input.current?.focus();return}
+ setSample(demo);if(demo)count('demo_start','home_sample')
  const id=++job.current;setFile(f);fail('');set(1)
  try{
  await new Promise(r=>setTimeout(r,40));if(!/\.(wav|mp3)$/i.test(f.name))throw Error()
@@ -18,12 +21,12 @@ export default function Analyzer(){
  const empty=header.startsWith('RIFF')&&header.slice(8,12)==='WAVE'&&header.slice(36,40)==='data'&&new DataView(bytes).getUint32(40,true)===0
  const data=empty?null:await decode(bytes,header.startsWith("RIFF"));if(id!==job.current)return
  set(2);await new Promise(r=>setTimeout(r,40));if(id!==job.current)return
- const reading=data?tempo(data):{bpm:0,strong:false};confirm(false);show({file:f,...reading});edit(String(reading.bpm||120));set(3)
+ const reading=data?tempo(data):{bpm:0,strong:false};confirm(false);show({file:f,...reading});edit(String(reading.bpm||120));set(3);if(demo)count('demo_complete','home_sample')
  }catch{if(id===job.current){set(0);fail(t.error)}}
  }
- function pick(files:FileList|null){if(files?.length===1)void analyze(files[0]);else if(files?.length)fail(t.many)}
+ function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length)fail(t.many)}
  const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
- return <div data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={working?'working':error?'error':result?'result':'idle'} error="decode">
+ return <div data-shipsite-manual-tasks={sample?"":undefined} data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
  <Dropzone over={over} choose={file?t.change:t.choose} file={<input type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
  {!file&&<svg width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
@@ -37,5 +40,5 @@ export default function Analyzer(){
  {n>0&&isFinite(n)?<div>{confirmed?t.done:t.preview}<output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
  </div>}
  <details><summary>{t.options}</summary><label>{t.beats}<input name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
- <div className="sample"><button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}))}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame></div>
+ <div className="sample"><button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame></div>
 }

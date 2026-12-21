@@ -1,10 +1,12 @@
 'use client'
 import {useRef,useState} from 'react'
-import {download,inspect,preview,testLoop} from '@/lib/batch'
+import {count} from '@/lib/free-events'
+import {LoopLimitError,download,inspect,preview,testLoop} from '@/lib/batch'
 
-type Row={file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
+type Row={demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 function valid(n:number){return n>=1 && n<=999 && Number.isFinite(n)}
 export default function BatchTool(){
+ const countedConfirmation=useRef(false)
  const picker=useRef<HTMLInputElement>(null)
  const [rows,setRows]=useState<Row[]>([])
  const [busy,setBusy]=useState(false)
@@ -12,20 +14,34 @@ export default function BatchTool(){
  function patch(file:File, changes:Partial<Row>){
   setRows(old=>old.map(r=>r.file===file?{...r,...changes}:r))
  }
- async function add(files:File[]){
+ async function add(files:File[],demo=false){
   if(!files.length||busy)return
-  if(files.length+rows.length>3){setMessage('Choose up to 3 files in total. Remove a row or reset to make room.');return}
+  if(files.length+rows.length>3){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('Choose up to 3 files in total. Remove a row or reset to make room.');return}
   setBusy(true)
-  setRows(old=>old.concat(files.map(file=>({file,note:'Waiting',value:''}))))
+  if(!rows.length)countedConfirmation.current=false
+  if(demo)count('demo_start','batch_sample')
+  else {
+   count('file_selected','batch')
+   count('task_start','batch')
+  }
+  let usable=0,manual=false,limited=false
+  setRows(old=>old.concat(files.map(file=>({demo,file,note:'Waiting',value:''}))))
   for(const [i,file] of files.entries()){
    setMessage(`Checking file ${i+1} of ${files.length}…`)
    patch(file,{note:'Reading audio…'})
    try{
     const {bpm,strong}=await inspect(file)
     const value=valid(bpm)?String(+bpm.toFixed(2)):''
+    usable++
+    if(!value)manual=true
     patch(file,{ready:true,value,note:value?`${strong?'Estimate':'Uncertain estimate'}: ${value} BPM`:'Silence or no clear beat. Enter a known BPM or skip.'})
-   }catch(error){patch(file,{note:error instanceof Error && !(error instanceof DOMException)?error.message:'Cannot decode this file. Try another WAV or MP3.'})}
+   }catch(error){if(error instanceof LoopLimitError)limited=true;patch(file,{note:error instanceof Error && !(error instanceof DOMException)?error.message:'Cannot decode this file. Try another WAV or MP3.'})}
   }
+  if(limited&&!demo)count('batch_limit','batch',{reason:'file_limit'})
+  if(usable){
+   const state=usable<files.length?'partial':'complete'
+   count(demo?'demo_complete':'task_complete',demo?'batch_sample':'batch',{state,operation:manual?'manual_needed':'estimated'})
+  }else if(!demo)count('task_error','batch',{reason:limited?'file_limit':'unreadable'})
   setBusy(false);setMessage('')
  }
  const used=new Set<string>()
@@ -33,15 +49,19 @@ export default function BatchTool(){
  const entries=list.filter(r=>r.confirmed && r.name)
  async function save(){
   setBusy(true);setMessage('Preparing ZIP…')
-  try{await download(entries);setMessage('ZIP ready. Check your browser downloads.')}
-  catch{setMessage('Could not create the ZIP. Try fewer files or select them again.')}
+  const example=entries.some(row=>row.demo)
+  try{
+   await download(entries)
+   count(example?'demo_export':'export',example?'batch_sample':'batch',{format:'zip'})
+   setMessage('ZIP ready. Check your browser downloads.')}
+  catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not create the ZIP. Try fewer files or select them again.')}
   finally{setBusy(false)}
  }
  return <div className="ss-flow">
  <input hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className="ss-cluster">
  {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(100,'Shuffle.wav')])}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
+ {!rows.length?<button className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(100,'Shuffle.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
  </div>
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
@@ -51,7 +71,11 @@ export default function BatchTool(){
    {ready&&!skipped&&<>
    <label>BPM <input type="text" size={6} inputMode="decimal" autoComplete="off" spellCheck={false} value={value} disabled={busy} onChange={e=>{const next=e.target.value.replace(',','.');if(/^\d{0,3}(\.\d{0,2})?$/.test(next))edit(next)}}/></label>
    {[0.5,2].map(f=><button key={f} className="ss-secondary" disabled={busy||!name||!valid(+value*f)} onClick={()=>edit(String(+(+value*f).toFixed(2)))}>{f===2?'Double':'Half'}</button>)}
-   {name?<button className="ss-secondary" aria-pressed={!!confirmed} disabled={busy} onClick={()=>{patch(file,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
+   {name?<button className="ss-secondary" aria-pressed={!!confirmed} disabled={busy} onClick={()=>{if(!confirmed&&!rows.find(row=>row.file===file)?.demo&&!countedConfirmation.current){
+      countedConfirmation.current=true
+      count('batch_confirm','batch')
+     }
+     patch(file,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
    </>}
    {ready&&<button className="ss-secondary" disabled={busy} onClick={()=>{patch(file,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
    <button className="ss-secondary" disabled={busy} onClick={()=>{setRows(rows.filter(r=>r.file!==file));setMessage('')}}>Remove</button>

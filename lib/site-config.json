@@ -53,7 +53,7 @@
       "canonical": "/batch/",
       "navLabel": "Batch Rename",
       "role": "feature",
-      "routeArchetype": "article_guide",
+      "routeArchetype": "tool",
       "indexPolicy": "index",
       "publicExposure": true,
       "routeCompositionRequired": true,

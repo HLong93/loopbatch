@@ -12,9 +12,10 @@ export function preview(file: File, bpm: number, used: Set<string>) {
   }
 }
 
+export class LoopLimitError extends Error {}
 export async function inspect(file: File) {
   if (!/\.(mp3|wav)$/i.test(file.name)) throw Error('Choose a WAV or MP3 file.')
-  if (file.size > 8000000) throw Error('Over 8 MB. Choose a smaller file.')
+  if (file.size > 8000000) throw new LoopLimitError('Over 8 MB. Choose a smaller file.')
   if (!file.size) throw Error('Empty file. Choose another recording.')
   const bytes = await file.arrayBuffer()
   const header = new Uint8Array(bytes,0,Math.min(12,bytes.byteLength))
@@ -23,7 +24,7 @@ export async function inspect(file: File) {
   const context = new OfflineAudioContext(1,1,22050)
   const buffer = await context.decodeAudioData(bytes)
   if (!buffer.length || !Number.isFinite(buffer.duration)) throw Error('No readable audio.')
-  if (buffer.duration > 30) throw Error('Over 30 seconds. Trim the loop first.')
+  if (buffer.duration > 30) throw new LoopLimitError('Over 30 seconds. Trim the loop first.')
   const samples = buffer.getChannelData(0)
   if (!samples.some(x=>Math.abs(x)>0.0001)) return {bpm:0, strong:false}
   return tempo(buffer)
@@ -37,10 +38,16 @@ export async function download(entries:{file:File,name:string}[]) {
   const link = document.createElement('a')
   link.href = url
   link.download = 'LoopBatch.zip'
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(()=>URL.revokeObjectURL(url),60000)
+  // Detached so the document download observer cannot count example ZIPs
+  // or duplicate the batch outcome reported after dispatch.
+  let initiated = false
+  link.onclick = event => { initiated = !event.defaultPrevented }
+  try {
+    link.click()
+    if (!initiated) throw Error('Download not initiated')
+  } finally {
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+  }
 }
 
 // Eight kick hits, with alternating snare accents and closed hats.
