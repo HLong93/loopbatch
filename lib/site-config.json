@@ -857,5 +857,11 @@
       "live_payment_keys"
     ]
   },
+  "analyticsTags": {
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "audiobpmcalculator.com"
+    }
+  },
   "googleSiteVerification": "f47KazmXAvzshBaJm_EDFqPjNxjkTrd3u4Lf2QrbxUQ"
 }
