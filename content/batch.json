@@ -32,7 +32,7 @@
     {
       "id": "name-preview",
       "title": "Spot duplicate names",
-      "body": "Confirm Break.wav at 120 BPM to get Break_120BPM.wav. If break.wav has the same tempo, a numeric suffix keeps both copies safe even on a drive that ignores capitalization. Check the previews again after removing a take."
+      "body": "Confirm Break.wav at 120 BPM to get Break_120BPM.wav. If break.wav has the same tempo, a numeric suffix keeps both copies safe even on a drive that ignores capitalization. Check the previews again after removing a take. For example, import the dry take before the room take to give the dry recording the shorter name. Reverse the order and the dry recording gets the suffix instead. If microphone position matters more than a short name, keep Dry and Room in your source names so a collaborator can tell the takes apart by ear and by sight."
     },
     {
       "id": "export-manifest",
