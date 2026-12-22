@@ -71,18 +71,25 @@ function setProvider(p:Provider,allow:boolean){
  send('consent','update',{...ads,analytics_storage:'denied'});delete w.gtag
  }
  }else{
- if(allow && stopped)w.clarity=stopped
- if(allow && !loaded.clarity){
+ if(allow){
+ const resume=stopped
+ stopped=undefined
+ if(resume)w.clarity=resume
+ else{
  const queue:Queue=function(){(queue.q ||= []).push(arguments)};w.clarity=queue
  }
- w.clarity?.('consentv2',{ad_Storage:'denied',analytics_Storage:allow?'granted':'denied'})
- if(!allow){
- w.clarity?.('stop')
- // Don't let the site's event bridge append actions to a stopped queue.
- stopped=w.clarity;delete w.clarity
- }
- else if(loaded.clarity)w.clarity?.('start')
+ w.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'})
+ if(resume)w.clarity?.('start')
  else loaded.clarity=script('https://www.clarity.ms/tag/'+ids.clarity)
+ }else{
+ // A consent denial restarts Clarity cookieless. Only stop, then hide the SDK's replacement queue.
+ const previous=w.clarity
+ w.clarity?.('stop')
+ if(previous?.q)previous.q.length=0
+ stopped=w.clarity!==previous?w.clarity:undefined
+ delete w.clarity
+ try{sessionStorage.removeItem('_cltk')}catch{}
+ }
  }
  if(!allow){
  loaded[p]?.remove();clearCookies(p)
