@@ -64,8 +64,7 @@ function setProvider(p:Provider,allow:boolean){
  send('consent',loaded.ga4?'update':'default',{...ads,analytics_storage:'granted'})
  if(!loaded.ga4){
  send('js',new Date())
- send('config',ids.ga4,{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false,allow_user_provided_data:false,form_interactions:false,cookie_expires:duration/1000,cookie_update:false})
- send('event','page_view',page)
+ send('config',ids.ga4,{...page,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false,allow_user_provided_data:false,form_interactions:false,cookie_expires:duration/1000,cookie_update:false})
  loaded.ga4=script('https://www.googletagmanager.com/gtag/js?id='+ids.ga4)
  }
  }else{
