@@ -42,7 +42,7 @@
       ],
       "copyContractRef": "copy:b28bb26df8437544282aa32f911c38bb6ec706e6daf03cdb223344e6e630fe30",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-20"
+      "lastModified": "2026-12-22"
     },
     {
       "path": "/batch/",
@@ -255,7 +255,8 @@
         "bpm calculator by tapping",
         "tap tempo BPM counter",
         "bpm calculator button"
-      ]
+      ],
+      "lastModified": "2026-12-22"
     }
   ],
   "nav": [

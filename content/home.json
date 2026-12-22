@@ -55,6 +55,14 @@
         {
           "title": "Check the name",
           "body": "Choose Double and look for Break_120BPM.wav. Keep the original take name so you can trace the loop back to your recording session."
+        },
+        {
+          "title": "Four bars or eight?",
+          "body": "What if the same clip reads 240 BPM instead? That puts 32 beats in eight seconds, enough for eight bars of 4/4. If you recorded four bars, choose Half on a 240 BPM estimate and check that the filename preview shows 120 BPM. If you recorded eight, keep 240."
+        },
+        {
+          "title": "Still off by a bar?",
+          "body": "Turn off time stretching and zoom in on both ends of the loop. Trim any silence before the first downbeat and stop at the next phrase’s downbeat before measuring again."
         }
       ]
     },
@@ -71,7 +79,7 @@
     {
       "id": "return",
       "title": "Check your own loop",
-      "body": "Start with a clip whose length you know."
+      "body": "Start with a clip whose length you know. Not sure how many bars you recorded? [Tap along to the beat](/tap-tempo/) instead."
     }
   ],
   "faq": [

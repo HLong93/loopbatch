@@ -6,8 +6,17 @@
   "ctas": [],
   "sections": [],
   "faq": [
-    {"question":"Can I tap along without a file?","answer":"Yes. Listen to the music and tap once per beat. No upload or microphone is needed. Pause for four seconds to keep your reading until the next tap starts a new count."},
-    {"question":"How do taps turn into BPM?","answer":"The counter divides 60,000 by the average time between beats in milliseconds. A 500 ms gap gives 120 BPM. It uses up to eight recent gaps and filters obvious misses once it has three."},
-    {"question":"Is the song 70 or 140 BPM?","answer":"Both can fit the same music. Count the slower pulse for 70 BPM or tap twice as often for 140 BPM. Try Half or Double to match the count in your session."}
+    {
+      "question": "Can I tap along without a file?",
+      "answer": "Yes. Listen to the music and tap once per beat. No upload or microphone is needed. Pause for four seconds to keep your reading until the next tap starts a new count."
+    },
+    {
+      "question": "How do taps turn into BPM?",
+      "answer": "The counter divides 60,000 by the average time between beats in milliseconds. A 500 ms gap gives 120 BPM. It uses up to eight recent gaps and filters obvious misses once it has three."
+    },
+    {
+      "question": "Is the song 70 or 140 BPM?",
+      "answer": "If you know the time signature and where each bar starts, count the beats per bar. Accents alone can’t tell you which tempo matches your session. Say it takes 3.43 seconds to get from the start of bar 1 to the start of bar 3. In 4/4, that’s two full bars, or eight quarter notes: 8 × 60 ÷ 3.43 ≈ 140 BPM. At 70 BPM, only four beats would pass. Try the button above or press the spacebar. If you tapped every other beat and got about 70, select Double before copying. If you tapped every quarter note and got about 140, keep As tapped and copy the reading."
+    }
   ]
 }
