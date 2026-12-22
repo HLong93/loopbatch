@@ -902,6 +902,8 @@
     ]
   },
   "analyticsTags": {
+    "ga4": "G-2VBRL2N59L",
+    "clarity": "zwu3myg6b7",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "audiobpmcalculator.com"
