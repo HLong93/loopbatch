@@ -12,7 +12,7 @@
     },
     {
       "question": "How do taps turn into BPM?",
-      "answer": "The counter divides 60,000 by the average time between beats in milliseconds. A 500 ms gap gives 120 BPM. It uses up to eight recent gaps and filters obvious misses once it has three."
+      "answer": "The counter divides 60 by the average gap between taps in seconds. It uses up to eight recent gaps and filters obvious misses once it has three. Try the BPM calculator button or press the spacebar eight times at a steady pace. The first tap starts the clock, so the next seven taps give you seven gaps. If 3.5 seconds pass from the first tap to the eighth, that’s 7 × 60 ÷ 3.5 = 120 BPM. Pressed twice by mistake? Select Reset and tap again, once per beat."
     },
     {
       "question": "Is the song 70 or 140 BPM?",
