@@ -1,0 +1,19 @@
+{
+  "title": "Half-Time and Double-Time BPM | LoopBatch",
+  "description": "Compare half, original and double BPM on one silent pulse grid. Use snare accents and bar lines to choose between a 70 and a 140 BPM reading.",
+  "h1": "Half-Time and Double-Time BPM",
+  "heroText": "Choose a row to follow its pulses across the same stretch of audio.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Is the groove at 70 or 140 BPM?",
+      "body": "Count four beats at 70. If the snare hits on beats two and four, that backbeat fits a 4/4 bar. Count the same span at 140 and the snare lands on beat three of each of two bars. Listen for a bass change or a fill resolving on one to check the bar boundaries."
+    },
+    {
+      "id": "method",
+      "title": "Counting versus playback speed",
+      "body": "Halving BPM doubles the gap between beats. Divide 60,000 by each tempo: 70 gives about 857 ms and 140 gives about 429 ms. Changing the count leaves the recording untouched. Playing it twice as fast would halve its duration."
+    }
+  ]
+}

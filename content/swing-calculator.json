@@ -1,0 +1,19 @@
+{
+  "title": "Swing Calculator | LoopBatch",
+  "description": "Split eighth or sixteenth notes into long and short intervals. See the second hit’s delay in milliseconds and compare straight timing with triplet swing.",
+  "h1": "Swing Calculator",
+  "heroText": "Move the offbeat without moving the start of the next pair.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Give a hi-hat pattern some space",
+      "body": "At 120 BPM a quarter note lasts 60,000 ÷ 120 = 500 ms. Two eighths fill that beat, while two sixteenths take 250 ms. At 60% swing the first sixteenth takes 150 ms and the second takes 100 ms. Place the second hat 25 ms later than the straight midpoint of 125 ms."
+    },
+    {
+      "id": "method",
+      "title": "Match the timing in your DAW",
+      "body": "The percentage here is the first interval’s share of the pair. A 2:1 split uses two thirds. DAW swing scales vary, so compare hit positions rather than copying a knob value."
+    }
+  ]
+}

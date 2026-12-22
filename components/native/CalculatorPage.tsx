@@ -3,29 +3,32 @@ import {Section,Faq} from '../Layout'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
 import type {NativeRouteProps} from './registry'
 import MusicCalculator from './MusicCalculator'
+import Studio from './Studio'
 
-const tools = [
-  ['/loop-length-calculator/', 'Loop length', 'Find seconds from bars or recover the tempo of a cut.'],
-  ['/bpm-to-ms/', 'BPM to milliseconds', 'Set a delay time for straight, dotted or triplet notes.'],
-  ['/tempo-change-calculator/', 'Tempo change', 'Check duration and varispeed pitch before a tempo edit.'],
-  ['/samples-to-ms/', 'Samples to milliseconds', 'Convert buffer sizes and timing offsets in either direction.']
+const groups: [string,[string,string,string][]][] = [
+ ['Practice rhythm',[
+ ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
+ ['Convert recording time',[
+ ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to milliseconds','120 BPM → 500 ms per beat'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
+ ['Organize files',[
+ ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],['/batch/','Batch rename','Download renamed loops as a ZIP']]]
 ]
 export function CalculatorLinks({current}:{current?:string}) {
-  return <Section title={current?'Related music calculators':'Music calculators'}>
-    <div className="ss-grid">{tools.filter(([path])=>path!==current).map(([path,title,text])=>
-      <div key={path}><strong><a href={path}>{title}</a></strong><p>{text}</p></div>)}</div>
-    {current && <p><a href="/">Check a loop’s BPM</a> · <a href="/tap-tempo/">Tap the beat</a> · <a href="/batch/">Batch rename loops</a></p>}
-  </Section>
+ return <Section title={current?'Related music tools':'Music tools'}>
+ <div className="ss-grid">{groups.map(([heading,links])=><div className="ss-flow" key={heading}><h3>{heading}</h3>{links.map(([path,title,text])=>path!==current&&<p key={path}><strong><a href={path}>{title}</a></strong><br/>{text}</p>)}</div>)}</div>
+ {current&&<p><a href="/">Check a loop’s BPM</a></p>}
+ </Section>
 }
 export default function CalculatorPage({config,content,route}:NativeRouteProps) {
-  return <><SiteHeader config={config} route={route}/><main id="main" className="inside">
-    <Section title={content.h1} level={1} band>
-      <MusicCalculator path={route.path}/><p><Copy text={content.heroText||''}/></p>
-    </Section>
-    <Section title={content.sections[0].title}>
-      {content.sections.map(s=><p key={s.id} id={s.id}><Copy text={s.body||''}/></p>)}
-      {content.faq && <Faq items={content.faq}/>}
-    </Section>
-    <CalculatorLinks current={route.path}/>
-  </main><SiteFooter config={config}/></>
+ const studio=['/metronome/','/swing-calculator/','/half-time-double-time/','/sample-name-generator/'].includes(route.path)
+ return <><SiteHeader config={config} route={route}/><main id="main" className="inside">
+ <Section title={content.h1} level={1} band>
+ {studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}<p><Copy text={content.heroText||''}/></p>
+ </Section>
+ <Section title={content.sections[0].title}>
+ {content.sections.map((s,i)=><div key={s.id} id={s.id}>{studio&&i>0&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}
+ {content.faq && <Faq items={content.faq}/>}
+ </Section>
+ <CalculatorLinks current={route.path}/>
+ </main><SiteFooter config={config}/></>
 }

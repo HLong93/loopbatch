@@ -20,7 +20,7 @@ function live(){
  try{if(sessionStorage.getItem('lb-session-recovery') || sessionStorage.getItem('lb-return'))return false}catch{return false}
  return process.env.NEXT_PUBLIC_BUILD_ENV==='production' && location.origin===process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/,'') && !/\.(shipsite-preview\.dev)$/.test(location.hostname) && window.top===window && !nav.webdriver && !/bot\b|headless|crawler|spider|lighthouse|playwright/i.test(nav.userAgent) && !w.__shipsiteOwner && !w.__shipsiteTest && !privacySignal() && !/^(1|yes)$/i.test(nav.doNotTrack||'')
 }
-function eligible(){return live() && !!window.cookieStore && ['/', '/batch/', '/tap-tempo/', '/pricing/', '/loop-length-calculator/', '/bpm-to-ms/', '/tempo-change-calculator/', '/samples-to-ms/'].includes(location.pathname) && location.href===location.origin+location.pathname && !document.querySelector('form,[data-shipsite-checkout]')}
+function eligible(){return live() && !!window.cookieStore && ['/', '/batch/', '/tap-tempo/', '/pricing/', '/loop-length-calculator/', '/bpm-to-ms/', '/tempo-change-calculator/', '/metronome/', '/swing-calculator/', '/half-time-double-time/', '/sample-name-generator/', '/samples-to-ms/'].includes(location.pathname) && location.href===location.origin+location.pathname && !document.querySelector('form,[data-shipsite-checkout]')}
 function read(p:Provider){
  try{
  const record=JSON.parse(localStorage.getItem(key(p))||'null')

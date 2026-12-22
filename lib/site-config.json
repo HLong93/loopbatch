@@ -321,6 +321,70 @@
       "keywords": [
         "Samples to Milliseconds Calculator"
       ]
+    },
+    {
+      "path": "/metronome/",
+      "contentKey": "metronome",
+      "title": "Online Metronome | LoopBatch",
+      "description": "Practice at 30–240 BPM with a gentle click, numbered beats and an optional first-beat accent in 2/4, 3/4 or 4/4.",
+      "index": true,
+      "canonical": "/metronome/",
+      "navLabel": "Online Metronome",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Online Metronome"
+      ]
+    },
+    {
+      "path": "/swing-calculator/",
+      "contentKey": "swing-calculator",
+      "title": "Swing Calculator | LoopBatch",
+      "description": "Split eighth or sixteenth notes into long and short intervals. See the second hit’s delay in milliseconds and compare straight timing with triplet swing.",
+      "index": true,
+      "canonical": "/swing-calculator/",
+      "navLabel": "Swing Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Swing Calculator"
+      ]
+    },
+    {
+      "path": "/half-time-double-time/",
+      "contentKey": "half-time-double-time",
+      "title": "Half-Time and Double-Time BPM | LoopBatch",
+      "description": "Compare half, original and double BPM on one silent pulse grid. Use snare accents and bar lines to choose between a 70 and a 140 BPM reading.",
+      "index": true,
+      "canonical": "/half-time-double-time/",
+      "navLabel": "Half-Time and Double-Time BPM",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Half-Time and Double-Time BPM"
+      ]
+    },
+    {
+      "path": "/sample-name-generator/",
+      "contentKey": "sample-name-generator",
+      "title": "Audio Sample Name Generator | LoopBatch",
+      "description": "Plan and copy a WAV or MP3 filename with tempo, optional key and a consistent separator. Preview the name locally without selecting a file.",
+      "index": true,
+      "canonical": "/sample-name-generator/",
+      "navLabel": "Audio Sample Name Generator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Audio Sample Name Generator"
+      ]
     }
   ],
   "nav": [
@@ -948,6 +1012,27 @@
         {
           "label": "Sample timing",
           "href": "/samples-to-ms/"
+        }
+      ]
+    },
+    {
+      "title": "Studio tools",
+      "links": [
+        {
+          "label": "Online Metronome",
+          "href": "/metronome/"
+        },
+        {
+          "label": "Swing Calculator",
+          "href": "/swing-calculator/"
+        },
+        {
+          "label": "Half-Time and Double-Time BPM",
+          "href": "/half-time-double-time/"
+        },
+        {
+          "label": "Audio Sample Name Generator",
+          "href": "/sample-name-generator/"
         }
       ]
     },

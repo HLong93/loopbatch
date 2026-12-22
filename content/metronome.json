@@ -1,0 +1,19 @@
+{
+  "title": "Online Metronome | LoopBatch",
+  "description": "Practice at 30–240 BPM with a gentle click, numbered beats and an optional first-beat accent in 2/4, 3/4 or 4/4.",
+  "h1": "Online Metronome",
+  "heroText": "Start below project tempo. Listen for the first beat and let the other clicks guide your hands.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Bring a riff up to 120 BPM",
+      "body": "Try four bars at 90 BPM in 4/4. If the last note lands cleanly before the next accent, add 5 BPM and repeat. Turn the accent off to check whether you can still find beat one."
+    },
+    {
+      "id": "method",
+      "title": "How often will the accent return?",
+      "body": "Each click is a quarter note. Divide 60 by BPM for seconds per click. At 120 BPM that’s half a second, so the accent returns every two seconds in 4/4. Switching tabs stops the click."
+    }
+  ]
+}

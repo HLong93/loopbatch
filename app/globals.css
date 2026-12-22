@@ -102,3 +102,13 @@ footer a{color:white}
 .musicResult :is(th,td){padding:.5em .2em;border-bottom:1px solid #64897a}
 .musicResult table,.musicResult caption{background:white;color:#073b35;font-size:clamp(.8125rem,3.6vw,1rem)}
 .musicResult :is(td,th[scope=col]){text-align:end;white-space:nowrap}
+.studio :is(input:not([type=checkbox]),select){display:block;inline-size:100%;min-inline-size:0}
+.studio input[type=checkbox]{vertical-align:middle;min-block-size:auto;accent-color:#073b35}
+.studio .quiet{background:transparent;border-color:transparent;color:#073b35;text-decoration:underline}
+.studio .musicResult{align-self:start;gap:var(--ss-related)}
+.studio .musicResult strong{text-align:start;font-size:1.25em}
+.studio .musicResult :focus-visible{outline-color:white}
+.studio .musicResult button{border-color:white}
+.studio .musicResult b{padding:.35em;font-size:1.4em;border-radius:.4em}
+.studio :is([aria-current=true],button[aria-pressed=true],button:not([aria-pressed]):only-of-type:not(.quiet)){background:#ffe329;color:#073b35}
+.studio svg{display:block;inline-size:100%}

@@ -1,0 +1,19 @@
+{
+  "title": "Audio Sample Name Generator | LoopBatch",
+  "description": "Plan and copy a WAV or MP3 filename with tempo, optional key and a consistent separator. Preview the name locally without selecting a file.",
+  "h1": "Audio Sample Name Generator",
+  "heroText": "Preview a name before exporting a take. No file is opened or renamed here.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "example",
+      "title": "Keep takes in order",
+      "body": "Try Velvet Kit at 96 BPM with Am and underscores to get Velvet_Kit_96BPM_Am.wav. Add a take number like 03 so it sorts before 10. The preview replaces path punctuation with separators and strips existing WAV and MP3 endings before adding the selected extension."
+    },
+    {
+      "id": "method",
+      "title": "What the preview changes",
+      "body": "Enter the key yourself. Choosing an extension doesn’t convert audio, edit tags or detect key. For actual files, use Batch rename loops to download a ZIP with BPM in the names."
+    }
+  ]
+}
