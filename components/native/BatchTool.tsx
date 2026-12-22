@@ -57,19 +57,19 @@ export default function BatchTool(){
   catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not create the ZIP. Try fewer files or select them again.')}
   finally{setBusy(false)}
  }
- return <div className="ss-flow">
- <input hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
+ return <div data-clarity-mask="true" className="ss-flow">
+ <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className="ss-cluster">
  {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(100,'Shuffle.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
  </div>
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
-  return <div className="ss-flow" role="group" aria-label={`File ${i+1}: ${file.name}`} key={i}>
+  return <div className="ss-flow" role="group" aria-label={`File ${i+1}`} key={i}>
    <div><strong>{i+1}. {file.name}</strong> · {skipped?'Skipped':note}{name&&<> → <strong>{name}</strong></>}</div>
    <div className="ss-cluster">
    {ready&&!skipped&&<>
-   <label>BPM <input type="text" size={6} inputMode="decimal" autoComplete="off" spellCheck={false} value={value} disabled={busy} onChange={e=>{const next=e.target.value.replace(',','.');if(/^\d{0,3}(\.\d{0,2})?$/.test(next))edit(next)}}/></label>
+   <label>BPM <input data-clarity-mask="true" type="text" size={6} inputMode="decimal" autoComplete="off" spellCheck={false} value={value} disabled={busy} onChange={e=>{const next=e.target.value.replace(',','.');if(/^\d{0,3}(\.\d{0,2})?$/.test(next))edit(next)}}/></label>
    {[0.5,2].map(f=><button key={f} className="ss-secondary" disabled={busy||!name||!valid(+value*f)} onClick={()=>edit(String(+(+value*f).toFixed(2)))}>{f===2?'Double':'Half'}</button>)}
    {name?<button className="ss-secondary" aria-pressed={!!confirmed} disabled={busy} onClick={()=>{if(!confirmed&&!rows.find(row=>row.file===file)?.demo&&!countedConfirmation.current){
       countedConfirmation.current=true

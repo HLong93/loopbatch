@@ -40,7 +40,7 @@ export default function TapTempoTool(){
     try{await navigator.clipboard.writeText(value);if(id===revision.current)setMessage('Copied')}
     catch{if(id===revision.current)setMessage('Select and copy:')}
   }
-  return <section id="tool" aria-label="Tap tempo BPM counter" className="ss-flow tempoCounter">
+  return <section data-clarity-mask="true" id="tool" aria-label="Tap tempo BPM counter" className="ss-flow tempoCounter">
     <div className="ss-grid" data-cols="2">
       <div className="ss-flow" role="status" aria-atomic="true">
         <div className="tempoRead"><strong data-tool-output="bpm">{value||'—'}</strong> BPM</div>
@@ -61,7 +61,7 @@ export default function TapTempoTool(){
       </div>
       <button disabled={!value} onClick={copy}>Copy BPM</button>
       <button onClick={reset}>Reset</button>
-      <span role="status">{message} {message.endsWith(':')&&<input aria-label="BPM to copy" readOnly size={6} value={value} onFocus={e=>e.target.select()}/>}</span>
+      <span role="status">{message} {message.endsWith(':')&&<input data-clarity-mask="true" aria-label="BPM to copy" readOnly size={6} value={value} onFocus={e=>e.target.select()}/>}</span>
     </div>
   </section>
 }

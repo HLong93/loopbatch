@@ -11,6 +11,11 @@
       "body": "Tempo detection, manual corrections and the filename preview run in your browser. LoopBatch doesn’t keep a library of your recordings or a history of confirmed names. If you want to keep a result, copy the name before leaving the page."
     },
     {
+      "id": "optional",
+      "title": "Optional analytics",
+      "body": "Audio stays on your device. On public tool and pricing pages, you can allow either service separately if it’s enabled. Both start off. Declining doesn’t change how the tools work.\n\nGoogle Analytics: Google uses cookies such as _ga to recognise returning browsers and measure page views and tool actions. We limit these cookies to 180 days and turn off advertising features. See [Google’s privacy policy](https://policies.google.com/privacy).\n\nMicrosoft Clarity: Microsoft uses cookies such as _clck (up to a year) and _clsk (about a day) to group interactions into masked session replays and heatmaps. These help us spot confusing controls. See [Microsoft’s privacy statement](https://privacy.microsoft.com/en-us/privacystatement).\n\nChanging your mind: These providers may process device information, IP addresses and cookie identifiers. LoopBatch remembers each choice in local storage for up to 180 days. Use Privacy choices in the footer to withdraw permission and clear the related site cookies. Clearing site data also resets your choices. Withdrawal stops future collection but doesn’t erase data already sent."
+    },
+    {
       "id": "records",
       "title": "Messages and site activity",
       "body": "The free calculator requires no account or payment information.",
