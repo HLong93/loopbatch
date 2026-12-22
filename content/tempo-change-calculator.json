@@ -1,0 +1,25 @@
+{
+  "title": "Tempo Change Calculator | LoopBatch",
+  "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
+  "h1": "Tempo Change Calculator",
+  "heroText": "Plan a tempo edit without changing your audio.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "Fit a break to a faster cue",
+      "body": "Divide target BPM by original BPM: 120 ÷ 100 = 1.2x. Subtract one and multiply by 100 for a +20% speed change. Duration moves the other way: 30 ÷ 1.2 = 25 seconds, or 100 ÷ 1.2 ≈ 83.33% of the original length."
+    },
+    {
+      "id": "example",
+      "title": "Fit a break to a faster cue",
+      "body": "Varispeed moves the tuning by 12 × log₂(1.2), about +3.16 semitones. If the break contains a bass line that needs to stay in key, choose pitch-preserving time stretching in your editor instead. The target duration stays the same but the pitch shift no longer applies."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which percentage goes in my editor?",
+      "answer": "To fit a 30-second break at 100 BPM into a 120 BPM cue, enter 120% if the control asks for playback rate, +20% if it asks for speed change, or 83.33% if it asks for length. Use 25 seconds directly when possible to avoid rounding drift."
+    }
+  ]
+}

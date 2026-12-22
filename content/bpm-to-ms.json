@@ -1,0 +1,25 @@
+{
+  "title": "BPM to Milliseconds: Delay Time Calculator | LoopBatch",
+  "description": "Convert quarter-note BPM into straight, dotted and triplet delay times in milliseconds, from whole notes to 1/32 notes.",
+  "h1": "BPM to Milliseconds: Delay Time Calculator",
+  "heroText": "Read the delay time in milliseconds for each note division.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "Build a repeat from the quarter note",
+      "body": "Divide 60,000 milliseconds per minute by the quarter-note BPM. At 120 BPM that gives 500 ms. Double the interval for each step toward a whole note or halve it for each shorter division."
+    },
+    {
+      "id": "example",
+      "title": "Build a repeat from the quarter note",
+      "body": "An eighth note lasts 250 ms here. Multiply by 1.5 for a dotted eighth (375 ms) or by 2/3 for an eighth-note triplet (about 166.67 ms). Three triplet echoes fit in one quarter note. These intervals stay even; they don’t follow a swung groove."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I set a delay pedal without tempo sync?",
+      "answer": "For a guitar part at 120 BPM, set the time knob to 375 ms for dotted eighths. Play muted quarter notes with feedback low. The first repeat should fall 125 ms before the next pick attack. Choose a straight eighth instead if you want the echo halfway between attacks."
+    }
+  ]
+}

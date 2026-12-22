@@ -1,3 +1,4 @@
+import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
 import type { ComponentType } from "react";
 
@@ -26,6 +27,10 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/loop-length-calculator/": CalculatorPage,
+  "/bpm-to-ms/": CalculatorPage,
+  "/tempo-change-calculator/": CalculatorPage,
+  "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
   "/tap-tempo/": TapTempoPage,
   "/contact/": ContactPage,

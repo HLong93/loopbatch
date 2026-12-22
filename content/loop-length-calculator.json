@@ -1,0 +1,25 @@
+{
+  "title": "Loop Length Calculator | LoopBatch",
+  "description": "Calculate seconds from bars and tempo in 4/4, 3/4 or 6/8, or find the BPM from a measured loop length.",
+  "h1": "Loop Length Calculator",
+  "heroText": "Find the length of a phrase or recover its tempo from a clean cut.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "Count the pulses between edit points",
+      "body": "For a four-bar synth phrase in 4/4, count 4 × 4 = 16 beats. Multiply by 60 and divide by 120 BPM to get 8 seconds. To work backward, divide those same 960 beat-seconds per minute by the measured 8 seconds to recover 120 BPM."
+    },
+    {
+      "id": "example",
+      "title": "Count the pulses between edit points",
+      "body": "In 3/4, count three quarter notes per bar. In 6/8, tap two dotted quarters per bar, each spanning three eighth notes. At 120 dotted-quarter beats per minute, four bars take only 8 × 60 ÷ 120 = 4 seconds."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Where should I trim a drum loop?",
+      "answer": "Measure from the first downbeat of bar one to the downbeat of bar five for a four-bar loop. Leave out the reverb tail: that decay can overlap the repeat on a separate track. Including it in the measurement makes the inferred tempo too slow."
+    }
+  ]
+}

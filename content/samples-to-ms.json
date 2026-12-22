@@ -1,0 +1,25 @@
+{
+  "title": "Samples to Milliseconds Calculator | LoopBatch",
+  "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
+  "h1": "Samples to Milliseconds Calculator",
+  "heroText": "Match a time offset to the sample grid of your session.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "method",
+      "title": "Align a late microphone track",
+      "body": "Count frames per channel: a stereo frame contains one sample from each channel at the same instant. Divide frames by the session rate in Hz and multiply by 1,000 to read the gap in milliseconds."
+    },
+    {
+      "id": "example",
+      "title": "Align a late microphone track",
+      "body": "For a mic that trails by 1 ms at 44.1 kHz, reverse the calculation: 1 × 44,100 ÷ 1,000 = 44.1 frames. Move the clip earlier by 44 frames. The error is the chosen offset minus the requested offset, or −0.1 frame (about −0.00227 ms). The mic is still slightly late."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is one buffer the full monitoring delay?",
+      "answer": "At 48 kHz, a 480-frame buffer spans 480 × 1,000 ÷ 48,000 = 10 ms. That is one block, not total system latency. Input and output buffering, converters and plug-ins can all add time. Use the session rate, not the bit depth."
+    }
+  ]
+}

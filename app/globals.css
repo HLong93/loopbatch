@@ -90,3 +90,15 @@ footer a{color:white}
 .beatLights i{display:inline-block;padding:.32rem 1rem;background:#75978b;border-radius:1rem}
 .beatLights i+i{margin-inline-start:.5rem}
 .beatLights i[data-lit=true]{background:#ffe329}
+.musicCalc{font-variant-numeric:tabular-nums}
+.musicCalc label{display:block;font-weight:700}
+.musicCalc :is(select,input,button){font:inherit;color:#073b35;background:white;border:1px solid #64897a;border-radius:.6rem;padding:.6rem;min-block-size:46px}
+.musicCalc button{background:#073b35;color:white;cursor:pointer;font-weight:700}
+.musicCalc :focus-visible{outline:3px solid #073b35;outline-offset:3px}
+.musicCalc [role=alert]{color:#8b241a;background:white}
+.musicCalc [aria-invalid=true]{border-color:#8b241a}
+.musicResult{background:#073b35;color:white;padding:1rem;border-radius:1rem;overflow-wrap:anywhere}
+.musicResult strong{color:#ffe329;text-align:end}
+.musicResult :is(th,td){padding:.5em .2em;border-bottom:1px solid #64897a}
+.musicResult table,.musicResult caption{background:white;color:#073b35;font-size:clamp(.8125rem,3.6vw,1rem)}
+.musicResult :is(td,th[scope=col]){text-align:end;white-space:nowrap}

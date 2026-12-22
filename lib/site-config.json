@@ -257,6 +257,70 @@
         "bpm calculator button"
       ],
       "lastModified": "2026-12-22"
+    },
+    {
+      "path": "/loop-length-calculator/",
+      "contentKey": "loop-length-calculator",
+      "title": "Loop Length Calculator | LoopBatch",
+      "description": "Calculate seconds from bars and tempo in 4/4, 3/4 or 6/8, or find the BPM from a measured loop length.",
+      "index": true,
+      "canonical": "/loop-length-calculator/",
+      "navLabel": "Loop Length Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Loop Length Calculator"
+      ]
+    },
+    {
+      "path": "/bpm-to-ms/",
+      "contentKey": "bpm-to-ms",
+      "title": "BPM to Milliseconds: Delay Time Calculator | LoopBatch",
+      "description": "Convert quarter-note BPM into straight, dotted and triplet delay times in milliseconds, from whole notes to 1/32 notes.",
+      "index": true,
+      "canonical": "/bpm-to-ms/",
+      "navLabel": "BPM to Milliseconds: Delay Time Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "BPM to Milliseconds: Delay Time Calculator"
+      ]
+    },
+    {
+      "path": "/tempo-change-calculator/",
+      "contentKey": "tempo-change-calculator",
+      "title": "Tempo Change Calculator | LoopBatch",
+      "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
+      "index": true,
+      "canonical": "/tempo-change-calculator/",
+      "navLabel": "Tempo Change Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Tempo Change Calculator"
+      ]
+    },
+    {
+      "path": "/samples-to-ms/",
+      "contentKey": "samples-to-ms",
+      "title": "Samples to Milliseconds Calculator | LoopBatch",
+      "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
+      "index": true,
+      "canonical": "/samples-to-ms/",
+      "navLabel": "Samples to Milliseconds Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "Samples to Milliseconds Calculator"
+      ]
     }
   ],
   "nav": [
@@ -863,6 +927,27 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Music calculators",
+      "links": [
+        {
+          "label": "Loop length",
+          "href": "/loop-length-calculator/"
+        },
+        {
+          "label": "Delay time",
+          "href": "/bpm-to-ms/"
+        },
+        {
+          "label": "Tempo change",
+          "href": "/tempo-change-calculator/"
+        },
+        {
+          "label": "Sample timing",
+          "href": "/samples-to-ms/"
         }
       ]
     },
