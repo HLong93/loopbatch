@@ -12,7 +12,6 @@
     },
     {
       "id": "example",
-      "title": "Count the pulses between edit points",
       "body": "In 3/4, count three quarter notes per bar. In 6/8, tap two dotted quarters per bar, each spanning three eighth notes. At 120 dotted-quarter beats per minute, four bars take only 8 × 60 ÷ 120 = 4 seconds."
     }
   ],

@@ -12,7 +12,6 @@
     },
     {
       "id": "example",
-      "title": "Fit a break to a faster cue",
       "body": "Varispeed moves the tuning by 12 × log₂(1.2), about +3.16 semitones. If the break contains a bass line that needs to stay in key, choose pitch-preserving time stretching in your editor instead. The target duration stays the same but the pitch shift no longer applies."
     }
   ],

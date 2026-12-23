@@ -12,7 +12,6 @@
     },
     {
       "id": "example",
-      "title": "Align a late microphone track",
       "body": "For a mic that trails by 1 ms at 44.1 kHz, reverse the calculation: 1 × 44,100 ÷ 1,000 = 44.1 frames. Move the clip earlier by 44 frames. The error is the chosen offset minus the requested offset, or −0.1 frame (about −0.00227 ms). The mic is still slightly late."
     }
   ],

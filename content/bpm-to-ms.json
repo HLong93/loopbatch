@@ -12,7 +12,6 @@
     },
     {
       "id": "example",
-      "title": "Build a repeat from the quarter note",
       "body": "An eighth note lasts 250 ms here. Multiply by 1.5 for a dotted eighth (375 ms) or by 2/3 for an eighth-note triplet (about 166.67 ms). Three triplet echoes fit in one quarter note. These intervals stay even; they don’t follow a swung groove."
     }
   ],
