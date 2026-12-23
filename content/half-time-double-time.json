@@ -14,6 +14,11 @@
       "id": "method",
       "title": "Counting versus playback speed",
       "body": "Halving BPM doubles the gap between beats. Divide 60,000 by each tempo: 70 gives about 857 ms and 140 gives about 429 ms. Changing the count leaves the recording untouched. Playing it twice as fast would halve its duration."
+    },
+    {
+      "id": "bar-count",
+      "title": "Why does a four-bar loop show up as eight bars?",
+      "body": "Enter the detected tempo of 140 BPM. Compare Original and Half-time in the same time window. The gaps between Half-time pulses are twice as long, so you count half as many beats.\n\nIf you know the loop lasts 13.71 seconds and spans four bars of 4/4, you need 16 beats. At 140 BPM you count 32 beats, or eight bars. Work backward from the four bars: 16 × 60 ÷ 13.71 ≈ 70 BPM. That’s the Half-time pulse."
     }
   ]
 }
