@@ -80,7 +80,7 @@ export default function OwnerTesting(){
  </div>
  {!session.paid&&<><h3>Separate QA demo · No payment</h3><p>Test the export without changing payment status.</p>
  {!qa&&<button className="ss-secondary" disabled={busy} onClick={async()=>{try{await post('export',{qa:true});demo(true)}catch{lock();say('Unlock again to test export.')}}}>Start QA demo</button>}</>}
- {(qa||session.paid)&&<Pack key={String(session.paid)} qa={!session.paid} lock={()=>{lock();say('Unlock again to test export.')}}/>}
+ {(qa||session.paid)&&<Pack key={String(session.paid)} qa={!session.paid}/>}
  </>}
  <span role="status">{message}</span></div>
 }
@@ -96,7 +96,7 @@ async function samples(count:number){
   return new File([header,bytes.slice(start,start+length)],`Funk ${i%4+1}.wav`,{type:'audio/wav'})
  })
 }
-function Pack({qa,lock}:{qa:boolean,lock:()=>void}){
+function Pack({qa}:{qa:boolean}){
  const [rows,update]=useState<Take[]>([]),[pattern,edit]=useState('{index}_{name}_{bpm}BPM')
  const [confirmed,confirm]=useState(false),[busy,wait]=useState(false),[message,say]=useState('')
  const picker=useRef<HTMLInputElement>(null)
@@ -123,7 +123,7 @@ function Pack({qa,lock}:{qa:boolean,lock:()=>void}){
  async function save(){
   wait(true);say('Packing originals and mapping…')
   try{
-   try{await post('export',{qa})}catch{lock();return}
+   try{await post('export',{qa})}catch{say('Could not verify export access. Check your connection and access, then try again.');return}
    startZip(await archive(rows,pattern),'batch_pro')
    say('ZIP ready. Check downloads.')
   }catch{say('Could not start the ZIP download. Check your download permissions and try again.')}

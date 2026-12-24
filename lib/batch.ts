@@ -48,7 +48,7 @@ export function startZip(blob:Blob, source:'batch'|'batch_sample'|'batch_pro') {
     link.href = url
     link.download = source==='batch_pro'?'LoopBatch-Pro.zip':'LoopBatch.zip'
     const dispatch:{event?:MouseEvent} = {}
-    link.onclick = event => { dispatch.event = event }
+    link.addEventListener('click', event => { dispatch.event = event }, {once:true})
     link.click()
     if (!dispatch.event || dispatch.event.defaultPrevented) throw Error('Download not initiated')
     // Distinguish rapid retries in the tracker's one-second repeat filter.
