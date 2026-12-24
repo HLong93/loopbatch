@@ -43,6 +43,8 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+:root{--radius-control:10px}
+:is(.ss-primary,.ss-secondary,.ss-file,.sample button,.quiet,.tempoPad){border-radius:var(--radius-control)}
 .ss-drop[data-over]{background:#c2f4db;border-style:solid}
 .ss-drop:focus-within .ss-file{outline:3px solid var(--text);outline-offset:4px}
 .ss-file input{cursor:pointer}
@@ -57,7 +59,7 @@
 .ss-tool output{display:block;font-size:clamp(20px,3vw,36px);font-weight:800}
 .ss-tool [data-tool-output]{text-align:center;animation:settle .2s ease-out}
 .ss-tool [role=alert]{color:#892110;text-align:center;font-weight:bold}
-.ss-tool [aria-disabled=true]{opacity:1;background:#64897a;color:#fff;border-color:#64897a}
+.ss-tool [aria-disabled=true]{opacity:1;background:#496e61;color:#fff;border-color:#496e61}
 .ss-tool progress{width:100%;accent-color:var(--accent)}
 .ss-tool:has([data-bpm]) .ss-drop{min-height:0;padding:10px}
 .skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -84,7 +86,7 @@ footer a{color:white}
 .tempoCounter button:disabled{cursor:default;color:#475850}
 .tempoCounter button[aria-pressed=true]{text-decoration:underline 3px;text-underline-offset:.35em}
 .tempoCounter .ss-cluster{--gutter:.35rem}
-.tempoCounter .tempoPad{background:#073b35;color:#fff;border-radius:1rem;min-block-size:11rem;user-select:none}
+.tempoCounter .tempoPad{background:#073b35;color:#fff;min-block-size:11rem;user-select:none}
 .tempoPad strong{display:block;font-size:1.8rem;color:#ffe329}
 .tempoPad:active{background:#14584b}
 .beatLights i{display:inline-block;padding:.32rem 1rem;background:#75978b;border-radius:1rem}
@@ -92,8 +94,7 @@ footer a{color:white}
 .beatLights i[data-lit=true]{background:#ffe329}
 .musicCalc{font-variant-numeric:tabular-nums}
 .musicCalc label{display:block;font-weight:700}
-.musicCalc :is(select,input,button){font:inherit;color:#073b35;background:white;border:1px solid #64897a;border-radius:.6rem;padding:.6rem;min-block-size:46px}
-.musicCalc button{background:#073b35;color:white;cursor:pointer;font-weight:700}
+.musicCalc :is(select,input){font:inherit;color:#073b35;background:white;border:1px solid #64897a;border-radius:var(--radius-control);padding:.6rem;min-block-size:46px}
 .musicCalc :focus-visible{outline:3px solid #073b35;outline-offset:3px}
 .musicCalc [role=alert]{color:#8b241a;background:white}
 .musicCalc [aria-invalid=true]{border-color:#8b241a}

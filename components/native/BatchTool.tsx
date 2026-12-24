@@ -51,10 +51,9 @@ export default function BatchTool(){
   setBusy(true);setMessage('Preparing ZIP…')
   const example=entries.some(row=>row.demo)
   try{
-   await download(entries)
-   count(example?'demo_export':'export',example?'batch_sample':'batch',{format:'zip'})
+   await download(entries,example)
    setMessage('ZIP ready. Check your browser downloads.')}
-  catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not create the ZIP. Try fewer files or select them again.')}
+  catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not start the ZIP download. Check your download permissions and try again.')}
   finally{setBusy(false)}
  }
  return <div data-clarity-mask="true" className="ss-flow">

@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
-import {inspect} from '@/lib/batch'
+import {inspect,startZip} from '@/lib/batch'
 import {archive,checkPack,names,valid,type Take} from '@/lib/pro-pack'
 
 type Session={paid:boolean,pending:boolean,expires:number,resume?:{token:string,state:string},canCancel?:boolean}
@@ -124,9 +124,9 @@ function Pack({qa,lock}:{qa:boolean,lock:()=>void}){
   wait(true);say('Packing originals and mapping…')
   try{
    try{await post('export',{qa})}catch{lock();return}
-   const href=URL.createObjectURL(await archive(rows,pattern)),a=document.createElement('a')
-   a.href=href;a.download='LoopBatch-Pro.zip';a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);say('ZIP ready. Check downloads.')
-  }catch{say('Cannot pack files. Try a smaller set.')}
+   startZip(await archive(rows,pattern),'batch_pro')
+   say('ZIP ready. Check downloads.')
+  }catch{say('Could not start the ZIP download. Check your download permissions and try again.')}
   finally{wait(false)}
  }
  const paths=names(rows,pattern)

@@ -1,3 +1,4 @@
+import {count} from './free-events'
 import {zipSync} from 'fflate'
 import {tempo} from './tempo'
 
@@ -30,21 +31,28 @@ export async function inspect(file: File) {
   return tempo(buffer)
 }
 
-export async function download(entries:{file:File,name:string}[]) {
+export async function download(entries:{file:File,name:string}[], example=false) {
   const files:Record<string,Uint8Array> = {}
   for (const {file,name} of entries) files[name] = new Uint8Array(await file.arrayBuffer())
   const zip = zipSync(files,{level:0})
-  const url = URL.createObjectURL(new Blob([new Uint8Array(zip)],{type:'application/zip'}))
+  startZip(new Blob([new Uint8Array(zip)],{type:'application/zip'}),example?'batch_sample':'batch')
+}
+
+let zipSequence = 0
+export function startZip(blob:Blob, source:'batch'|'batch_sample'|'batch_pro') {
+  if (!blob.size) throw Error('Empty archive')
+  // Stay detached: SiteEvents observes document clicks before cancellation is known.
   const link = document.createElement('a')
-  link.href = url
-  link.download = 'LoopBatch.zip'
-  // Detached so the document download observer cannot count example ZIPs
-  // or duplicate the batch outcome reported after dispatch.
-  let initiated = false
-  link.onclick = event => { initiated = !event.defaultPrevented }
+  const url = URL.createObjectURL(blob)
   try {
+    link.href = url
+    link.download = source==='batch_pro'?'LoopBatch-Pro.zip':'LoopBatch.zip'
+    const dispatch:{event?:MouseEvent} = {}
+    link.onclick = event => { dispatch.event = event }
     link.click()
-    if (!initiated) throw Error('Download not initiated')
+    if (!dispatch.event || dispatch.event.defaultPrevented) throw Error('Download not initiated')
+    // Distinguish rapid retries in the tracker's one-second repeat filter.
+    count('export',source,{format:'zip',moment:`zip_${++zipSequence}`})
   } finally {
     setTimeout(()=>URL.revokeObjectURL(url),60000)
   }
