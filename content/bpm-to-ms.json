@@ -1,18 +1,18 @@
 {
-  "title": "BPM to Milliseconds: Delay Time Calculator | LoopBatch",
-  "description": "Convert quarter-note BPM into straight, dotted and triplet delay times in milliseconds, from whole notes to 1/32 notes.",
-  "h1": "BPM to Milliseconds: Delay Time Calculator",
-  "heroText": "Read the delay time in milliseconds for each note division.",
+  "title": "BPM to ms Delay Calculator | LoopBatch",
+  "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
+  "h1": "BPM to ms Delay Calculator",
+  "heroText": "Enter your track’s BPM and read across the table for straight, dotted and triplet delay times from a whole note to a 32nd note.",
   "ctas": [],
   "sections": [
     {
       "id": "method",
-      "title": "Build a repeat from the quarter note",
-      "body": "Divide 60,000 milliseconds per minute by the quarter-note BPM. At 120 BPM that gives 500 ms. Double the interval for each step toward a whole note or halve it for each shorter division."
+      "title": "How to convert beats per minute to milliseconds",
+      "body": "Divide 60,000 by the BPM to get the length of a quarter note in milliseconds. At 120 BPM, each beat lasts 500 ms. Halve that for an eighth note or double it for a half note."
     },
     {
       "id": "example",
-      "body": "An eighth note lasts 250 ms here. Multiply by 1.5 for a dotted eighth (375 ms) or by 2/3 for an eighth-note triplet (about 166.67 ms). Three triplet echoes fit in one quarter note. These intervals stay even; they don’t follow a swung groove."
+      "body": "For a dotted eighth at 120 BPM, multiply 250 ms by 1.5 to get 375 ms. For an eighth-note triplet, multiply 250 ms by 2/3 to get about 166.67 ms. Three triplet echoes fit in one beat. These repeats stay even when the track swings."
     }
   ],
   "faq": [
