@@ -1,4 +1,5 @@
 'use client'
+import {IdleScreen} from './Analyzer'
 import {useState} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
 import {decode} from '@/lib/decode'
@@ -39,9 +40,10 @@ export default function KeyBpmDetector(){
  return <div data-capability="bpm-key-detector" data-operation="analyze" data-state={state} data-shipsite-manual-tasks="" data-clarity-mask="true">
  <ToolFrame label={t.run} state={state} error="decode">
  <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/>Local BPM & key engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span></div><span className="tool-bar-note">Audio stays on your device — nothing is uploaded or sent to a server.</span></div>
- <div className="tool-stage">
+ {!result&&!working&&<IdleScreen/>}
+ <div className={result?"console-deck is-result":"console-deck"}>
  {working?<div role="status"><strong>{t.stages[stage]}</strong> <progress max={3} value={stage+1} aria-label={t.stages[stage]}/></div>:result?<div className="reading" data-clarity-mask="true" data-tool-output="analysis">
- <div className="reading-meter"><strong className="figure" data-clarity-mask="true">{bpm||'—'} BPM · {key?.key||'Key unknown'} · Camelot {code||'—'}</strong>
+ <div className="reading-meter oled-screen"><strong className="figure" data-clarity-mask="true">{bpm||'—'} BPM · {key?.key||'Key unknown'} · Camelot {code||'—'}</strong>
  <p className="reading-meta">Relative key: {key?`${key.relative} (${key.relativeCamelot})`:'—'} · Detected key confidence: {result.level}{result.alt&&` (alternative: ${result.alt})`}</p>
  {(result.level==='low'||result.level==='none')&&<p role="status">No clear tonal match. Check the key by ear or leave it out.</p>}
  {!result.strong&&<p>Weak pulse. Check the BPM or enter your own.</p>}
@@ -52,11 +54,11 @@ export default function KeyBpmDetector(){
  <div className="reading-preview"><span className="reading-preview-label">Filename preview:</span><output data-clarity-mask="true" style={{overflowWrap:'anywhere'}}>{preview}</output>
  <PrimaryAction onClick={copy}>Copy filename</PrimaryAction><span role="status">{message}</span></div></div>
  <button onClick={()=>pick()}>Choose another loop</button></div>:<>
- <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
+ <div className="tool-stage" onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
  <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}>{!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {file&&<PrimaryAction data-tool-action="run" onClick={()=>run()}>{t.run}</PrimaryAction>}
- </>}</div>
- {!working&&!result&&<div className="sample"><div className="sample-pills"><button data-shipsite-sample="" onClick={()=>run(true)}>Try Funkorama</button></div><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">Kevin MacLeod, excerpt</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>}
- </ToolFrame>{result&&<ProCard moment="result" variant="key_detector_result"/>}</div>
+ </>}
+ {!working&&!result&&<div className="sample"><div className="sample-pills"><button className="sample-pad" data-shipsite-sample="" onClick={()=>run(true)}><span className="pad-led"/><strong>Try Funkorama</strong><small>16s</small></button></div><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">Kevin MacLeod, excerpt</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>}
+ </div></ToolFrame>{result&&<ProCard moment="result" variant="key_detector_result"/>}</div>
 }

@@ -30,25 +30,36 @@ export default function Analyzer(){
  const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
  return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
  <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span></div><span className="tool-bar-note">{t.local}</span></div>
- <div className="tool-stage">
+ <div className={result?'tool-stage is-result':'tool-stage'}>
+ {!result&&<IdleScreen/>}
+ <div className="console-deck"><div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
  <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
  {!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {file&&stage!==3&&<PrimaryAction aria-disabled={!file||working} data-tool-action="run" onClick={()=>!working&&analyze()}>{working?stage===1?t.wait:t.count:t.run}</PrimaryAction>}
  {working&&<progress max={3} value={stage} aria-label={t.run}/>}
+ </div>
  {result&&<div className="reading" data-tool-output="filename" aria-live="polite">
- <div className="reading-meter"><strong className="figure">{result.bpm||''} {result.bpm?t.unit:''}</strong><p className="reading-meta">{result.bpm?result.strong?t.high:t.low:t.none}</p>
+ <div className="reading-meter oled-screen"><strong className="figure">{result.bpm||''} {result.bpm?t.unit:''}</strong><p className="reading-meta">{result.bpm?result.strong?t.high:t.low:t.none}</p>
  <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button id={`scale-${i}`} aria-labelledby={`scale-${i} tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{`${base*scale} ${t.unit}`}</span></div>)}</div>
  </div>
  <div className="reading-dock"><label className="reading-manual">{t.manual}<input data-clarity-mask="true" name="bpm" data-tool-input="bpm" data-bpm data-state="ready" type="number" step="any" value={text} onChange={e=>{confirm(false);edit(e.target.value)}}/></label>
  {n>0&&isFinite(n)?<div className="reading-preview"><span className="reading-preview-label">{confirmed?t.done:t.preview}</span><output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
  </div></div>}
- </div>
- <details className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
  <div className="sample">
  <div className="sample-pills">
- <button type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}>Try 124 BPM loop</button>{' '}
- <button type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}>Try 140 BPM loop</button>{' '}
- <button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame>{result && <ProCard moment="result"/>}</div>
+ <button className="sample-pad" type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}><span className="pad-led"/><span>01</span><strong>124 BPM</strong><small>House</small></button>{' '}
+ <button className="sample-pad" type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span>02</span><strong>140 BPM</strong><small>Trap</small></button>{' '}
+ <button className="sample-pad" data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span>03</span><strong>Funkorama</strong><small>16s</small></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
+ </div></div>
+ <details className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
+</ToolFrame>{result && <ProCard moment="result"/>}</div>
+}
+
+export function IdleScreen(){
+ return <div className="oled-screen idle-screen" aria-hidden="true"><strong>--.- BPM</strong>
+ <svg className="oled-wave" viewBox="0 0 216 56" fill="#fbbf24">
+ {[6,13,8,20,34,17,27,44,52,30,14,22,10,6,12,20,9,14,24,42,30,18,38,50,32,14,7,12,28,34,16,22,10,14,8,4].map((h,i)=><rect key={i} x={i*6} y={28-h/2} width="3" height={h} rx="1.5" fill={i>23?'#ff5a1f':undefined}/>)}
+ </svg></div>
 }
