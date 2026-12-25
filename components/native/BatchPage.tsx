@@ -10,6 +10,6 @@ export default function BatchPage({config,content,route}:NativeRouteProps){retur
 {content.sections.map((s,i)=><Section id={s.id} key={s.id} title={s.title} band={i===1}>
 {s.body&&<p><Copy text={s.body}/></p>}
 {s.items&&<Points items={s.items.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}{s.steps&&<Points items={s.steps.map(({title,body})=>({title,text:<Copy text={body}/>}))} ordered/>}
-{i===content.sections.length-1&&content.faq&&<Faq items={content.faq}/>}{i===content.sections.length-1&&<p><a href="/">{content.ctas?.[0].label}</a></p>}
+{i===content.sections.length-1&&content.faq&&<Faq items={content.faq}/>}{i===content.sections.length-1&&<p><a href="/">{content.ctas?.[0].label}</a> · <a href="/bpm-key-detector/">Detect key &amp; BPM</a></p>}
 </Section>)}
 </main><SiteFooter config={config}/></>}

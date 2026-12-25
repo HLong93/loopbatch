@@ -1,0 +1,84 @@
+{
+  "title": "BPM & Key Detector – Camelot Code | LoopBatch",
+  "description": "Detect BPM and musical key from WAV or MP3 loops locally in your browser. Get Camelot codes, relative key, confidence, and filename previews with no upload.",
+  "h1": "BPM and Key Detector",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "guide",
+      "title": "Tag a loop by ear and tempo",
+      "body": "Choose a WAV or MP3 and run the detector. Count along with the kick. If you hear 70 beats per minute but the detector finds 140, choose Half. Check the suggested key against the bass line, then copy the filename with both tags."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does my file leave the browser?",
+      "answer": "No. Web Audio decodes your WAV or MP3 locally. The detector does not send audio or filenames to a server."
+    },
+    {
+      "question": "How does key detection work?",
+      "answer": "A windowed FFT measures frequencies in the first minute. A chromagram groups them into twelve pitch classes for comparison with major and minor key profiles. Confidence describes the match, not a probability."
+    },
+    {
+      "question": "Why are two keys plausible?",
+      "answer": "Relative keys share notes. A minor (8A) and C major (8B) can both fit a short melody. Listen for the note that sounds like home. Drum loops may have no clear key."
+    },
+    {
+      "question": "Does copying rename my file?",
+      "answer": "No. Copy the preview and paste it when renaming the file on your device. The original audio stays untouched."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "BPM and Key Detector",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does my file leave the browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Web Audio decodes your WAV or MP3 locally. The detector does not send audio or filenames to a server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does key detection work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A windowed FFT measures frequencies in the first minute. A chromagram groups them into twelve pitch classes for comparison with major and minor key profiles. Confidence describes the match, not a probability."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why are two keys plausible?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Relative keys share notes. A minor (8A) and C major (8B) can both fit a short melody. Listen for the note that sounds like home. Drum loops may have no clear key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does copying rename my file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Copy the preview and paste it when renaming the file on your device. The original audio stays untouched."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

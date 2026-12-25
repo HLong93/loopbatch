@@ -387,6 +387,25 @@
       "keywords": [
         "Audio Sample Name Generator"
       ]
+    },
+    {
+      "path": "/bpm-key-detector/",
+      "contentKey": "bpm-key-detector",
+      "title": "BPM & Key Detector – Camelot Code | LoopBatch",
+      "description": "Detect BPM and musical key from WAV or MP3 loops locally in your browser. Get Camelot codes, relative key, confidence, and filename previews with no upload.",
+      "index": true,
+      "canonical": "/bpm-key-detector/",
+      "navLabel": "BPM & Key Detector",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "BPM and key detector",
+        "Camelot code",
+        "musical key finder"
+      ],
+      "lastModified": "2026-12-25"
     }
   ],
   "nav": [
@@ -989,6 +1008,10 @@
         {
           "label": "Tap Tempo",
           "href": "/tap-tempo/"
+        },
+        {
+          "label": "BPM & Key Detector",
+          "href": "/bpm-key-detector/"
         },
         {
           "label": "Pricing",

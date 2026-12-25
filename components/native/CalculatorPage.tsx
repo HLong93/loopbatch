@@ -11,6 +11,7 @@ const groups: [string,[string,string,string][]][] = [
  ['Convert recording time',[
  ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to milliseconds','120 BPM → 500 ms per beat'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
+ ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
  ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],['/batch/','Batch rename','Download renamed loops as a ZIP']]]
 ]
 export function CalculatorLinks({current}:{current?:string}) {

@@ -1,3 +1,4 @@
+import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
 import type { ComponentType } from "react";
@@ -36,6 +37,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/sample-name-generator/": CalculatorPage,
   "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
+  "/bpm-key-detector/": KeyBpmDetectorPage,
   "/tap-tempo/": TapTempoPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,

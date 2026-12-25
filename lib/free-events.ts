@@ -6,7 +6,7 @@ export function count(name:EventName, source:string, fields:Record<string,string
     const task=name==='demo_start'?'task_start':name==='demo_complete'?'task_complete':null
     const props={source,...fields}
     track(name,props)
-    if(task && (source==='home_sample'||source==='batch_sample')) {
+    if(task && (source==='home_sample'||source==='batch_sample'||source==='key_detector_sample')) {
       track(task,{...props,sample:true,demo:true})
     }
   } catch { /* Measurement must not interrupt local work. */ }
