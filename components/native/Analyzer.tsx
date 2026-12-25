@@ -31,10 +31,10 @@ export default function Analyzer(){
  return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
  <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
- {!file&&<svg width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
+ {!file&&<svg width="48" height="48" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {stage!==3&&<PrimaryAction aria-disabled={!file||working} data-tool-action="run" onClick={()=>!working&&analyze()}>{working?stage===1?t.wait:t.count:file?t.run:t.start}</PrimaryAction>}
- {working?<progress max={3} value={stage} aria-label={t.run}/>:!file&&<p>{t.local}</p>}
+ {working?<progress max={3} value={stage} aria-label={t.run}/>:!file&&<p className="ss-hint">{t.local}</p>}
  {result&&<div className="reading" data-tool-output="filename" aria-live="polite">
  <strong className="figure">{result.bpm||''} {result.bpm?t.unit:''}</strong><p>{result.bpm?result.strong?t.high:t.low:t.none}</p>
  <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button id={`scale-${i}`} aria-labelledby={`scale-${i} tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{`${base*scale} ${t.unit}`}</span></div>)}</div>
