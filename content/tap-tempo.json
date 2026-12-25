@@ -18,5 +18,18 @@
       "question": "Is the song 70 or 140 BPM?",
       "answer": "If you know the time signature and where each bar starts, count the beats per bar. Accents alone can’t tell you which tempo matches your session. Say it takes 3.43 seconds to get from the start of bar 1 to the start of bar 3. In 4/4, that’s two full bars, or eight quarter notes: 8 × 60 ÷ 3.43 ≈ 140 BPM. At 70 BPM, only four beats would pass. Try the button above or press the spacebar. If you tapped every other beat and got about 70, select Double before copying. If you tapped every quarter note and got about 140, keep As tapped and copy the reading."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Tap Tempo",
+    "description": "Use a free BPM calculator by tapping the beat or pressing Space. Check your timing, switch between half and double time and copy the BPM without a microphone.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

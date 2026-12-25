@@ -20,5 +20,18 @@
       "question": "Which percentage goes in my editor?",
       "answer": "To fit a 30-second break at 100 BPM into a 120 BPM cue, enter 120% if the control asks for playback rate, +20% if it asks for speed change, or 83.33% if it asks for length. Use 25 seconds directly when possible to avoid rounding drift."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Tempo Change Calculator",
+    "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

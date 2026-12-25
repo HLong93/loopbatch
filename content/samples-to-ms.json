@@ -20,5 +20,18 @@
       "question": "Is one buffer the full monitoring delay?",
       "answer": "At 48 kHz, a 480-frame buffer spans 480 × 1,000 ÷ 48,000 = 10 ms. That is one block, not total system latency. Input and output buffering, converters and plug-ins can all add time. Use the session rate, not the bit depth."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Samples to Milliseconds Calculator",
+    "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "title": "Swing Calculator | LoopBatch",
+  "title": "Swing Calculator — Eighth & 16th Groove ms | LoopBatch",
   "description": "Split eighth or sixteenth notes into long and short intervals. See the second hit’s delay in milliseconds and compare straight timing with triplet swing.",
   "h1": "Swing Calculator",
   "heroText": "Move the offbeat without moving the start of the next pair.",
@@ -14,6 +14,43 @@
       "id": "method",
       "title": "Match the timing in your DAW",
       "body": "The percentage here is the first interval’s share of the pair. A 2:1 split uses two thirds. DAW swing scales vary, so compare hit positions rather than copying a knob value."
+    },
+    {
+      "id": "practice-0",
+      "title": "House hats in Ableton Live",
+      "body": "At 120 BPM, two sixteenths share a 250 ms window. Set sixteenth swing to 60% and the second hat belongs 150 ms after the first, or 25 ms later than straight. In a MIDI clip, draw four hats per beat. Turn off grid snapping and move only the second and fourth hats of each beat to the right. Leave the quarter-note kick alone. Duplicate the clip before editing so you can switch between the two versions without changing velocity or sound."
+    },
+    {
+      "id": "practice-1",
+      "title": "Shuffle guitar in Logic Pro",
+      "body": "For a blues shuffle at 100 BPM, choose eighths instead. A pair now spans 600 ms. A two-to-one shuffle puts the second stroke about 400 ms after the first, close to the last note of an eighth-note triplet. Use a triplet grid in the Piano Roll to check that position. If the guitar already has a loose feel, compare its upstrokes with the grid before moving anything. Applying a groove template on top of manual delays can push those notes too far back."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Swing Calculator",
+    "description": "Split eighth or sixteenth notes into long and short intervals. See the second hit’s delay in milliseconds and compare straight timing with triplet swing.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  },
+  "faq": [
+    {
+      "question": "What percentage gives straight timing?",
+      "answer": "At 50%, both notes in a pair take the same amount of time."
+    },
+    {
+      "question": "Does swing change the bar length?",
+      "answer": "No. The longer first interval and shorter second interval still add up to the original pair length."
+    },
+    {
+      "question": "Can I use the same offset at another tempo?",
+      "answer": "Recalculate it. Doubling BPM halves the delay in milliseconds for the same subdivision and ratio."
     }
   ]
 }

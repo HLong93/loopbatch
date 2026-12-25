@@ -54,7 +54,14 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "LoopBatch",
-    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP."
+    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
   },
   "faq": [
     {

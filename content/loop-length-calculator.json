@@ -1,6 +1,6 @@
 {
   "title": "Loop Length Calculator | LoopBatch",
-  "description": "Calculate seconds from bars and tempo in 4/4, 3/4 or 6/8, or find the BPM from a measured loop length.",
+  "description": "Calculate loop length in seconds from BPM, bars and time signature, or find the tempo of a trimmed loop from its duration before setting your DAW grid.",
   "h1": "Loop Length Calculator",
   "heroText": "Find the length of a phrase or recover its tempo from a clean cut.",
   "ctas": [],
@@ -20,5 +20,18 @@
       "question": "Where should I trim a drum loop?",
       "answer": "Measure from the first downbeat of bar one to the downbeat of bar five for a four-bar loop. Leave out the reverb tail: that decay can overlap the repeat on a separate track. Including it in the measurement makes the inferred tempo too slow."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Loop Length Calculator",
+    "description": "Calculate loop length in seconds from BPM, bars and time signature, or find the tempo of a trimmed loop from its duration before setting your DAW grid.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

@@ -14,6 +14,43 @@
       "id": "method",
       "title": "How often will the accent return?",
       "body": "Each click is a quarter note. Divide 60 by BPM for seconds per click. At 120 BPM that’s half a second, so the accent returns every two seconds in 4/4. Switching tabs stops the click."
+    },
+    {
+      "id": "practice-0",
+      "title": "House: keep the kick steady",
+      "body": "Set the click to 124 BPM in 4/4 and count four clicks into a bass line. Play the kick on each click, then put a closed hat halfway between clicks. Record eight bars in Ableton Live with input quantization off. Listen back with only the Live metronome running at the same tempo. If the hats creep toward the next kick as the phrase builds, practice just the last two bars at 100 BPM before bringing the speed back up."
+    },
+    {
+      "id": "practice-1",
+      "title": "Funk: leave room for the backbeat",
+      "body": "For a funk groove at 96 BPM, try a second pass with the practice click at 48 BPM. Turn off the accent and count the clicks as beats two and four. Say “one” in the gap before you start playing. Keep your picking hand moving in sixteenths even through the rests. When you return to the full click, check whether the first chord after a rest still lands in time. The slower click tests your internal pulse without changing the song tempo."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Online Metronome",
+    "description": "Set a tempo from 30 to 240 BPM and press Start. Follow the numbered beats in 2/4, 3/4 or 4/4 and switch the first-beat accent on or off. No sign-up.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  },
+  "faq": [
+    {
+      "question": "What does the accent mark?",
+      "answer": "It makes beat one stand out so you can hear where each bar begins."
+    },
+    {
+      "question": "Can I practise with fewer clicks?",
+      "answer": "For a quarter-note pulse at 120 BPM, set 60 BPM and count two beats per click."
+    },
+    {
+      "question": "Will the click follow my DAW?",
+      "answer": "No. The browser runs independently. Use the project metronome when recording to its timeline."
     }
   ]
 }

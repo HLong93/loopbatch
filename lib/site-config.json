@@ -2,7 +2,7 @@
   "title": "Audio BPM Calculator | LoopBatch",
   "description": "Detect WAV and MP3 tempo in your browser, check half or double BPM, and preview a filename that uses your chosen tempo.",
   "brandName": "LoopBatch",
-  "domain": "loopbatch.shipsite-preview.dev",
+  "domain": "audiobpmcalculator.com",
   "language": "en",
   "locales": [],
   "routes": [
@@ -70,7 +70,7 @@
       ],
       "copyContractRef": "copy:b8a051b8f25b2c996bc22d16b90f9cb4916f07d7a8c89f88df04e44ba811a0f5",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-21",
+      "lastModified": "2026-12-25",
       "keywords": [
         "batch rename audio files by BPM"
       ]
@@ -272,7 +272,8 @@
       "publicExposure": true,
       "keywords": [
         "Loop Length Calculator"
-      ]
+      ],
+      "lastModified": "2026-12-22"
     },
     {
       "path": "/bpm-to-ms/",
@@ -305,7 +306,8 @@
       "publicExposure": true,
       "keywords": [
         "Tempo Change Calculator"
-      ]
+      ],
+      "lastModified": "2026-12-22"
     },
     {
       "path": "/samples-to-ms/",
@@ -321,7 +323,8 @@
       "publicExposure": true,
       "keywords": [
         "Samples to Milliseconds Calculator"
-      ]
+      ],
+      "lastModified": "2026-12-22"
     },
     {
       "path": "/metronome/",
@@ -338,7 +341,7 @@
       "keywords": [
         "Online Metronome"
       ],
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/swing-calculator/",
@@ -354,7 +357,8 @@
       "publicExposure": true,
       "keywords": [
         "Swing Calculator"
-      ]
+      ],
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/half-time-double-time/",
@@ -370,7 +374,8 @@
       "publicExposure": true,
       "keywords": [
         "Half-Time and Double-Time BPM"
-      ]
+      ],
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/sample-name-generator/",
@@ -386,7 +391,8 @@
       "publicExposure": true,
       "keywords": [
         "Audio Sample Name Generator"
-      ]
+      ],
+      "lastModified": "2026-12-25"
     },
     {
       "path": "/bpm-key-detector/",
@@ -1114,10 +1120,9 @@
   "contactEmail": "hello@audiobpmcalculator.com",
   "attribution": false,
   "freeFirstLaunch": {
-    "reason": "accounts_missing",
+    "reason": "owner_chose",
     "deferred": [
-      "google_sign_in",
-      "live_payment_keys"
+      "google_sign_in"
     ]
   },
   "analyticsTags": {

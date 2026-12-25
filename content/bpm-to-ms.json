@@ -1,5 +1,5 @@
 {
-  "title": "BPM to ms Delay Calculator | LoopBatch",
+  "title": "BPM to ms Calculator (Dotted & Triplet Delay) | LoopBatch",
   "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
   "h1": "BPM to ms Delay Calculator",
   "heroText": "Enter your track’s BPM and read across the table for straight, dotted and triplet delay times from a whole note to a 32nd note.",
@@ -20,5 +20,18 @@
       "question": "How do I set a delay pedal without tempo sync?",
       "answer": "For a guitar part at 120 BPM, set the time knob to 375 ms for dotted eighths. Play muted quarter notes with feedback low. The first repeat should fall 125 ms before the next pick attack. Choose a straight eighth instead if you want the echo halfway between attacks."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BPM to ms Delay Calculator",
+    "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

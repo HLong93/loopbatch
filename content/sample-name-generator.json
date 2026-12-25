@@ -14,6 +14,43 @@
       "id": "method",
       "title": "What the preview changes",
       "body": "Enter the key yourself. Choosing an extension doesn’t convert audio, edit tags or detect key. For actual files, use Batch rename loops to download a ZIP with BPM in the names."
+    },
+    {
+      "id": "practice-0",
+      "title": "Build a house percussion folder",
+      "body": "Imagine exporting three passes of a shaker part from Ableton Live. Start the name with the sound you will search for, such as Shaker Room 01. Enter the session tempo of 124 BPM and leave the key blank for unpitched percussion. Choose WAV if that is your actual render format. Copy the preview into the export dialog and check whether the dialog adds its own extension. For the next pass, change only the take number. Sorting the folder by name will keep all three performances together."
+    },
+    {
+      "id": "practice-1",
+      "title": "Separate dry and printed versions",
+      "body": "For a hip-hop keys loop in Logic Pro, bounce the clean electric piano first. Put Rhodes Dry 01 in the name field and add the verified key and tempo. Then bounce a second version with the delay printed, replacing Dry with Delay. Keep the take number the same so a collaborator knows the two files share a performance. If the effect tail runs past four bars, include Tail in the label rather than implying the file will cycle cleanly. Audition both exports before sharing the folder."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Audio Sample Name Generator",
+    "description": "Plan and copy a WAV or MP3 filename with tempo, optional key and a consistent separator. Preview the name locally without selecting a file.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  },
+  "faq": [
+    {
+      "question": "Does generating a name rename my file?",
+      "answer": "No. Copy the result and apply it to a copy of your sample in your file manager."
+    },
+    {
+      "question": "Which BPM belongs in a stretched loop name?",
+      "answer": "Use the tempo of the exported audio, not the tempo before stretching."
+    },
+    {
+      "question": "Should I include a key for drums?",
+      "answer": "Leave out a key for unpitched percussion. For a tuned kick, include the pitch only if you have checked it."
     }
   ]
 }

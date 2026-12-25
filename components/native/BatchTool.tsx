@@ -11,12 +11,14 @@ export default function BatchTool(){
  const picker=useRef<HTMLInputElement>(null)
  const [rows,setRows]=useState<Row[]>([])
  const [busy,setBusy]=useState(false)
+ const [drawer,setDrawer]=useState(false)
  const [message,setMessage]=useState('')
  function patch(file:File, changes:Partial<Row>){
   setRows(old=>old.map(r=>r.file===file?{...r,...changes}:r))
  }
  async function add(files:File[],demo=false){
   if(!files.length||busy)return
+  setDrawer(!demo && files.length>=4)
   if(files.length+rows.length>3){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('Choose up to 3 files in total. Remove a row or reset to make room.');return}
   setBusy(true)
   if(!rows.length)countedConfirmation.current=false
@@ -58,12 +60,13 @@ export default function BatchTool(){
   finally{setBusy(false)}
  }
  const paywallMoment=rows.length===3?'limit':entries.length?'export':null
- return <div data-clarity-mask="true" className="ss-flow batch-shell">
+ return <div data-clarity-mask="true" className="ss-flow batch-shell" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className="ss-cluster">
  {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
+ {!rows.length?<button data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setDrawer(false);setMessage('')}}>Reset</button>}
  </div>
+ {drawer&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
   return <div className="ss-flow batch-row" role="group" aria-label={`File ${i+1}`} key={i}>
@@ -87,4 +90,28 @@ export default function BatchTool(){
  <button className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>{paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
+}
+
+function LaunchNotice({close}:{close:()=>void}){
+ const [state,status]=useState<'idle'|'pending'|'error'|'sent'>('idle')
+ const pending=state==='pending'
+ return <aside className="ss-flow batch-row" aria-label="Batch limits and launch notification" data-clarity-mask="true">
+  <div className="ss-cluster"><strong>Free · 3 loops per batch</strong><button type="button" className="ss-secondary" onClick={close}>Dismiss</button></div>
+  <p>Choose up to 3 files at a time for free. Planned Pro · $4.99 once · Coming soon: up to 50 loops per batch.</p>
+  {state!=='sent'&&<form className="ss-flow" data-clarity-mask="true" onSubmit={async e=>{
+    e.preventDefault()
+    if(pending)return
+    const email=String(new FormData(e.currentTarget).get('email')).trim()
+    status('pending')
+    try{
+     const response=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,subject:'Pro launch',message:'Please email me when LoopBatch Pro launches.'}),signal:AbortSignal.timeout(15000)})
+     status(response.status===201&&(await response.json())?.ok===true?'sent':'error')
+    }catch{status('error')}
+   }}>
+   <p>Optional: send your email and a launch alert request to the site owner. No audio or filenames are sent.</p>
+   <div className="ss-cluster"><label>Email <input type="email" required pattern=".+@.+\..+" maxLength={254} name="email" readOnly={pending} data-clarity-mask="true"/></label>
+   <button className="ss-secondary" disabled={pending} type="submit">{pending?'Sending…':state==='error'?'Retry':'Notify me at launch'}</button></div>
+  </form>}
+  <div role="status" data-clarity-mask="true">{state==='sent'?'Launch notification request received.':state==='error'?'Could not confirm your request. Check your email address and try again.':pending?'Sending request…':''}</div>
+ </aside>
 }

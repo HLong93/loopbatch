@@ -20,5 +20,32 @@
       "title": "Why does a four-bar loop show up as eight bars?",
       "body": "Enter the detected tempo of 140 BPM. Compare Original and Half-time in the same time window. The gaps between Half-time pulses are twice as long, so you count half as many beats.\n\nIf you know the loop lasts 13.71 seconds and spans four bars of 4/4, you need 16 beats. At 140 BPM you count 32 beats, or eight bars. Work backward from the four bars: 16 × 60 ÷ 13.71 ≈ 70 BPM. That’s the Half-time pulse."
     }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Half-Time and Double-Time BPM",
+    "description": "Compare half, original and double BPM on one silent pulse grid. Use snare accents and bar lines to choose between a 70 and a 140 BPM reading.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  },
+  "faq": [
+    {
+      "question": "What is half-time at 140 BPM?",
+      "answer": "The slower pulse is 70 BPM, with one beat for every two at 140."
+    },
+    {
+      "question": "Does double-time shorten the audio?",
+      "answer": "No. This converts a tempo reading without editing or speeding up a recording."
+    },
+    {
+      "question": "Which tempo should I use for a drum and bass break?",
+      "answer": "Try 174 BPM if you tapped 87. Check which grid puts the start of each phrase on a bar line."
+    }
   ]
 }

@@ -164,12 +164,13 @@ export function publicHostRedirect(request, env) {
   const url = new URL(request.url);
   let site;
   try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
-  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
+  if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || !["https:", "http:"].includes(url.protocol) ||
       !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
   const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
   if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
       /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||
       /(?:^|[?&])(?:code|token|state|session_id)=/i.test(url.search)) return null;
+  url.protocol = "https:";
   url.hostname = site.hostname;
   return url.href;
 }
@@ -201,6 +202,24 @@ async function retainedStyle(request, response, env, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
+    const response = await serve(request, env, ctx);
+    const preview = env.SHIPSITE_ENVIRONMENT !== 'production' || new URL(request.url).hostname !== new URL(env.NEXT_PUBLIC_SITE_URL || 'https://localhost').hostname;
+    const headers = new Headers(response.headers);
+    if (preview) headers.set('X-Robots-Tag', 'noindex, nofollow');
+    const html = /^text\/html\b/i.test(headers.get('Content-Type') || '');
+    if (html) headers.set('Content-Type', 'text/html; charset=utf-8');
+    if (preview && html && response.body) {
+      headers.delete('Content-Length');
+      headers.delete('ETag');
+      const body = (await response.text()).replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, '')
+        .replace(/<head>/i, '<head><meta name="robots" content="noindex, nofollow">');
+      return new Response(body, {status:response.status, headers});
+    }
+    return new Response(response.body, {status:response.status, headers});
+  }
+};
+
+async function serve(request, env, ctx) {
     const incoming = new URL(request.url);
     if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
       const target = new URL(env.NEXT_PUBLIC_SITE_URL);
@@ -208,10 +227,11 @@ export default {
         return Response.redirect(target.origin + incoming.pathname + incoming.search, 301);
       }
     }
+    const canonical = publicHostRedirect(request, env);
+    if (canonical) return Response.redirect(canonical, 301);
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
-    const canonical = publicHostRedirect(request, env);
-    if (canonical) return Response.redirect(canonical, 308);
+
     const response = new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
@@ -255,5 +275,4 @@ export default {
     }
     const status = permanentRedirectStatus(response.status);
     return new Response(response.body, { status, statusText: status === response.status ? response.statusText : "Permanent Redirect", headers });
-  },
-};
+}
