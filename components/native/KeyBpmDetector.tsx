@@ -52,7 +52,7 @@ export default function KeyBpmDetector(){
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
  <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}><strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
- {file?<PrimaryAction data-tool-action="run" onClick={()=>run()}>{t.run}</PrimaryAction>:<p>Get tempo, key and a Camelot filename on this device. No upload.</p>}
+ {file?<PrimaryAction data-tool-action="run" onClick={()=>run()}>{t.run}</PrimaryAction>:<p>Get tempo, key and a Camelot filename. Audio stays on your device — nothing is uploaded or sent to a server.</p>}
  <div className="sample"><button data-shipsite-sample="" onClick={()=>run(true)}>Try Funkorama</button> · <a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">Kevin MacLeod, excerpt</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
  </>}
  </ToolFrame>{result&&<ProCard moment="result" variant="key_detector_result"/>}</div>

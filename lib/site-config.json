@@ -406,6 +406,25 @@
         "musical key finder"
       ],
       "lastModified": "2026-12-25"
+    },
+    {
+      "path": "/guides/ableton-original-clip-bpm/",
+      "contentKey": "ableton-original-clip-bpm",
+      "title": "Ableton: Find Original BPM of Any Clip | LoopBatch",
+      "description": "Learn how to find the original BPM of an audio clip in Ableton Live. Turn Warp off, measure unwarped bar length, check half/double time, and tag locally.",
+      "index": true,
+      "canonical": "/guides/ableton-original-clip-bpm/",
+      "navLabel": "Ableton Clip BPM Guide",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "ableton find bpm of clip",
+        "find original bpm of audio clip ableton",
+        "ableton clip original tempo"
+      ],
+      "lastModified": "2026-12-25"
     }
   ],
   "nav": [
@@ -1058,6 +1077,10 @@
         {
           "label": "Audio Sample Name Generator",
           "href": "/sample-name-generator/"
+        },
+        {
+          "label": "Ableton Clip BPM Guide",
+          "href": "/guides/ableton-original-clip-bpm/"
         }
       ]
     },

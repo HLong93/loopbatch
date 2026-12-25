@@ -1,0 +1,117 @@
+{
+  "title": "Ableton: Find Original BPM of Any Clip | LoopBatch",
+  "description": "Learn how to find the original BPM of an audio clip in Ableton Live. Turn Warp off, measure unwarped bar length, check half/double time, and tag locally.",
+  "h1": "Ableton: Find the Original BPM of an Audio Clip",
+  "heroText": "Seg. BPM is Live’s best guess. Turn Warp off and time a few complete bars to find the clip’s original tempo. Audio stays on your device — nothing is uploaded or sent to a server.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "why-seg-bpm-misleads",
+      "title": "Why Seg. BPM can be off by half",
+      "body": "With Warp on, the clip follows the Set tempo. Seg. BPM describes the source tempo between Warp Markers, not the speed you hear. Live can mistake every other beat for the pulse or count subdivisions as beats, giving you 0.5× or 2× the tempo. Leading silence, a pickup before beat one or a long tail can shift the boundaries Live detects."
+    },
+    {
+      "id": "measure-unwarped",
+      "title": "Measure four or eight bars with Warp off",
+      "body": "Duplicate the audio clip so the original keeps its Warp Markers. In Clip View, turn Warp off on the duplicate. If Live warps long files on import, disable Auto-Warp Long Samples in Settings before importing again.\nIn Arrangement View, trim leading silence and any pickup to the first downbeat. Count along with the audio, not the Set grid. Trim the tail at the start of bar 5 for four bars or bar 9 for eight.\nSelect that exact range and read its duration in seconds from the status bar. In 4/4, count four beats per bar. Multiply the beat count by 60 and divide by the seconds.\nTry counting at half and double the result. Listen for the snare on beats two and four in a typical backbeat, or beat three in a half-time groove. Check where the phrase repeats.\nTo sync the clip to your Set, turn Warp back on and enter the confirmed tempo in Seg. BPM for a steady loop. Try Beats for drums or Complex or Complex Pro for a full mix."
+    },
+    {
+      "id": "worked-examples",
+      "title": "From clip length to BPM",
+      "body": "BPM = (beats × 60) ÷ seconds. Four bars of 4/4 at 124.0 BPM last 7.7419 seconds. Include a 0.5-second reverb tail and the reading drops to 116.5 BPM, an error of −7.5 BPM."
+    },
+    {
+      "id": "browser-check-and-batch",
+      "title": "Check the tempo and tag your loops locally",
+      "body": "Use the original WAV or MP3 for a second reading. For a free ZIP, choose up to 3 loops, each up to 8 MB and 30 seconds. Pro is planned and not available for purchase. Audio stays on your device — nothing is uploaded or sent to a server."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why doesn’t Seg. BPM match my Set tempo?",
+      "answer": "Seg. BPM estimates the original tempo of a segment. Warp stretches that segment to play at the Set tempo, so the values can differ even when the clip sounds in time."
+    },
+    {
+      "question": "How do I measure an unwarped clip in Ableton Live?",
+      "answer": "Duplicate the clip, switch off Warp in Clip View and select four complete bars in Arrangement View. For 4/4, divide 960 by the duration in seconds shown in the status bar."
+    },
+    {
+      "question": "Is a 13.7143-second loop 70 or 140 BPM?",
+      "answer": "In 4/4, four bars give 16 beats at 70 BPM. Eight bars give 32 beats at 140 BPM. Count the snare hits and phrase changes to decide which pulse fits."
+    },
+    {
+      "question": "Should I include the reverb tail?",
+      "answer": "No. Stop at the downbeat where the loop would repeat, even if the reverb still rings out. Extra seconds lower the calculated BPM."
+    },
+    {
+      "question": "Does LoopBatch upload my clip?",
+      "answer": "No. Audio stays on your device — nothing is uploaded or sent to a server."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Ableton: Find the Original BPM of an Audio Clip",
+        "description": "Learn how to find the original BPM of an audio clip in Ableton Live. Turn Warp off, measure unwarped bar length, check half/double time, and tag locally.",
+        "url": "https://audiobpmcalculator.com/guides/ableton-original-clip-bpm/",
+        "datePublished": "2026-12-25",
+        "dateModified": "2026-12-25",
+        "author": {
+          "@type": "Organization",
+          "name": "LoopBatch"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LoopBatch"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why doesn’t Seg. BPM match my Set tempo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Seg. BPM estimates the original tempo of a segment. Warp stretches that segment to play at the Set tempo, so the values can differ even when the clip sounds in time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I measure an unwarped clip in Ableton Live?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Duplicate the clip, switch off Warp in Clip View and select four complete bars in Arrangement View. For 4/4, divide 960 by the duration in seconds shown in the status bar."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is a 13.7143-second loop 70 or 140 BPM?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In 4/4, four bars give 16 beats at 70 BPM. Eight bars give 32 beats at 140 BPM. Count the snare hits and phrase changes to decide which pulse fits."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I include the reverb tail?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Stop at the downbeat where the loop would repeat, even if the reverb still rings out. Extra seconds lower the calculated BPM."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does LoopBatch upload my clip?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Audio stays on your device — nothing is uploaded or sent to a server."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

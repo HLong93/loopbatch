@@ -13,7 +13,7 @@
   "faq": [
     {
       "question": "Does my file leave the browser?",
-      "answer": "No. Web Audio decodes your WAV or MP3 locally. The detector does not send audio or filenames to a server."
+      "answer": "No. Web Audio decodes your WAV or MP3 locally. Audio stays on your device — nothing is uploaded or sent to a server."
     },
     {
       "question": "How does key detection work?",
@@ -50,7 +50,7 @@
             "name": "Does my file leave the browser?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Web Audio decodes your WAV or MP3 locally. The detector does not send audio or filenames to a server."
+              "text": "No. Web Audio decodes your WAV or MP3 locally. Audio stays on your device — nothing is uploaded or sent to a server."
             }
           },
           {
