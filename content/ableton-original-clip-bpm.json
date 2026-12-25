@@ -2,7 +2,7 @@
   "title": "Ableton: Find Original BPM of Any Clip | LoopBatch",
   "description": "Learn how to find the original BPM of an audio clip in Ableton Live. Turn Warp off, measure unwarped bar length, check half/double time, and tag locally.",
   "h1": "Ableton: Find the Original BPM of an Audio Clip",
-  "heroText": "Seg. BPM is Live’s best guess. Turn Warp off and time a few complete bars to find the clip’s original tempo. Audio stays on your device — nothing is uploaded or sent to a server.",
+  "heroText": "Seg. BPM is Live’s best guess. Turn Warp off and time a few complete bars to find the clip’s original tempo.",
   "ctas": [],
   "sections": [
     {
@@ -44,8 +44,8 @@
       "answer": "No. Stop at the downbeat where the loop would repeat, even if the reverb still rings out. Extra seconds lower the calculated BPM."
     },
     {
-      "question": "Does LoopBatch upload my clip?",
-      "answer": "No. Audio stays on your device — nothing is uploaded or sent to a server."
+      "question": "Can I check a clip that has already been warped?",
+      "answer": "Use the source file rather than a render of the warped clip. A render measures the timing after stretching."
     }
   ],
   "schema": {
@@ -104,10 +104,10 @@
           },
           {
             "@type": "Question",
-            "name": "Does LoopBatch upload my clip?",
+            "name": "Can I check a clip that has already been warped?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Audio stays on your device — nothing is uploaded or sent to a server."
+              "text": "Use the source file rather than a render of the warped clip. A render measures the timing after stretching."
             }
           }
         ]
