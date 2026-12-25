@@ -21,7 +21,7 @@
     },
     {
       "question": "Why are two keys plausible?",
-      "answer": "Relative keys share notes. A minor (8A) and C major (8B) can both fit a short melody. Listen for the note that sounds like home. Drum loops may have no clear key."
+      "answer": "A short melody may end before it establishes a tonal center. Use the resolution check in the naming example above. Drum loops may have no clear key."
     },
     {
       "question": "Does copying rename my file?",
@@ -66,7 +66,7 @@
             "name": "Why are two keys plausible?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Relative keys share notes. A minor (8A) and C major (8B) can both fit a short melody. Listen for the note that sounds like home. Drum loops may have no clear key."
+              "text": "A short melody may end before it establishes a tonal center. Use the resolution check in the naming example above. Drum loops may have no clear key."
             }
           },
           {

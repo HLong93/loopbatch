@@ -1,5 +1,5 @@
 'use client'
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 
 const defaults = {bars:'4',meter:'4',bpm:'120',seconds:'8',source:'100',target:'120',duration:'30',rate:'48000',frames:'480',ms:'1',mode:'forward'}
 type Key = keyof typeof defaults
@@ -46,6 +46,11 @@ function results(path:string,v:typeof defaults){
 export default function MusicCalculator({path}:{path:string}){
   const [v,set]=useState(defaults)
   const reverse=v.mode==='reverse', loop=path==='/loop-length-calculator/',samples=path==='/samples-to-ms/'
+  useEffect(()=>{
+    if(loop && window.location.hash==='#four-bar-example'){
+      set({...defaults,mode:'reverse',meter:'4',bars:'4',seconds:'7.5294'})
+    }
+  },[loop])
   const fields:Numeric[]=loop?['bars',reverse?'seconds':'bpm']:samples?[reverse?'ms':'frames']:path==='/bpm-to-ms/'?['bpm']:['source','target','duration']
   const update=(key:Key,value:string)=>set(prev=>({...prev,[key]:value}))
   function choose(key:Key,label:string,options:string[][]){return <label className="ss-field-control">{label}<select value={v[key]} onChange={e=>update(key,e.target.value)}>{options.map(([value,text])=><option value={value} key={value}>{text}</option>)}</select></label>}

@@ -7,7 +7,20 @@ import {keys} from '@/lib/key'
 export default function KeyBpmDetectorPage({content,route,config}:NativeRouteProps){
  return <><SiteHeader config={config} route={route}/><main id="main">
  <HeroTool id="tool" title={content.h1}><KeyBpmDetector/></HeroTool>
- {content.sections.map(s=><Section key={s.id} title={s.title}><p>{s.body}</p></Section>)}
+ {content.sections.map(s=><Section key={s.id} title={s.title}><div className="ss-flow"><p>{s.body}</p>
+ <p>Looking for an AI BPM key finder? Before you put a rounded tempo in a filename, check how long the loop takes to repeat.</p>
+ <h3>Should you label it 127.5 or 128 BPM?</h3>
+ <p>Suppose a four-bar loop in 4/4 lasts 7.5294 seconds from the first downbeat to the downbeat of bar five. That’s 16 beats. Leave out any reverb tail after the boundary.</p>
+ <div className="ss-scroll"><table><thead><tr><th>Check</th><th>Calculation</th></tr></thead><tbody>
+ <tr><th scope="row">Measured tempo</th><td>16 × 60 ÷ 7.5294 ≈ 127.5 BPM</td></tr>
+ <tr><th scope="row">Four bars at 128 BPM</th><td>960 ÷ 128 = 7.5 seconds</td></tr>
+ </tbody></table></div>
+ <p>The unstretched loop runs 29.4 ms longer than the 128 BPM grid on each repeat. Keep 127.5 in the name. <a href="/loop-length-calculator/#four-bar-example">Edit the four-bar example in Tempo from length</a> to check your own timing.</p>
+ <h3>Which key belongs in the name?</h3>
+ <p>Even if an AI song key and BPM finder suggests C major, check where the phrase resolves. C major and A minor share notes. If the bass and melody settle on A minor, choose 8A. If they resolve to C major, choose 8B. If neither sounds like home, leave the key and code out.</p>
+ <p>For Loop.wav at 127.5 BPM in A minor, the preview puts the Camelot code before the short key. If you sort by key first, swap them manually.</p>
+ <dl><dt>Detector preview</dt><dd>Loop_127.5BPM_8A_Am.wav</dd><dt>Manual alternative</dt><dd>Loop_127.5BPM_Am_8A.wav</dd></dl>
+ <p>Copying the preview only copies text. It doesn’t rename the file or change embedded tags.</p></div></Section>)}
  <Section title="Camelot codes by key"><div className="ss-scroll"><table><thead><tr><th>Minor</th><th>Code</th><th>Relative major</th><th>Code</th></tr></thead><tbody>
  {keys.filter(k=>k.m).sort((a,b)=>parseInt(a.camelot)-parseInt(b.camelot)).map(k=><tr key={k.camelot}><td>{k.key}</td><td>{k.camelot}</td><td>{k.relative}</td><td>{k.relativeCamelot}</td></tr>)}
  </tbody></table></div></Section>
