@@ -47,7 +47,7 @@
     {
       "id": "export-manifest",
       "title": "Batch questions",
-      "body": "For one loop, use the free calculator instead."
+      "body": "Free batches use BPM only. For one loop, [check BPM and key for free](/bpm-key-detector/)."
     }
   ],
   "schema": {
@@ -68,6 +68,10 @@
     {
       "question": "What are the free limits?",
       "answer": "Each batch takes up to 3 WAV or MP3 files, each at most 8 MB and 30 seconds. Reset for another batch. Larger Pro batches are planned but not available yet."
+    },
+    {
+      "question": "Can I add key and Camelot codes to a whole pack?",
+      "answer": "Not yet. Pro is coming soon at a planned $4.99 once for batches of up to 50 loops. You’ll be able to edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
     }
   ]
 }

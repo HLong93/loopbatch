@@ -14,15 +14,15 @@
     {
       "id": "plans",
       "title": "Choose your plan",
-      "body": "Single-loop checks and small batches are free. Pro is coming soon.",
+      "body": "[Detect BPM and key for one loop](/bpm-key-detector/) for free. Pro batch tagging is coming soon.",
       "items": [
         {
           "title": "Free for up to 3 loops",
-          "body": "$0\nCheck tempo on your device. Halve, double or edit BPM and download confirmed copies in one ZIP."
+          "body": "$0\nRename up to 3 loops by BPM only. Halve, double or edit each tempo on your device and download confirmed copies in one ZIP."
         },
         {
           "title": "Pro for sample packs",
-          "body": "$4.99 once\nPlanned features include a shared naming template, duplicate checks and a list matching renamed copies to the originals."
+          "body": "$4.99 once\nPlanned: tag up to 50 loops with BPM and Key/Camelot. Edit or omit each key, preview a shared template and download a collision-safe ZIP with a CSV manifest."
         }
       ]
     },
@@ -47,9 +47,16 @@
           },
           {
             "cells": [
-              "Template scope",
+              "Key / Camelot",
+              "One loop in the BPM & Key Detector",
+              "Editable for each loop in the batch"
+            ]
+          },
+          {
+            "cells": [
+              "Filename template",
               "Original stem plus BPM",
-              "Whole batch"
+              "{name}_{bpm}BPM_{camelot}_{key}"
             ]
           },
           {
@@ -70,7 +77,7 @@
             "cells": [
               "CSV manifest",
               "No",
-              "Original and final names"
+              "Original, Exported, BPM, Key, Camelot"
             ]
           }
         ]
@@ -93,7 +100,7 @@
     },
     {
       "question": "Is Pro a subscription?",
-      "answer": "The planned price is a single payment in US dollars, with no renewal."
+      "answer": "No. The planned price is $4.99 once in US dollars. There’s no renewal or subscription to cancel."
     },
     {
       "question": "Can I pay now?",
