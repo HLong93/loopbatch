@@ -16,7 +16,7 @@ const groups: [string,[string,string,string][]][] = [
 ]
 export function CalculatorLinks({current}:{current?:string}) {
  return <Section title={current?'Related music tools':'Music tools'}>
- <div className="ss-grid">{groups.map(([heading,links])=><div className="ss-flow" key={heading}><h3>{heading}</h3>{links.map(([path,title,text])=>path!==current&&<p key={path}><strong><a href={path}>{title}</a></strong><br/>{text}</p>)}</div>)}</div>
+ <div className="calc-hub">{groups.map(([heading,links])=><div className="calc-group" key={heading}><h3>{heading}</h3>{links.map(([path,title,text])=>path!==current&&<a className="calc-item" key={path} href={path}><strong>{title}</strong>{text}</a>)}</div>)}</div>
  {current&&<p><a href="/">Check a loop’s BPM</a></p>}
  </Section>
 }
@@ -24,7 +24,7 @@ export default function CalculatorPage({config,content,route}:NativeRouteProps) 
  const studio=['/metronome/','/swing-calculator/','/half-time-double-time/','/sample-name-generator/'].includes(route.path)
  return <><SiteHeader config={config} route={route}/><main id="main" className="inside">
  <Section title={content.h1} level={1} band>
- {studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}<p><Copy text={content.heroText||''}/></p>
+ <div className="tool-workbench">{studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}</div><p><Copy text={content.heroText||''}/></p>
  </Section>
  <Section title={content.sections[0].title}>
  {content.sections.map((s,i)=><div key={s.id} id={s.id}>{studio&&i>0&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}

@@ -58,7 +58,7 @@ export default function BatchTool(){
   finally{setBusy(false)}
  }
  const paywallMoment=rows.length===3?'limit':entries.length?'export':null
- return <div data-clarity-mask="true" className="ss-flow">
+ return <div data-clarity-mask="true" className="ss-flow batch-shell">
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className="ss-cluster">
  {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
@@ -66,7 +66,7 @@ export default function BatchTool(){
  </div>
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
-  return <div className="ss-flow" role="group" aria-label={`File ${i+1}`} key={i}>
+  return <div className="ss-flow batch-row" role="group" aria-label={`File ${i+1}`} key={i}>
    <div><strong>{i+1}. {file.name}</strong> · {skipped?'Skipped':note}{name&&<> → <strong>{name}</strong></>}</div>
    <div className="ss-cluster">
    {ready&&!skipped&&<>
