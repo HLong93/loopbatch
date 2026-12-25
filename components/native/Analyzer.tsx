@@ -1,4 +1,6 @@
 'use client'
+import {testLoop} from '@/lib/batch'
+import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {decode} from "@/lib/decode"
 import {useState,useRef} from 'react'
@@ -26,7 +28,7 @@ export default function Analyzer(){
  }
  function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length)fail(t.many)}
  const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
- return <div data-shipsite-manual-tasks={sample?"":undefined} data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
+ return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
  <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
  {!file&&<svg width="76" height="76" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
@@ -40,5 +42,8 @@ export default function Analyzer(){
  {n>0&&isFinite(n)?<div>{confirmed?t.done:t.preview}<output data-name>{result.file.name.replace(/(\.[^.]+)$/,`_${n}BPM$1`)}</output>{!confirmed&&<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}</div>:<p role="alert">{t.bad}</p>}
  </div>}
  <details><summary>{t.options}</summary><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
- <div className="sample"><button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame></div>
+ <div className="sample">
+ <button type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}>Try 124 BPM loop</button>{' '}
+ <button type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}>Try 140 BPM loop</button>{' '}
+ <button data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}>{t.demo}</button> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div></ToolFrame>{result && <ProCard moment="result"/>}</div>
 }

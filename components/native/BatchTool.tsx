@@ -1,5 +1,6 @@
 'use client'
 import {useRef,useState} from 'react'
+import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {LoopLimitError,download,inspect,preview,testLoop} from '@/lib/batch'
 
@@ -56,11 +57,12 @@ export default function BatchTool(){
   catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not start the ZIP download. Check your download permissions and try again.')}
   finally{setBusy(false)}
  }
+ const paywallMoment=rows.length===3?'limit':entries.length?'export':null
  return <div data-clarity-mask="true" className="ss-flow">
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className="ss-cluster">
  {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(100,'Shuffle.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
+ {!rows.length?<button data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setMessage('')}}>Reset</button>}
  </div>
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
@@ -84,5 +86,5 @@ export default function BatchTool(){
  <div className="ss-cluster">
  <button className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
- </div></div>
+ </div>{paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
 }

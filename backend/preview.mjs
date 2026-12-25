@@ -1,3 +1,4 @@
+import {recordServerEvent} from './api.mjs'
 const previewHost = 'loopbatch-preview.qq1411919280.workers.dev'
 const paypal = 'https://api-m.sandbox.paypal.com'
 const cookie = '__Host-loopbatch'
@@ -54,6 +55,9 @@ export async function previewApi(req,env){
  if(!input||typeof input!=='object')return fail(400,'invalid')
  try{
   const db=env.DB, now=Date.now()
+  const record=(name,order_id)=>recordServerEvent(db,name,url.pathname,{
+   plan_id:'pro',offer_id:'pro',order_id,provider:'paypal',mode:'sandbox',probe:1
+  })
   const sql=(q,...values)=>db.prepare(q).bind(...values)
   // DDL stays here, behind BOTH guards: shared migrations also run on production.
   await db.prepare('CREATE TABLE IF NOT EXISTS lb_test_limits (key TEXT PRIMARY KEY, until_ms INTEGER, hits INTEGER)').run()
@@ -81,6 +85,7 @@ export async function previewApi(req,env){
   }
   if(!row)return fail(401,'locked')
   if(action==='status')return reply(status(row))
+  if(action==='export'&&row.phase==='paid'&&!input.qa&&row.oid)await record('first_paid_use',row.oid)
   if(action==='export')return input.qa===true||row.phase==='paid'?reply(status(row)):fail(403,'not_paid')
   const conflict=()=>fail(409,'order_mismatch')
   if(action==='create'){
@@ -96,6 +101,7 @@ export async function previewApi(req,env){
     const link=approval(order)
     if(!link||!/^[A-Z0-9]{8,32}$/.test(order.id)||!['CREATED','PAYER_ACTION_REQUIRED'].includes(order.status))throw Error('invalid order')
     if(!await sql("UPDATE lb_test_sessions SET phase='pending',oid=?,lease=0 WHERE sid=? AND nonce=? AND phase='creating' RETURNING sid",order.id,sid,nonce).first())return conflict()
+    await record('checkout_started',order.id)
     return reply({link})
    }catch{
     await sql("UPDATE lb_test_sessions SET lease=0 WHERE sid=? AND nonce=? AND phase='creating'",sid,nonce).run()
@@ -119,6 +125,7 @@ export async function previewApi(req,env){
    }else if(claim.phase!=='capturing')return fail(409,'not_approved')
    if(!settled(order,row))return fail(409,'unverified')
    const granted=await sql("UPDATE lb_test_sessions SET phase='paid' WHERE sid=? AND oid=? AND phase='capturing' AND expires>? RETURNING *",sid,row.oid,Date.now()).first()
+   if(granted)await record('purchase',row.oid)
    return granted?reply(status(granted)):conflict()
   }catch{return fail(502,'sandbox_error')}
   finally{await sql('UPDATE lb_test_sessions SET lease=0 WHERE sid=? AND oid=?',sid,row.oid).run()}

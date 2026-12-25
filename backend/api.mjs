@@ -33,10 +33,20 @@ export async function api(req,env){
  }
  if(over('events'+(h.get('x-shipsite-qa-visit')||ip),180,60000))return error('rate_limited',429)
  const {name,path}=b
- if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
- const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
+ if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund','first_paid_use'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
+ const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(ref|plan_id|offer_id|order_id|provider|sample|demo|attempt_id|site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
+ if(!['wait','limit','result','export','return','page'].includes(props.moment))delete props.moment
  if(name==="page_view"&&b.props?.entrance===true)props.entrance=true
  if(h.has('x-shipsite-qa-visit')||h.get('x-shipsite-probe')==='1')props.probe=1
  await db.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind('evt_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,path,JSON.stringify(props),new Date().toISOString(),'').run()
  return json({ok:true})
+}
+
+export async function recordServerEvent(db,name,path,props){
+ try {
+  if(!db?.prepare)return
+  // Deterministic primary key makes simultaneous exports idempotent.
+  const id=`evt_sandbox_${name}_${props.order_id}`
+  await db.prepare('INSERT OR IGNORE INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind(id,name,path,JSON.stringify(props),new Date().toISOString(),'').run()
+ }catch{/* Measurement must never interrupt checkout or export. */}
 }

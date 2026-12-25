@@ -52,14 +52,23 @@ export function startZip(blob:Blob, source:'batch'|'batch_sample'|'batch_pro') {
     link.click()
     if (!dispatch.event || dispatch.event.defaultPrevented) throw Error('Download not initiated')
     // Distinguish rapid retries in the tracker's one-second repeat filter.
-    count('export',source,{format:'zip',moment:`zip_${++zipSequence}`})
+    count('export',source,{format:'zip',moment:'export',attempt_id:`zip_${++zipSequence}`,...(source==='batch_sample'?{sample:true,demo:true}:{})})
   } finally {
     setTimeout(()=>URL.revokeObjectURL(url),60000)
   }
 }
 
 // Eight kick hits, with alternating snare accents and closed hats.
+function mulberry32(seed:number) {
+  return () => {
+    let x=seed=(seed+0x6D2B79F5)|0
+    x=Math.imul(x^(x>>>15),x|1)
+    x^=x+Math.imul(x^(x>>>7),x|61)
+    return ((x^(x>>>14))>>>0)/4294967296
+  }
+}
 export function testLoop(bpm:number, name:string) {
+  const random=mulberry32(bpm)
   const rate=22050, beat=Math.round(rate*60/bpm), count=beat*8
   const bytes=new ArrayBuffer(44+2*count), wav=new DataView(bytes)
   wav.setUint32(0,0x52494646); wav.setUint32(4,bytes.byteLength-8,true)
@@ -69,7 +78,7 @@ export function testLoop(bpm:number, name:string) {
   wav.setUint16(32,2,true); wav.setUint16(34,16,true)
   wav.setUint32(36,0x64617461); wav.setUint32(40,2*count,true)
   for(let i=0;i<count;i++) {
-    const t=i%beat/rate, hat=(2*i%beat)/(2*rate), noise=Math.random()*2-1
+    const t=i%beat/rate, hat=(2*i%beat)/(2*rate), noise=random()*2-1
     const kick=Math.sin(340*t+15*(1-Math.exp(-60*t)))*Math.exp(-18*t)
     const snare=Math.floor(i/beat)%2*noise*Math.exp(-25*t)
     wav.setInt16(44+i*2,19000*kick+9000*snare+3800*noise*Math.exp(-110*hat),true)
