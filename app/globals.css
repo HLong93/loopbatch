@@ -43,7 +43,9 @@
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
-:root{color-scheme:dark;--background:#090a0d;--surface:#12141a;--surface-alt:#171a22;--text:#f3f4f6;--text-muted:#9ca3af;--accent:#ff5a1f;--on-accent:#090a0d;--accent-ink:#ff8c5a;--accent-soft:rgba(255,90,31,.14);--accent-line:rgba(255,90,31,.38);--line:#262a35;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--rail-bg:#0c0e14;--line-hair:#ffffff14;--line-control:#343a49;--ok-soft:#0d221c;--ok-line:#22654f;--amber:#fbbf24;--ok-ink:var(--ok);--warn-ink:var(--warn);--bad-ink:var(--bad);--radius:14px;--radius-control:8px;--ss-lines:[full-start] minmax(var(--ss-gutter),1fr) [feature-start content-start] min(var(--ss-feature),100% - 2*var(--ss-gutter)) [content-end feature-end] minmax(var(--ss-gutter),1fr) [full-end]}
+:root{
+ --pm:'Cascadia Mono','Consolas',ui-monospace,monospace;
+ --ps:'DM Sans Variable',system-ui,sans-serif;color-scheme:dark;--background:#090a0d;--surface:#12141a;--surface-alt:#171a22;--text:#f3f4f6;--text-muted:#9ca3af;--accent:#ff5a1f;--on-accent:#090a0d;--accent-ink:#ff8c5a;--accent-soft:rgba(255,90,31,.14);--accent-line:rgba(255,90,31,.38);--line:#262a35;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--rail-bg:#0c0e14;--line-hair:#ffffff14;--line-control:#343a49;--ok-soft:#0d221c;--ok-line:#22654f;--amber:#fbbf24;--ok-ink:var(--ok);--warn-ink:var(--warn);--bad-ink:var(--bad);--radius:14px;--radius-control:8px;--ss-lines:[full-start] minmax(var(--ss-gutter),1fr) [feature-start content-start] min(var(--ss-feature),100% - 2*var(--ss-gutter)) [content-end feature-end] minmax(var(--ss-gutter),1fr) [full-end]}
 :is(.ss-primary,.ss-secondary,.ss-file,.sample button,.quiet,.tempoPad){border-radius:var(--radius-control)}
 .ss-drop .ss-file:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .ss-file input{cursor:pointer}
@@ -564,16 +566,17 @@ input[type=range]::-moz-range-thumb{background-color:#ff5a1f}
 .piano-note.is-root{background:#ff5a1f;color:#090a0d}
 .ss-tool .piano-arp-btn{height:28px;min-height:28px;padding:0 10px;font-size:.72rem;background:#181c26;border:1px solid #343a49;color:#f3f4f6}
 [data-tool-output=analysis] .det-dock-grid>.reading-manual{grid-template-columns:minmax(0,1fr)}
-.scale-piano-svg{display:block;width:100%;max-width:360px;margin-inline:auto}
-.piano-key.is-out{--key-fill:#171b24}
-.piano-key.is-out:where([data-black]){--key-fill:#090b10}
-.piano-key.is-scale{--key-fill:#fbbf24}
-.piano-key.is-scale:where([data-black]){--key-fill:#e09f1f}
-.piano-key.is-root{--key-fill:#ff5a1f}
-.piano-key.is-sounding{--key-fill:#fff3d6}
-g.piano-key rect,rect.piano-key{fill:var(--key-fill)}
-.piano-key text,text.piano-key{font-size:8.5px;fill:#090a0d}
-.piano-key.is-out:not(.is-sounding) text,text.piano-key.is-out:not(.is-sounding){fill:#9ca3af}
+.scale-piano-svg{display:block;width:100%;max-width:380px;height:auto;margin-inline:auto}
+g.piano-key{--ks:#07090d;--kw:1.5}
+g.piano-key.is-out{--kf:#252b38;--kt:#8b95a8}
+g.piano-key.is-scale{--kf:#e8dec2;--kt:#090a0d;--kw:1.6}
+g.piano-key.is-root{--kf:#ff5a1f;--kt:#090a0d;--kw:1.6}
+g.piano-key[data-black].is-out{--kf:#0b0d13;--ks:#2b3242;--kt:#798291;--kw:1.2}
+g.piano-key[data-black].is-scale{--kf:#1c170f;--ks:#fbbf24;--kt:#fbbf24;--kw:1.8}
+g.piano-key[data-black].is-root{--kf:#451606;--ks:#ff5a1f;--kt:#ff9a70;--kw:2}
+g.piano-key.is-sounding,g.piano-key[data-black].is-sounding{--kf:#ff5a1f;--ks:#fff;--kt:#090a0d;--kw:1.8}
+g.piano-key rect{fill:var(--kf);stroke:var(--ks);stroke-width:var(--kw)}
+g.piano-key text{font-size:8.5px;fill:var(--kt)}
 .harmonic-matrix{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ss-tool :is(.harmonic-card,.harmonic-mood-card){display:grid;min-width:0;background:#0b0e14;border:1px solid #262c3a;border-radius:9px;padding:8px 10px;box-shadow:none}
 .ss-tool :is(.harmonic-card,.harmonic-mood-card)[aria-pressed=true]{border-color:#ff5a1f;background:#ff5a1f1f}
@@ -651,7 +654,20 @@ g.piano-key rect,rect.piano-key{fill:var(--key-fill)}
 :is(.ss-tool,.batch-shell) .batch-stepper label{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;white-space:nowrap;margin:0;padding:0 4px}
 :is(.ss-tool,.batch-shell) .batch-stepper input:not([type=file]){flex:0 0 2.9rem;width:2.9rem;min-inline-size:2.9rem;min-height:0;height:36px;margin:0;padding:0}
 @media(min-width:900px){.batch-strip-head{display:flex;flex-wrap:wrap}}
-@media(min-width:960px){.batch-strip-head{display:grid;grid-template-columns:30px 112px auto minmax(110px,1fr) auto auto;align-items:center;gap:10px}}
+@media(min-width:960px){
+ .batch-strip-head{display:grid;grid-template-columns:30px 112px minmax(115px,max-content) minmax(145px,1fr) auto auto auto;align-items:center;gap:10px}
+ .batch-strip-head>.batch-play-btn{grid-area:1/1}
+ .batch-strip-head>.batch-mini-wf{grid-area:1/2}
+ .batch-strip-head>.batch-file{grid-area:1/3;white-space:nowrap}
+ .batch-strip-head>.batch-out{grid-area:1/4;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .batch-strip-head>.batch-badges{grid-area:1/5}
+ .batch-strip-head>span:has(.batch-led){grid-area:1/6;display:inline-flex;align-items:center;white-space:nowrap}
+ .batch-strip-head>.batch-note{grid-area:1/7;white-space:nowrap}
+ main:has(.batch-shell) h1{font-size:clamp(1.85rem,2.8vw,2.35rem);line-height:1.1;margin-bottom:.35rem}
+ .batch-shell .batch-toolbar{padding:8px 12px}
+ .batch-strip{padding:7px 11px;gap:6px}
+ .batch-actions .batch-btn{min-height:34px;height:34px;padding:0 10px}
+}
 
 /* Metronome and swing */
 .studio-seg,.studio-presets{display:flex;flex-wrap:wrap;gap:4px}
@@ -685,3 +701,13 @@ text.swing-step-active{fill:#ff8c5a;stroke:none}
 @media(prefers-reduced-motion:reduce){
  html,body,body *,body *::before,body *::after{animation-duration:.01ms;animation-iteration-count:1;scroll-behavior:auto;transition:color .15s,border-color .15s,background-color .15s}
 }
+
+:is(.batch-shell,.ss-tool) button:disabled{opacity:.42;cursor:not-allowed}
+:is(.ss-tool,.batch-shell) .batch-pat-btn{font:700 .74rem/1 var(--pm);height:30px;padding:0 10px}
+.ss-tool .harmonic-card{justify-items:start;text-align:left;align-content:center;gap:2px;padding:7px 10px}
+.ss-tool .harmonic-mood-card{align-content:center;gap:4px;padding:7px 9px}
+.ss-tool .harmonic-mood-btn{display:grid;grid-template-columns:auto 1fr;align-items:baseline;justify-items:start;gap:2px 5px;padding:5px 7px;min-height:0;border-radius:7px;background:#141822;border:1px solid #2e3443;text-align:left;color:#e5e7eb;line-height:1.15;box-shadow:none}
+.harmonic-mood-btn .harmonic-role{grid-area:1/1;font:700 .62rem/1 var(--pm);color:#9ca3af}
+.harmonic-mood-btn .harmonic-code{grid-area:1/2;font:700 .78rem/1 var(--pm);color:#ff8c5a}
+.harmonic-mood-btn .harmonic-key{grid-area:2/1/3/3;font:600 .68rem/1.15 var(--ps);color:#d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ss-tool .wheel-play-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:8px auto 0;font:600 .74rem/1 var(--ps)}
