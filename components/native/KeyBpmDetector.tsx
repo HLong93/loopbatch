@@ -17,6 +17,19 @@ export default function KeyBpmDetector(){
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[sample,setSample]=useState(false)
  const [stage,step]=useState(-1),[error,fail]=useState(''),[result,show]=useState<Result>()
  const [bpm,setBpm]=useState(''),[code,setCode]=useState(''),[message,notify]=useState('')
+ const synth=useKeySynth(notify)
+ const [playOnWheel,setPlayOnWheel]=useState(false)
+ function togglePlayOnWheel(){
+  if(playOnWheel&&synth.playingChord)synth.stop()
+  setPlayOnWheel(!playOnWheel)
+ }
+ function selectTarget(value:string){
+  const targetKey=keys.find(k=>k.camelot===value)
+  if(!targetKey)return
+  setCode(value);notify('')
+  if(playOnWheel)synth.playChord(targetKey)
+  else synth.stop()
+ }
  const working=stage>=0,state=sample?'idle':working?'working':error?'error':result?'result':'idle'
  const key=keys.find(k=>k.camelot===code)
  const preview=result?formatTaggedName(result.name,Number(bpm),code,key?.shortKey||''):''
@@ -29,9 +42,10 @@ export default function KeyBpmDetector(){
   setDownloadUrl(url)
   return ()=>URL.revokeObjectURL(url)
  },[result])
- function pick(f?:File){if(working)return;setFile(f);show(undefined);fail('');setSample(false);notify('')}
+ function pick(f?:File){if(working)return;synth.stop();setFile(f);show(undefined);fail('');setSample(false);notify('')}
  async function run(demo=false){
   if(working||(!demo&&!file))return
+  synth.stop()
   const source=demo?'key_detector_sample':'key_detector'
   setSample(demo);fail('');step(0);notify('')
   count(demo?'demo_start':'task_start',source)
@@ -50,7 +64,7 @@ export default function KeyBpmDetector(){
  async function copy(){try{await navigator.clipboard.writeText(preview);notify('Filename copied.')}catch{notify('Select the filename above and copy it manually.')}}
  return <div data-capability="bpm-key-detector" data-operation="analyze" data-state={state} data-shipsite-manual-tasks="" data-clarity-mask="true">
  <ToolFrame label={t.run} state={state} error="decode">
- <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/>Local BPM & key engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span></div>{privacy}</div>
+ <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 02 // TONAL DSP</span>Local BPM & key engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div>{privacy}</div>
  <div className={result?"tool-stage is-result":"tool-stage"}>
  {result&&<div className="det-file-bar"><strong data-clarity-mask="true">{result.name}</strong>
  <button type="button" className="ss-secondary btn-reset-loop" onClick={()=>pick()}>Change file</button></div>}
@@ -58,7 +72,7 @@ export default function KeyBpmDetector(){
  <div className={result?"console-deck is-result":"console-deck"}>
  {working?<div className="det-stage-bar" role="status"><strong>{t.stages[stage]}</strong> <progress max={3} value={stage+1} aria-label={t.stages[stage]}/></div>:result?<div className="reading" data-clarity-mask="true" data-tool-output="analysis">
  <div className="reading-meter oled-screen oled-grid"><div className="oled-left"><strong className="figure" data-clarity-mask="true"><span className="fig-tok">{bpm||'—'} BPM</span><wbr/><span className="fig-sep"> ·&nbsp;</span><span className="fig-tok">{key?.key||'Key unknown'}</span><wbr/><span className="fig-sep"> ·&nbsp;</span><span className="fig-tok fig-cam">{code||'—'}</span></strong>
- <p className="reading-meta"><span className={confClass}>{result.level.toUpperCase()}</span> Relative: {key?`${key.relative} (${key.relativeCamelot})`:'—'} {altKey&&<button type="button" className="alt-key-chip" onClick={()=>{setCode(altKey.camelot);notify('')}}>Alt: {altKey.key}</button>}</p>
+ <p className="reading-meta"><span className={confClass}>{result.level.toUpperCase()}</span> Relative: {key?`${key.relative} (${key.relativeCamelot})`:'—'} {altKey&&<button type="button" className="alt-key-chip" onClick={()=>selectTarget(altKey.camelot)}>Alt: {altKey.key}</button>}</p>
  {(result.level==='low'||result.level==='none')&&<p className="det-warning" role="status">No clear tonal match. Check the key by ear or leave it out.</p>}
  {!result.strong&&<p className="det-warning">Weak pulse. Check the BPM or enter your own.</p>}
  {result.bpm>0&&<div className="choices">{['Half','Original','Double'].map((label,i)=>{
@@ -68,16 +82,19 @@ export default function KeyBpmDetector(){
  </div>
  <div className="oled-right"><AudioWaveform compact buffer={result.audioBuffer} file={result.file} bpm={Number(bpm)}/></div></div>
  <div className="reading-dock det-dock-grid">
- <Wheel code={code} select={value=>{setCode(value);notify('')}}/>
+ <Wheel code={code} select={selectTarget} playOnWheel={playOnWheel} togglePlayOnWheel={togglePlayOnWheel}/>
  <div className="reading-manual"><div className="det-controls">
  <div className="det-bpm-field"><label htmlFor="detector-bpm">BPM</label><BpmStepper id="detector-bpm" value={bpm} change={value=>{setBpm(value);notify('')}}/></div>
  <div className="det-key-field"><div className="det-key-head"><label htmlFor="detector-key">Key</label>
- {key&&<HearKey tone={key} notify={notify}/>}</div>
- <select id="detector-key" data-clarity-mask="true" value={code} onChange={e=>{setCode(e.target.value);notify('')}}><option value="">Omit key</option>{keys.map(k=><option key={k.camelot} value={k.camelot}>{k.key} · {k.camelot}</option>)}</select></div></div>
+ {key&&<button type="button" className="ss-secondary hear-key-btn" onClick={()=>synth.playingChord?synth.stop():synth.playChord(key)}>{synth.playingChord?'Stop':`Hear ${shortLabel(key.key)}`}</button>}</div>
+ <select id="detector-key" data-clarity-mask="true" value={code} onChange={e=>{synth.stop();setCode(e.target.value);notify('')}}><option value="">Omit key</option>{keys.map(k=><option key={k.camelot} value={k.camelot}>{k.key} · {k.camelot}</option>)}</select></div></div>
  <div className="reading-preview"><div><span className="reading-preview-label">Filename preview:</span> <output data-clarity-mask="true" style={{overflowWrap:'anywhere'}}>{preview}</output>
  <span role="status">{message}</span></div>
  <div className="det-action-row"><button type="button" className="ss-secondary copy-btn" onClick={copy}>Copy filename</button>
- {downloadUrl&&<a className="ss-primary download-btn" href={downloadUrl} download={preview}>Download</a>}</div></div></div>
+ {downloadUrl&&<a className="ss-primary download-btn" href={downloadUrl} download={preview}>Download</a>}</div></div>
+ {key&&<ScalePiano tone={key} onPlayScale={()=>synth.playScale(key)} playingScale={synth.playingScale} onNote={synth.playNote} soundingPc={synth.soundingPc}/>}
+ </div>
+ {key&&<HarmonicMatrix current={key} select={selectTarget}/>}
  </div></div>:<div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
  <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}>{!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
@@ -89,10 +106,9 @@ export default function KeyBpmDetector(){
  </div></div></ToolFrame>{result&&<ProCard moment="result" variant="key_detector_result"/>}</div>
 }
 
-function Wheel({code,select}:{code:string;select:(value:string)=>void}){
+function Wheel({code,select,playOnWheel,togglePlayOnWheel}:{code:string;select:(value:string)=>void;playOnWheel:boolean;togglePlayOnWheel:()=>void}){
  const number=parseInt(code),ring=code.slice(-1)
  const current=keys.find(k=>k.camelot===code)
- const prev=(number+10)%12+1+ring,next=number%12+1+ring,rel=current?.relativeCamelot
  return <div className="det-wheel"><svg className="camelot-wheel" viewBox="-120 -120 240 240" role="group" aria-label="Camelot key wheel">
  {['B','A'].map(side=>Array.from({length:12},(_,index)=>{
   const n=index+1,value=n+side,active=code===value
@@ -115,57 +131,176 @@ function Wheel({code,select}:{code:string;select:(value:string)=>void}){
  }))}
  <text textAnchor="middle" dominantBaseline="central" fill="#ff8c5a" fontWeight={700} fontSize={14}>{current?shortLabel(current.key):'Key'}</text>
  </svg>
- {rel&&<div className="harmonic-chips">
- <button type="button" onClick={()=>select(prev)}>← {prev}</button>
- <button type="button" onClick={()=>select(rel)}>{rel} Rel</button>
- <button type="button" onClick={()=>select(next)}>{next} →</button>
- </div>}</div>
+ <button type="button" className="wheel-play-toggle" aria-pressed={playOnWheel} onClick={togglePlayOnWheel}><span className="wheel-play-led" aria-hidden="true"/>Play on wheel click: {playOnWheel?'On':'Off'}</button>
+ </div>
 }
 
 function shortLabel(fullKey:string){return fullKey.replace(' major',' maj').replace(' minor',' min')}
 
-function HearKey({tone,notify}:{tone:typeof keys[number];notify:(text:string)=>void}){
- const [playing,setPlaying]=useState(false)
- const context=useRef<AudioContext|null>(null),chordSeqRef=useRef(0)
- const stop=useCallback(()=>{
-  chordSeqRef.current++
-  const ctx=context.current
-  context.current=null
-  if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{})
-  setPlaying(false)
+type Tone=typeof keys[number]
+const scaleSteps=(tone:Tone)=>tone.m?[0,2,3,5,7,8,10,12]:[0,2,4,5,7,9,11,12]
+
+function useKeySynth(notify:(text:string)=>void){
+ const ctxRef=useRef<AudioContext|null>(null)
+ const voicesRef=useRef(new Set<OscillatorNode>())
+ const timersRef=useRef(new Set<number>()),seqRef=useRef(0)
+ const noteSeqRef=useRef(0),noteTimerRef=useRef<number|null>(null)
+ const [playingScale,setPlayingScale]=useState(false),[playingChord,setPlayingChord]=useState(false)
+ const [scalePc,setScalePc]=useState<number|null>(null),[notePc,setNotePc]=useState<number|null>(null)
+ const choke=useCallback(()=>{
+  seqRef.current++;noteSeqRef.current++
+  timersRef.current.forEach(id=>window.clearTimeout(id))
+  timersRef.current.clear()
+  if(noteTimerRef.current!==null)window.clearTimeout(noteTimerRef.current)
+  noteTimerRef.current=null
+  voicesRef.current.forEach(osc=>{osc.stop();osc.disconnect()})
+  voicesRef.current.clear()
+  setPlayingScale(false);setPlayingChord(false);setScalePc(null);setNotePc(null)
  },[])
+ const stop=useCallback(()=>{
+  choke()
+  const ctx=ctxRef.current
+  ctxRef.current=null
+  if(ctx&&ctx.state!=='closed')void ctx.close().catch(()=>{})
+ },[choke])
  useEffect(()=>{
-  document.addEventListener('visibilitychange',stop)
-  return ()=>{document.removeEventListener('visibilitychange',stop);stop()}
- },[tone,stop])
- async function toggle(){
-  if(context.current){stop();return}
-  const seq=++chordSeqRef.current
+  const hide=()=>{if(document.hidden)stop()}
+  document.addEventListener('visibilitychange',hide)
+  window.addEventListener('pagehide',stop)
+  return ()=>{
+   document.removeEventListener('visibilitychange',hide)
+   window.removeEventListener('pagehide',stop)
+   stop()
+  }
+ },[stop])
+ async function withAudio(play:(ctx:AudioContext)=>void){
+  const seq=seqRef.current
   notify('')
   try{
-   if(!window.AudioContext)throw new Error('Audio unavailable')
-   const ctx=new AudioContext()
-   context.current=ctx
-   setPlaying(true)
+   const ctx=ctxRef.current??(ctxRef.current=new AudioContext())
    if(ctx.state==='suspended')await ctx.resume()
-   if(seq!==chordSeqRef.current)return
-   const filter=ctx.createBiquadFilter(),amp=ctx.createGain(),now=ctx.currentTime
-   filter.type='lowpass';filter.frequency.value=980
-   filter.connect(amp).connect(ctx.destination)
-   amp.gain.setValueAtTime(0,now)
-   amp.gain.linearRampToValueAtTime(.12,now+.04)
-   amp.gain.exponentialRampToValueAtTime(.0001,now+1.8)
-   for(const interval of [0,tone.m?3:4,7]){
-    const voice=ctx.createOscillator()
-    voice.type='triangle'
-    voice.frequency.value=440*2**((48+tone.root+interval-69)/12)
-    voice.connect(filter)
-    if(interval===7)voice.onended=()=>{if(seq===chordSeqRef.current)stop()}
-    voice.start(now);voice.stop(now+1.8)
-   }
+   if(seq===seqRef.current&&ctxRef.current===ctx)play(ctx)
   }catch{
-   if(seq===chordSeqRef.current){stop();notify('Chord playback is unavailable in this browser.')}
+   if(seq===seqRef.current){stop();notify('Audio playback is unavailable in this browser.')}
   }
  }
- return <button type="button" className="ss-secondary hear-key-btn" onClick={toggle}>{playing?'Stop':`Hear ${shortLabel(tone.key)}`}</button>
+ function later(ms:number,action:()=>void){
+  const seq=seqRef.current
+  const id=window.setTimeout(()=>{
+   timersRef.current.delete(id)
+   if(seq===seqRef.current)action()
+  },ms)
+  timersRef.current.add(id)
+ }
+ function triggerVoice(ctx:AudioContext,midi:number,at:number,dur:number,peak:number){
+  const filter=ctx.createBiquadFilter(),amp=ctx.createGain()
+  filter.type='lowpass';filter.frequency.value=1450
+  filter.connect(amp).connect(ctx.destination)
+  amp.gain.setValueAtTime(0,at)
+  amp.gain.linearRampToValueAtTime(peak,at+.012)
+  amp.gain.exponentialRampToValueAtTime(.0001,at+dur)
+  const hz=440*2**((midi-69)/12)
+  for(const harmonic of [1,2]){
+   const osc=ctx.createOscillator(),level=ctx.createGain()
+   osc.type=harmonic===1?'triangle':'sine'
+   osc.frequency.value=hz*harmonic
+   level.gain.value=harmonic===1?1:.18
+   osc.connect(level).connect(filter)
+   osc.onended=()=>{voicesRef.current.delete(osc);osc.disconnect();level.disconnect()}
+   osc.start(at);voicesRef.current.add(osc);osc.stop(at+dur)
+  }
+ }
+ function playNote(midi:number,dur=.95){
+  const seq=++noteSeqRef.current
+  void withAudio(ctx=>{
+   triggerVoice(ctx,midi,ctx.currentTime,dur,.17)
+   if(seq!==noteSeqRef.current)return
+   if(noteTimerRef.current!==null)window.clearTimeout(noteTimerRef.current)
+   setNotePc(midi%12)
+   noteTimerRef.current=window.setTimeout(()=>{
+    if(seq===noteSeqRef.current&&ctxRef.current===ctx){setNotePc(null);noteTimerRef.current=null}
+   },260)
+  })
+ }
+ function playChord(tone:Tone){
+  choke();setPlayingChord(true)
+  void withAudio(ctx=>{
+   const at=ctx.currentTime
+   for(const step of [0,tone.m?3:4,7])triggerVoice(ctx,48+tone.root+step,at,1.7,.12)
+   later(1700,()=>setPlayingChord(false))
+  })
+ }
+ function playScale(tone:Tone){
+  if(playingScale){stop();return}
+  choke();setPlayingScale(true)
+  void withAudio(ctx=>{
+   const at=ctx.currentTime
+   scaleSteps(tone).forEach((step,i)=>{
+    const midi=60+tone.root+step
+    triggerVoice(ctx,midi,at+i*.13,.65,.15)
+    later(i*130,()=>setScalePc(midi%12))
+   })
+   later(7*130+650,()=>{setScalePc(null);setPlayingScale(false)})
+  })
+ }
+ return {stop,playNote,playChord,playScale,playingChord,playingScale,soundingPc:notePc??scalePc}
+}
+
+function ScalePiano({tone,onPlayScale,playingScale,onNote,soundingPc}:{
+ tone:Tone;onPlayScale:()=>void;playingScale:boolean;onNote:(midi:number)=>void;soundingPc:number|null
+}){
+ const whites=[0,2,4,5,7,9,11]
+ const scale=scaleSteps(tone).slice(0,7).map(step=>(tone.root+step)%12)
+ // Spell each degree with its own letter, including E# in F# major.
+ const letters='CDEFGAB',first=letters.indexOf(tone.key[0])
+ const names=scale.map((pc,i)=>{
+  const letter=(first+i)%7,diff=(pc-whites[letter]+12)%12
+  return letters[letter]+(diff===1?'#':diff===11?'b':'')
+ })
+ function pianoKey(pc:number,x:number,black:boolean){
+  const degree=scale.indexOf(pc),label=names[degree]??'C C# D D# E F F# G G# A A# B'.split(' ')[pc]
+  const state=degree===0?'is-root':degree>0?'is-scale':'is-out'
+  const width=black?24:38.5,height=black?45:74
+  const play=()=>onNote(60+pc)
+  return <g key={pc} role="button" tabIndex={0} aria-label={`Play ${label}`} cursor="pointer" data-black={black?'true':undefined}
+   className={`piano-key ${state}${soundingPc===pc?' is-sounding':''}`} onPointerDown={play} onKeyDown={event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)play()}
+   }}>
+   <rect x={x} width={width} height={height} rx={black?2.5:3}/>
+   <text textAnchor="middle" x={x+width/2} y={height-6}>{label}</text>
+  </g>
+ }
+ return <div className="scale-piano-panel">
+  <div className="piano-head">
+   <span className="hw-silk">SCALE · {tone.key.toUpperCase()}</span>
+   <div className="piano-notes">{names.map((name,i)=><span key={name} className={i?'piano-note':'piano-note is-root'}>{name}</span>)}</div>
+   <button type="button" className="ss-secondary piano-arp-btn" onClick={onPlayScale}>{playingScale?'Stop':'Play scale'}</button>
+  </div>
+  <svg className="scale-piano-svg" viewBox="0 0 280 76" role="group" aria-label="Interactive 1-octave scale keyboard">
+   {whites.map((pc,i)=>pianoKey(pc,i*40,false))}
+   {[1,3,6,8,10].map((pc,i)=>pianoKey(pc,[26,66,146,186,226][i],true))}
+  </svg>
+ </div>
+}
+
+function HarmonicMatrix({current,select}:{current:Tone;select:(value:string)=>void}){
+ const n=parseInt(current.camelot),ring=current.camelot.slice(-1)
+ const shift=(delta:number)=>((n+11+delta)%12+1)+ring
+ function card(role:string,code:string,mood=false){
+  const target=keys.find(k=>k.camelot===code)!
+  return <button type="button" className={mood?'harmonic-mood-btn':'harmonic-card'} onClick={()=>select(code)}>
+   <span className="harmonic-role">{role}</span>
+   <span className="harmonic-code">{code}</span>
+   <span className="harmonic-key">{target.key}</span>
+  </button>
+ }
+ return <div className="harmonic-matrix" role="group" aria-label="Harmonic mix compatibility matrix">
+  {card('+1 Energy Boost',shift(1))}
+  {card('−1 Energy Drop',shift(-1))}
+  {card(current.m?'Relative Major':'Relative Minor',current.relativeCamelot)}
+  <div className="harmonic-mood-card">
+   <span className="harmonic-role">±3 Mood Shift</span>
+   <div className="harmonic-mood-btns">{card('−3',shift(-3),true)}{card('+3',shift(3),true)}</div>
+  </div>
+ </div>
 }
