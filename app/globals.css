@@ -737,3 +737,19 @@ text.swing-step-active{fill:#ff8c5a;stroke:none}
  .ss-hero:has(.is-result) .ss-hero-intro{margin-top:2.2rem}
 }
 @media(max-width:640px){.wf-transport .wf-nudge-group{order:0;height:30px}}
+/* R9 P0 Closure */
+.calc-copy-btn.calc-copied>:not(.calc-copied-badge){opacity:1}
+.calc-copy-btn.calc-copied .calc-cell-hz{display:none}
+.calc-copy-btn.calc-copied .calc-copied-badge{position:static;top:auto;right:auto;left:auto;transform:none;display:inline-block;padding:1px 6px;font-size:.6rem;line-height:1.2;border-radius:4px}
+g.piano-key.is-out{--kf:#384152;--kt:#cbd5e1}
+.scale-piano-svg{max-width:344px}
+[data-tool-output=analysis] .det-dock-grid{row-gap:7px}
+.ss-tool .harmonic-card{align-content:space-between}
+.batch-actions>button:last-child{margin-inline-start:auto}
+.batch-actions>button:last-child:hover{border-color:#ef444480;color:#fca5a5;background:#260c0e}
+.tap-controls .tap-action:first-of-type{margin-inline-start:auto}
+@media(max-width:640px){
+ .tool-bar-specs{gap:4px 5px}
+ .wf-pro-bar{flex-wrap:wrap;height:auto;overflow:visible;row-gap:5px}
+ .wf-pro-bar .wf-varispeed{flex:1 1 100%;justify-content:flex-start}
+}
