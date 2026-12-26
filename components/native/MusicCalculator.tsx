@@ -18,7 +18,7 @@ function fmt(n:number,digits=2){
   return String(Number(n.toFixed(digits)))
 }
 const signed=(n:number,digits=2)=>(n>0?'+':'')+fmt(n,digits)
-function CopyValue({value,hz}:{value:string,hz?:string}){
+function CopyValue({value,hz,echoing,onAudition}:{value:string,hz?:string,echoing?:boolean,onAudition?:()=>void}){
   const [status,setStatus]=useState('')
   const timer=useRef(0), version=useRef(0)
   useEffect(()=>{
@@ -26,6 +26,7 @@ function CopyValue({value,hz}:{value:string,hz?:string}){
     return ()=>{version.current++;clearTimeout(timer.current)}
   },[value])
   async function copy(){
+    onAudition?.()
     const id=++version.current
     clearTimeout(timer.current)
     try{
@@ -37,7 +38,7 @@ function CopyValue({value,hz}:{value:string,hz?:string}){
   }
   const copied=status==='Copied'
   const label=hz?`${value} ms · ${hz} Hz LFO`:value
-  return <><button type="button" className={copied?'calc-copy-btn calc-copied':'calc-copy-btn'}
+  return <><button type="button" className={`calc-copy-btn${copied?' calc-copied':''}${echoing?' is-echoing':''}`}
     title={hz?`${hz} Hz LFO · Click to copy ${value} ms`:undefined}
     aria-label={`${copied?'Copied':'Copy'} ${label}`} onClick={copy}>
     <strong>{value}</strong>
@@ -45,12 +46,14 @@ function CopyValue({value,hz}:{value:string,hz?:string}){
     {copied&&<span className="calc-copied-badge" aria-hidden="true">Copied</span>}
   </button>{status&&!copied&&<small role="alert">{status}</small>}</>
 }
-function Delay({bpm}:{bpm:number}){
+function Delay({bpm,activeCellKey,onAudition}:{bpm:number,activeCellKey:string,onAudition:(ms:number,label:string,cellKey:string)=>void}){
   const quarter=60000/bpm
   return <div className="ss-scroll"><table><caption>Delay time (ms)</caption><thead><tr>{['Note','Straight','Dotted','Triplet'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
     <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=>{
       const hz=n>0?(1000/n).toFixed(2):'0.00'
-      return <td className="calc-copy-cell" key={i}><CopyValue value={fmt(n)} hz={hz}/></td>
+      const cellKey=`${d}-${i}`, formatted=fmt(n)
+      return <td className="calc-copy-cell" key={i}><CopyValue value={formatted} hz={hz}
+        echoing={activeCellKey===cellKey} onAudition={()=>onAudition(n,`${formatted} ms`,cellKey)}/></td>
     })}</tr>})}</tbody></table></div>
 }
 function Result({rows}:{rows:string[][]}){
@@ -58,7 +61,6 @@ function Result({rows}:{rows:string[][]}){
 }
 function results(path:string,v:typeof defaults){
   const reverse=v.mode==='reverse'
-  if(path==='/bpm-to-ms/')return <Delay bpm={+v.bpm}/>
   if(path==='/loop-length-calculator/'){
     const beats=+v.bars * +v.meter
     return <Result rows={[[reverse?'Tempo':'Loop length',reverse?fmt(60*beats/+v.seconds,6)+' BPM':fmt(60*beats/+v.bpm,6)+' s'],['Total beats',String(beats)],['Beat unit',v.meter==='2'?'Dotted quarter':'Quarter note']]}/>
@@ -75,6 +77,116 @@ function results(path:string,v:typeof defaults){
 }
 export default function MusicCalculator({path}:{path:string}){
   const [v,set]=useState(defaults)
+  const delay=path==='/bpm-to-ms/'
+  const [hearEcho,setHearEcho]=useState(true)
+  const [echoLabel,setEchoLabel]=useState('')
+  const [activeCellKey,setActiveCellKey]=useState('')
+  const echoCtx=useRef<AudioContext|null>(null)
+  const echoNodes=useRef(new Set<AudioScheduledSourceNode>())
+  const echoEffects=useRef(new Set<AudioNode>())
+  const echoTimer=useRef(0), mounted=useRef(false)
+
+  function clearEchoStatus(){
+    echoTimer.current=0
+    if(mounted.current){
+      setEchoLabel('')
+      setActiveCellKey('')
+    }
+  }
+  function stopEcho(){
+    clearTimeout(echoTimer.current)
+    for(const node of echoNodes.current){
+      node.onended=null
+      try{node.stop()}catch{/* Source may not have started. */}
+      node.disconnect()
+    }
+    echoNodes.current.clear()
+    for(const effect of echoEffects.current)effect.disconnect()
+    echoEffects.current.clear()
+    clearEchoStatus()
+  }
+  function closeEchoCtx(){
+    stopEcho()
+    const ctx=echoCtx.current
+    echoCtx.current=null
+    if(ctx && ctx.state!=='closed')void ctx.close().catch(()=>{})
+  }
+  useEffect(()=>{
+    if(!delay)return
+    mounted.current=true
+    function visibility(){if(document.hidden)stopEcho()}
+    document.addEventListener('visibilitychange',visibility)
+    window.addEventListener('pagehide',closeEchoCtx)
+    return ()=>{
+      mounted.current=false
+      document.removeEventListener('visibilitychange',visibility)
+      window.removeEventListener('pagehide',closeEchoCtx)
+      closeEchoCtx()
+    }
+  },[delay])
+  function toggleEcho(){
+    if(hearEcho)stopEcho()
+    setHearEcho(!hearEcho)
+  }
+  function playEcho(ms:number,label:string,cellKey:string){
+    if(!hearEcho || !delay)return
+    stopEcho()
+    try{
+      const ctx=echoCtx.current ??= new AudioContext()
+      const burst=new Set<AudioScheduledSourceNode>()
+      echoNodes.current=burst
+      if(ctx.state==='suspended')void ctx.resume().catch(()=>{
+        if(echoCtx.current===ctx && echoNodes.current===burst)closeEchoCtx()
+      })
+      const now=ctx.currentTime, dtSec=Math.min(2.4,Math.max(0.025,ms/1000))
+      const peaks=[0.20,0.125,0.075,0.044,0.024], pans=[0,-0.45,0.45,-0.35,0.35]
+      for(let k=0;k<=4;k++){
+        const t=now+0.01+k*dtSec
+        const filter=ctx.createBiquadFilter(), envelope=ctx.createGain(), octave=ctx.createGain()
+        const pan=typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():null
+        const effects:AudioNode[]=[filter,envelope,octave]
+        if(pan)effects.push(pan)
+        for(const effect of effects)echoEffects.current.add(effect)
+        octave.gain.value=0.25
+        octave.connect(filter)
+        filter.type='lowpass'
+        filter.frequency.value=2800*0.72**k
+        filter.connect(envelope)
+        envelope.gain.setValueAtTime(0,t)
+        envelope.gain.linearRampToValueAtTime(peaks[k],t+0.003)
+        envelope.gain.exponentialRampToValueAtTime(0.00001,t+0.22)
+        if(pan){
+          pan.pan.value=pans[k]
+          envelope.connect(pan)
+          pan.connect(ctx.destination)
+        }else envelope.connect(ctx.destination)
+        let remaining=2
+        for(const high of [false,true]){
+          const osc=ctx.createOscillator()
+          burst.add(osc)
+          osc.type=high?'sine':'triangle'
+          osc.frequency.value=high?880:440
+          osc.connect(high?octave:filter)
+          osc.onended=()=>{
+            osc.disconnect()
+            burst.delete(osc)
+            if(--remaining===0){
+              for(const effect of effects){
+                effect.disconnect()
+                echoEffects.current.delete(effect)
+              }
+            }
+          }
+          osc.start(t)
+          osc.stop(t+0.23)
+        }
+      }
+      setEchoLabel(label)
+      setActiveCellKey(cellKey)
+      echoTimer.current=window.setTimeout(clearEchoStatus,Math.min(2400,dtSec*4000+300))
+    }catch{closeEchoCtx()} // Clipboard still works without Web Audio.
+  }
+
   const reverse=v.mode==='reverse', loop=path==='/loop-length-calculator/',samples=path==='/samples-to-ms/'
   useEffect(()=>{
     if(loop && window.location.hash==='#four-bar-example'){
@@ -90,8 +202,16 @@ export default function MusicCalculator({path}:{path:string}){
       {loop&&choose('meter','Time signature',[['4','4/4 · 4 quarter notes'],['3','3/4 · 3 quarter notes'],['2','6/8 · 2 dotted quarters']])}
       {samples&&choose('rate','Sample rate',[44100,48000,88200,96000,192000].map(h=>[String(h),h+' Hz']))}
       {fields.map(k=>{const message=error(k,v[k]);return <div key={k}><label className="ss-field-control">{k==='bpm'&&!loop?'Quarter-note BPM':labels[k]}<input type="text" autoComplete="off" inputMode={k==='frames'||k==='bars'?'numeric':'decimal'} value={v[k]} onChange={e=>update(k,e.target.value)} aria-invalid={!!message} aria-describedby={message?k+'-error':undefined}/></label>{message&&<p id={k+'-error'} role="alert">{message}</p>}</div>})}
-      <button className="ss-secondary" type="button" onClick={()=>set(defaults)}>Reset defaults</button>
+      {delay&&<div className="calc-echo-panel">
+        <button type="button" className="tap-action calc-echo-toggle" aria-pressed={hearEcho} onClick={toggleEcho}>
+          <span className="calc-echo-led" aria-hidden="true"/>
+          Hear Echo: {hearEcho ? 'On' : 'Off'}
+        </button>
+        <p className="calc-echo-hint">{hearEcho ? 'Click any delay cell to copy & audition 4 echoes.' : 'Silent copy mode.'}</p>
+        {echoLabel && <div className="calc-echo-live" role="status"><span>Echoing {echoLabel}</span><button type="button" className="calc-echo-stop" onClick={stopEcho}>Stop</button></div>}
+      </div>}
+      <button className="ss-secondary" type="button" onClick={()=>{if(delay)stopEcho();set(defaults)}}>Reset defaults</button>
     </div>
-    <div aria-live="polite" aria-atomic="true" className="musicResult">{fields.some(k=>error(k,v[k]))? 'Check the highlighted fields to see your result.':results(path,v)}</div>
+    <div aria-live="polite" aria-atomic="true" className="musicResult">{fields.some(k=>error(k,v[k]))? 'Check the highlighted fields to see your result.':delay?<Delay bpm={+v.bpm} activeCellKey={activeCellKey} onAudition={playEcho}/>:results(path,v)}</div>
   </div>
 }
