@@ -59,7 +59,8 @@ export default function TapTempoTool(){
   },[tap])
   function reset(){current.current=emptyRound;setRound(emptyRound);setScale(1);clearCopy();pad.current?.focus()}
   const {bpm,timing,stability}=estimate(round.intervals)
-  const value=bpm===null?'':String(Math.round(bpm*scale*10)/10)
+  const effectiveBpm=bpm===null?null:bpm*scale
+  const value=effectiveBpm===null?'':String(Math.round(effectiveBpm*10)/10)
   async function copy(){
     const id=++revision.current
     try{await navigator.clipboard.writeText(value);if(id===revision.current){setMessage('Copied');clearTimeout(flash.current);flash.current=window.setTimeout(()=>{if(id===revision.current)setMessage('')},1600)}}
@@ -67,23 +68,30 @@ export default function TapTempoTool(){
   }
   const intervals=round.intervals.slice(-8)
   const avg=intervals.reduce((a,b)=>a+b,0)/Math.max(1,intervals.length)
+  const jitterMs=intervals.length<2?null:Math.round(Math.sqrt(intervals.reduce((sum,i)=>sum+(i-avg)**2,0)/intervals.length))
+  const avgDelta=jitterMs===null?null:intervals.reduce((sum,i)=>sum+Math.abs(i-avg)/avg,0)/intervals.length
+  function quality(delta:number|null){return delta===null?'':delta<=.06?' is-tight':delta>.12?' is-loose':''}
   return <section data-clarity-mask="true" id="tool" aria-label="Tap tempo BPM counter" className="ss-flow tempoCounter tap-console">
     <div className="ss-grid" data-cols="2">
       <div className="ss-flow tap-oled" role="status" aria-atomic="true">
         <div className="tempoRead"><strong className={value?'tap-digits':'tap-digits is-standby'} data-tool-output="bpm">{value||'--.-'}</strong> <span className="tap-unit">BPM</span></div>
+        <div className="tap-timing-strip">{effectiveBpm===null?'--':`1/4: ${Math.round(60000/effectiveBpm)} ms · 1/8D: ${Math.round(45000/effectiveBpm)} ms · 1 Bar: ${(240/effectiveBpm).toFixed(2)} s`}</div>
         <div className="tap-meta ss-cluster"><strong>{round.count} {round.count===1?'tap':'taps'} {timing && ` · ${timing}`}</strong>
         <span>{stability || (round.count===1?'Tap again for BPM.':'Stability after four taps.' )}</span></div>
-        <div className="tap-bars" style={{display:"flex",alignItems:"end",gap:4,height:36}} aria-hidden="true">{Array.from({length:8},(_,i)=>{
+        <div className="ss-cluster">
+        <div className="tap-bars" aria-hidden="true">{Array.from({length:8},(_,i)=>{
           const gap=intervals[i+intervals.length-8]
-          if(!gap)return <span key={i} className="tap-bar is-empty" style={{flex:1,height:"12%",backgroundColor:"var(--line)"}}/>
+          if(!gap)return <span key={i} className="tap-bar is-empty" style={{height:"22%",backgroundColor:"var(--line)"}}/>
           const d=Math.abs(gap-avg)/avg
-          return <span key={i} className={'tap-bar '+(d<=.06?'is-tight':d>.12?'is-loose':'')} style={{flex:1,backgroundColor:d<=.06?"#34d399":d>.12?"#f87171":"#fbbf24",height:`${28+70*Math.max(0,Math.min(1,1-d*5))}%`}}/>
+          return <span key={i} className={'tap-bar'+quality(d)} style={{backgroundColor:d<=.06?"#34d399":d>.12?"#f87171":"#fbbf24",height:`${Math.round(28+70*Math.max(0,Math.min(1,1-d*5)))}%`}}/>
         })}</div>
+        <span className={'tap-jitter'+quality(avgDelta)}>Jitter ±{jitterMs??'--'} ms</span>
+        </div>
       </div>
-      <button type="button" ref={pad} data-tapping={tapping} className="tempoPad" aria-keyshortcuts="Space" onPointerDown={e=>{if(e.isPrimary && e.button===0)tap()}} onClick={e=>{if(e.detail===0)tap()}}>
+      <button type="button" ref={pad} data-tapping={tapping} className="tempoPad tap-pad-grid" aria-keyshortcuts="Space" onPointerDown={e=>{if(e.isPrimary && e.button===0)tap()}} onClick={e=>{if(e.detail===0)tap()}}>
         {round.count>0&&<span aria-hidden="true" className="tap-ripple" key={round.last}/>}
         <span aria-hidden="true" className="beatLights">{[0,1,2,3].map(i=><i key={i} data-downbeat={i===0||undefined} data-lit={round.count>0&&(round.count-1)%4===i}/>)}</span>
-        <strong>Tap the beat</strong><span>or press Space</span>
+        <strong>Tap the beat</strong><span>or press <kbd>Space</kbd></span>
       </button>
     </div>
     <div className="ss-cluster tap-controls" style={{border:"1px solid var(--line)",borderRadius:"var(--radius-control)",padding:".75rem"}}>
