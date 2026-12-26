@@ -18,7 +18,7 @@ function fmt(n:number,digits=2){
   return String(Number(n.toFixed(digits)))
 }
 const signed=(n:number,digits=2)=>(n>0?'+':'')+fmt(n,digits)
-function CopyValue({value}:{value:string}){
+function CopyValue({value,hz}:{value:string,hz?:string}){
   const [status,setStatus]=useState('')
   const timer=useRef(0), version=useRef(0)
   useEffect(()=>{
@@ -36,12 +36,22 @@ function CopyValue({value}:{value:string}){
     }catch{if(id===version.current)setStatus('Copy failed. Select the value manually.')}
   }
   const copied=status==='Copied'
-  return <><button type="button" className={copied?'calc-copy-btn calc-copied':'calc-copy-btn'} aria-label={copied?'Copied':`Copy ${value}`} onClick={copy}><strong>{copied?'Copied':value}</strong></button>{status&&!copied&&<small role="alert">{status}</small>}</>
+  const label=hz?`${value} ms · ${hz} Hz LFO`:value
+  return <><button type="button" className={copied?'calc-copy-btn calc-copied':'calc-copy-btn'}
+    title={hz?`${hz} Hz LFO · Click to copy ${value} ms`:undefined}
+    aria-label={`${copied?'Copied':'Copy'} ${label}`} onClick={copy}>
+    <strong>{value}</strong>
+    {hz&&<small className="calc-cell-hz">{hz} Hz</small>}
+    {copied&&<span className="calc-copied-badge" aria-hidden="true">Copied</span>}
+  </button>{status&&!copied&&<small role="alert">{status}</small>}</>
 }
 function Delay({bpm}:{bpm:number}){
   const quarter=60000/bpm
   return <div className="ss-scroll"><table><caption>Delay time (ms)</caption><thead><tr>{['Note','Straight','Dotted','Triplet'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
-    <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=><td className="calc-copy-cell" key={i}><CopyValue value={String(fmt(n))}/></td>)}</tr>})}</tbody></table></div>
+    <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=>{
+      const hz=n>0?(1000/n).toFixed(2):'0.00'
+      return <td className="calc-copy-cell" key={i}><CopyValue value={fmt(n)} hz={hz}/></td>
+    })}</tr>})}</tbody></table></div>
 }
 function Result({rows}:{rows:string[][]}){
   return <dl className="ss-flow">{rows.map(([key,value])=><div className="ss-repel" key={key}><dt>{key}</dt><dd><CopyValue value={value}/></dd></div>)}</dl>
