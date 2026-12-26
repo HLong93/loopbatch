@@ -59,35 +59,59 @@ export default function BatchTool(){
   catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not start the ZIP download. Check your download permissions and try again.')}
   finally{setBusy(false)}
  }
+ const [over,setOver]=useState(false)
+ const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
+ function confirmAll(){
+  if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
+   countedConfirmation.current=true
+   count('batch_confirm','batch')
+  }
+  setRows(rows.map(r=>pending.includes(r)?{...r,confirmed:true}:r));setMessage('')
+ }
  const paywallMoment=rows.length===3?'limit':entries.length?'export':null
- return <div data-clarity-mask="true" className="ss-flow batch-shell" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
+ return <div data-clarity-mask="true" className="ss-flow batch-shell" onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
- <div className="ss-cluster">
- {rows.length<3&&<button className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<button className="ss-secondary" disabled={busy} onClick={()=>{setRows([]);setDrawer(false);setMessage('')}}>Reset</button>}
+ <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
+ {!rows.length&&<div>Drop up to 3 WAV or MP3 loops here</div>}
+ <div className="ss-cluster batch-toolbar">
+ {rows.length<3&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<>
+ <button type="button" className="batch-btn batch-confirm-all" disabled={busy||!pending.length} onClick={confirmAll}>Confirm all ({pending.length})</button>
+ <button type="button" className="batch-btn" disabled={busy} onClick={()=>{setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
+ </div>
  </div>
  {drawer&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({file,note,value,name,confirmed,skipped,ready},i)=>{
   function edit(value:string){patch(file,{value,confirmed:false});setMessage('')}
-  return <div className="ss-flow batch-row" role="group" aria-label={`File ${i+1}`} key={i}>
-   <div><strong>{i+1}. {file.name}</strong> · {skipped?'Skipped':note}{name&&<> → <strong>{name}</strong></>}</div>
-   <div className="ss-cluster">
+  const status=skipped?'Skipped':confirmed?'Confirmed':ready?(name?'Review':'Enter BPM'):busy?'Checking':'Error'
+  const state=skipped?'skipped':confirmed?'confirmed':(ready?!name:!busy)?'error':'idle'
+  function step(direction:number){
+   return <button type="button" className="batch-btn" disabled={busy||!name} aria-label={direction>0?'Increase BPM':'Decrease BPM'} title="Shift for 0.1 BPM" onClick={e=>edit(String(+Math.min(999,Math.max(1,+value+direction*(e.shiftKey ? 0.1 : 1))).toFixed(2)))}>{direction>0?'+':'−'}</button>
+  }
+  return <div className={`ss-flow batch-strip is-${state}`} role="group" aria-label={`File ${i+1}`} key={i}>
+   <div className="batch-strip-head ss-cluster">
+    <span><i className="batch-led" aria-hidden="true"/>{status}</span>
+    <strong className="batch-file">{i+1}. {file.name}</strong>
+    <span className="batch-note">{note}</span>
+    {name&&<strong className="batch-out">→ {name.split(/([_-]\d+(?:\.\d+)?BPM)/i).map((part,k)=>k%2?<span className="batch-out-bpm" key={k}>{part}</span>:part)}</strong>}
+   </div>
+   <div className="ss-cluster batch-actions">
    {ready&&!skipped&&<>
-   <label>BPM <input data-clarity-mask="true" type="text" size={6} inputMode="decimal" autoComplete="off" spellCheck={false} value={value} disabled={busy} onChange={e=>{const next=e.target.value.replace(',','.');if(/^\d{0,3}(\.\d{0,2})?$/.test(next))edit(next)}}/></label>
-   {[0.5,2].map(f=><button key={f} className="ss-secondary" disabled={busy||!name||!valid(+value*f)} onClick={()=>edit(String(+(+value*f).toFixed(2)))}>{f===2?'Double':'Half'}</button>)}
-   {name?<button className="ss-secondary" aria-pressed={!!confirmed} disabled={busy} onClick={()=>{if(!confirmed&&!rows.find(row=>row.file===file)?.demo&&!countedConfirmation.current){
+   <div className="batch-stepper ss-cluster">{step(-1)}<label>BPM <input data-clarity-mask="true" type="text" size={6} inputMode="decimal" autoComplete="off" spellCheck={false} value={value} disabled={busy} onChange={e=>{const next=e.target.value.replace(',','.');if(/^\d{0,3}(\.\d{0,2})?$/.test(next))edit(next)}}/></label>{step(1)}</div>
+   {[0.5,2].map(f=><button type="button" key={f} aria-label={f===2?'Double BPM':'Half BPM'} className="batch-btn" disabled={busy||!name||!valid(+value*f)} onClick={()=>edit(String(+(+value*f).toFixed(2)))}>{f===2?'×2':'÷2'}</button>)}
+   {name?<button type="button" className="batch-btn" aria-pressed={!!confirmed} disabled={busy} onClick={()=>{if(!confirmed&&!rows.find(row=>row.file===file)?.demo&&!countedConfirmation.current){
       countedConfirmation.current=true
       count('batch_confirm','batch')
      }
      patch(file,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
    </>}
-   {ready&&<button className="ss-secondary" disabled={busy} onClick={()=>{patch(file,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
-   <button className="ss-secondary" disabled={busy} onClick={()=>{setRows(rows.filter(r=>r.file!==file));setMessage('')}}>Remove</button>
+   {ready&&<button type="button" className="batch-btn" disabled={busy} onClick={()=>{patch(file,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
+   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{setRows(rows.filter(r=>r.file!==file));setMessage('')}}>Remove</button>
    </div>
   </div>
  })}
  <div className="ss-cluster">
- <button className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
+ <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>{paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
 }

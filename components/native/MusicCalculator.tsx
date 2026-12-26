@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 
 const defaults = {bars:'4',meter:'4',bpm:'120',seconds:'8',source:'100',target:'120',duration:'30',rate:'48000',frames:'480',ms:'1',mode:'forward'}
 type Key = keyof typeof defaults
@@ -18,13 +18,33 @@ function fmt(n:number,digits=2){
   return String(Number(n.toFixed(digits)))
 }
 const signed=(n:number,digits=2)=>(n>0?'+':'')+fmt(n,digits)
+function CopyValue({value}:{value:string}){
+  const [status,setStatus]=useState('')
+  const timer=useRef(0), version=useRef(0)
+  useEffect(()=>{
+    setStatus('')
+    return ()=>{version.current++;clearTimeout(timer.current)}
+  },[value])
+  async function copy(){
+    const id=++version.current
+    clearTimeout(timer.current)
+    try{
+      await navigator.clipboard.writeText(value)
+      if(id!==version.current)return
+      setStatus('Copied')
+      timer.current=window.setTimeout(()=>setStatus(''),1400)
+    }catch{if(id===version.current)setStatus('Copy failed. Select the value manually.')}
+  }
+  const copied=status==='Copied'
+  return <><button type="button" className={copied?'calc-copy-btn calc-copied':'calc-copy-btn'} aria-label={copied?'Copied':`Copy ${value}`} onClick={copy}><strong>{copied?'Copied':value}</strong></button>{status&&!copied&&<small role="alert">{status}</small>}</>
+}
 function Delay({bpm}:{bpm:number}){
   const quarter=60000/bpm
   return <div className="ss-scroll"><table><caption>Delay time (ms)</caption><thead><tr>{['Note','Straight','Dotted','Triplet'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
-    <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=><td key={i}>{fmt(n)}</td>)}</tr>})}</tbody></table></div>
+    <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=><td className="calc-copy-cell" key={i}><CopyValue value={String(fmt(n))}/></td>)}</tr>})}</tbody></table></div>
 }
 function Result({rows}:{rows:string[][]}){
-  return <dl className="ss-flow">{rows.map(([key,value])=><div className="ss-repel" key={key}><dt>{key}</dt><dd><strong>{value}</strong></dd></div>)}</dl>
+  return <dl className="ss-flow">{rows.map(([key,value])=><div className="ss-repel" key={key}><dt>{key}</dt><dd><CopyValue value={value}/></dd></div>)}</dl>
 }
 function results(path:string,v:typeof defaults){
   const reverse=v.mode==='reverse'
@@ -59,7 +79,7 @@ export default function MusicCalculator({path}:{path:string}){
       {(loop||samples)&&choose('mode','Calculate',[['forward',loop?'Loop length':'Frames to milliseconds'],['reverse',loop?'Tempo from length':'Milliseconds to frames']])}
       {loop&&choose('meter','Time signature',[['4','4/4 · 4 quarter notes'],['3','3/4 · 3 quarter notes'],['2','6/8 · 2 dotted quarters']])}
       {samples&&choose('rate','Sample rate',[44100,48000,88200,96000,192000].map(h=>[String(h),h+' Hz']))}
-      {fields.map(k=>{const message=error(k,v[k]);return <div key={k}><label className="ss-field-control">{k==='bpm'&&!loop?'Quarter-note BPM':labels[k]}<input autoComplete="off" inputMode={k==='frames'||k==='bars'?'numeric':'decimal'} value={v[k]} onChange={e=>update(k,e.target.value)} aria-invalid={!!message} aria-describedby={message?k+'-error':undefined}/></label>{message&&<p id={k+'-error'} role="alert">{message}</p>}</div>})}
+      {fields.map(k=>{const message=error(k,v[k]);return <div key={k}><label className="ss-field-control">{k==='bpm'&&!loop?'Quarter-note BPM':labels[k]}<input type="text" autoComplete="off" inputMode={k==='frames'||k==='bars'?'numeric':'decimal'} value={v[k]} onChange={e=>update(k,e.target.value)} aria-invalid={!!message} aria-describedby={message?k+'-error':undefined}/></label>{message&&<p id={k+'-error'} role="alert">{message}</p>}</div>})}
       <button className="ss-secondary" type="button" onClick={()=>set(defaults)}>Reset defaults</button>
     </div>
     <div aria-live="polite" aria-atomic="true" className="musicResult">{fields.some(k=>error(k,v[k]))? 'Check the highlighted fields to see your result.':results(path,v)}</div>
