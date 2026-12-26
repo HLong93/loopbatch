@@ -36,7 +36,50 @@ async function readLoop(bytes:ArrayBuffer,wave:boolean):Promise<WaveformBuffer>{
  if(!channelData[0]?.length||!sampleRate)throw Error()
  return {getChannelData:i=>channelData[i],numberOfChannels:channelData.length,sampleRate,duration:channelData[0].length/sampleRate}
 }
+type NameTpl = 'suffix'|'prefix'|'hyphen'|'bracket'
+const templates = [['suffix','_BPM'],['prefix','BPM_'],['hyphen','-bpm'],['bracket','[BPM]']] as const
+
+function StudioStrip({n,tpl,select}:{n:number;tpl:NameTpl;select:(value:NameTpl)=>void}){
+ const [flash,setFlash]=useState<{label:string;message:string}|null>(null)
+ const timer=useRef<number|undefined>(undefined)
+ const request=useRef(0)
+ useEffect(()=>()=>{request.current++;window.clearTimeout(timer.current)},[])
+ async function copyTiming(label:string,value:string){
+  const id=++request.current
+  let message='✓ Copied'
+  try{await navigator.clipboard.writeText(value)}catch{message='Copy failed'}
+  if(id!==request.current)return
+  window.clearTimeout(timer.current)
+  setFlash({label,message})
+  timer.current=window.setTimeout(()=>setFlash(null),1300)
+ }
+ const timings=[
+  ['1/4 Delay',(60000/n).toFixed(1)+' ms'],
+  ['1/8D Delay',(45000/n).toFixed(1)+' ms'],
+  ['Pre-Delay',(7500/n).toFixed(1)+' ms'],
+  ['1/4 LFO',(n/60).toFixed(2)+' Hz']
+ ]
+ return <div className="daw-studio-strip" role="group" aria-label="DAW studio timing and filename template">
+  <div className="daw-sync-group"><span className="daw-strip-tag">DAW SYNC</span>
+   {timings.map(([label,value])=>{
+    const feedback=flash?.label===label?flash.message:null
+    return <button key={label} type="button" className={feedback==='✓ Copied'?'daw-pill is-copied':'daw-pill'} onClick={()=>copyTiming(label,value)}>{label} {feedback||value}</button>
+   })}
+  </div>
+  <div className="daw-tpl-group"><span className="daw-strip-tag">TPL</span>
+   {templates.map(([id,label])=><button type="button" key={id} className="daw-tpl-btn" aria-pressed={tpl===id} onClick={()=>select(id)}>{label}</button>)}
+  </div>
+  <div className="daw-hotkeys"><kbd>Space</kbd> Play · <kbd>M</kbd> Click · <kbd>[</kbd><kbd>]</kbd> Grid · <kbd>1–3</kbd> Scale</div>
+ </div>
+}
+
 export default function Analyzer(){
+ const [tpl,setTpl]=useState<NameTpl>('suffix')
+ const [hoverPad,setHoverPad]=useState<{bpm:number;label:string}|null>(null)
+ function previewPad(bpm:number,label:string){
+  const enter=()=>setHoverPad({bpm,label}),leave=()=>setHoverPad(null)
+  return {onPointerEnter:enter,onFocus:enter,onPointerLeave:leave,onBlur:leave}
+ }
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{audioBuffer:WaveformBuffer|null,file:File,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
  const [sample,setSample]=useState(false)
  const [confirmed,confirm]=useState(false)
@@ -58,7 +101,16 @@ export default function Analyzer(){
  function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length)fail(t.many)}
  const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
  const [url,setUrl]=useState(''),[copied,status]=useState('')
- const name=result?.file.name||'',dot=name.lastIndexOf('.'),stem=name.slice(0,dot).replace(/_\d+(?:\.\d+)?BPM$/i,''),filename=`${stem}_${n}BPM${name.slice(dot)}`
+ const name=result?.file.name||'',dot=name.lastIndexOf('.')
+ const stem=dot>=0?name.slice(0,dot).replace(/_\d+(?:\.\d+)?BPM$/i,''):name
+ const ext=dot>=0?name.slice(dot):''
+ const [before,token,after]={
+  suffix:[stem,`_${n}BPM`,ext],
+  prefix:['',`${n}BPM_`,stem+ext],
+  hyphen:[stem,`-${n}bpm`,ext],
+  bracket:['',`[${n}]`,' '+stem+ext]
+ }[tpl]
+ const filename=before+token+after
  useEffect(()=>{
   status('')
   if(!confirmed||!result){setUrl('');return}
@@ -68,9 +120,9 @@ export default function Analyzer(){
  async function copy(){try{await navigator.clipboard.writeText(filename);status('Copied')}catch{status('Select the filename to copy manually.')}}
  const active=(name:string)=>sample&&file?.name===name
  return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
- <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span></div><span className="tool-bar-note">{t.local}</span></div>
+ <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 01 // LOCAL DSP</span>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div><span className="tool-bar-note">{t.local}</span></div>
  <div className={result?'tool-stage is-result':'tool-stage'}>
- {!result&&<IdleScreen/>}
+ {!result&&<IdleScreen preview={hoverPad}/>}
  <div className={result?"console-deck is-result":"console-deck"}><div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
  <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
@@ -83,33 +135,34 @@ export default function Analyzer(){
  <div className="reading-meter oled-screen oled-grid"><div className="oled-left"><strong className="figure">{result.bpm||base} {t.unit}</strong>
  <span className={`conf-chip conf-${!result.bpm?'none':result.strong?'high':'low'}`}>{!result.bpm?t.none:result.strong?t.high:t.low}</span>
  <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button id={`scale-${i}`} aria-labelledby={`scale-${i} tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{`${base*scale} ${t.unit}`}</span></div>)}</div>
- </div><div className="oled-right"><AudioWaveform compact active={!working} buffer={result.audioBuffer} file={result.file} bpm={n}/></div></div>
+ </div><div className="oled-right"><AudioWaveform compact active={!working} enableHotkeys onScaleShortcut={i=>{confirm(false);edit(String(base*[.5,1,2][i]))}} buffer={result.audioBuffer} file={result.file} bpm={n}/></div></div>
  <div className="reading-dock">
  <div className="reading-manual"><label htmlFor="analyzer-bpm">{t.manual}</label>
  <BpmStepper id="analyzer-bpm" value={text} change={value=>{confirm(false);edit(value)}}/></div>
  {n>0&&isFinite(n)?<div className="reading-preview">
  <span className="reading-preview-label">{confirmed?t.done:t.preview}</span>
- <output data-name>{stem}<span className="preview-bpm">_{n}BPM</span>{name.slice(dot)}</output>
+ <output data-name>{before}<span className="preview-bpm">{token}</span>{after}</output>
  <div className="confirm-actions">
  {confirmed&&<span className="confirm-badge">Confirmed</span>}
  <button type="button" className="ss-secondary copy-btn" onClick={copy}>{copied||(confirmed?'Copy filename':'Copy')}</button>
  {confirmed?<a className="ss-primary download-btn" href={url||undefined} download={filename}>Download</a>:<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}
  </div></div>:<p role="alert">{t.bad}</p>}
  </div></div>}
+ {result&&n>0&&isFinite(n)&&<StudioStrip key={n} n={n} tpl={tpl} select={setTpl}/> }
  <div className="sample">
  <div className="sample-pills">
- <button className={active('House_124_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('House_124_Demo.wav')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">01</span><strong className="pad-title">124 BPM</strong><small className="pad-sub">House</small><PadCue/></button>{' '}
- <button className={active('Trap_140_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Trap_140_Demo.wav')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">02</span><strong className="pad-title">140 BPM</strong><small className="pad-sub">Trap</small><PadCue/></button>{' '}
- <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
+ <button className={active('House_124_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('House_124_Demo.wav')} {...previewPad(124,'HOUSE · CH 01')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">01</span><strong className="pad-title">124 BPM</strong><small className="pad-sub">House</small><PadCue/></button>{' '}
+ <button className={active('Trap_140_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Trap_140_Demo.wav')} {...previewPad(140,'TRAP · CH 02')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">02</span><strong className="pad-title">140 BPM</strong><small className="pad-sub">Trap</small><PadCue/></button>{' '}
+ <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} {...previewPad(101,'FUNKORAMA · CH 03')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
  </div></div>
  <details className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
 </ToolFrame>{result && <ProCard moment="result"/>}</div>
 }
 
-export function IdleScreen(){
+export function IdleScreen({preview}:{preview?:{bpm:number;label:string}|null}={}){
  return <div className="oled-screen idle-screen" aria-hidden="true">
- <div className="idle-readout"><strong>--.- BPM</strong><div className="idle-status"><small>STANDBY</small></div></div>
- <AudioWaveform buffer={null} bpm={120}/></div>
+ <div className={preview?"idle-readout is-preview":"idle-readout"}><strong>{preview?`${preview.bpm}.0 BPM`:'--.- BPM'}</strong><div className="idle-status"><small>{preview?preview.label:'STANDBY'}</small></div></div>
+ <AudioWaveform buffer={null} bpm={preview?.bpm||120} previewBpm={preview?.bpm||null} previewActive={!!preview}/></div>
 }
 
 export function BpmStepper({id,value,change}:{id:string,value:string,change:(value:string)=>void}){
