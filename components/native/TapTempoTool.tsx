@@ -14,18 +14,66 @@ export default function TapTempoTool(){
   const [click,setClick]=useState(false)
   const [tapping,setTapping]=useState(false)
   const flash=useRef(0), detent=useRef(0)
-  useEffect(()=>()=>{
-    revision.current++;clearTimeout(flash.current);clearTimeout(detent.current)
-    void audio.current?.close()
+  const activeOscs=useRef(new Set<OscillatorNode>())
+  const scheduler=useRef(0), lights=useRef(new Set<number>())
+  const [autoBeat,setAutoBeat]=useState<number|null>(null)
+  const [copied,setCopied]=useState(''), [fallback,setFallback]=useState('')
+  const clearCopy=useCallback(()=>{
+    revision.current++; clearTimeout(flash.current);setCopied('');setMessage('');setFallback('')
   },[])
+  const stopScheduler=useCallback(()=>{
+    clearInterval(scheduler.current)
+    lights.current.forEach(id=>clearTimeout(id));lights.current.clear()
+    activeOscs.current.forEach(osc=>{osc.stop();osc.disconnect()});activeOscs.current.clear()
+    setAutoBeat(null)
+  },[])
+  const close=useCallback(()=>{
+    stopScheduler();setClick(false)
+    void audio.current?.close().catch(()=>{});audio.current=null
+  },[stopScheduler])
+  useEffect(()=>{
+    function dispose(){close();clearCopy();clearTimeout(detent.current);setTapping(false)}
+    function hide(){if(document.hidden)dispose()}
+    document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',dispose)
+    return ()=>{document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',dispose);dispose()}
+  },[close,clearCopy])
+  const fireClick=useCallback((ctx:AudioContext,t:number,beat:number)=>{
+    const osc=ctx.createOscillator(), gain=ctx.createGain()
+    osc.type='triangle';osc.frequency.value=beat===0?1050:760
+    gain.gain.setValueAtTime(.18,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.048)
+    osc.connect(gain).connect(ctx.destination);activeOscs.current.add(osc)
+    osc.onended=()=>{activeOscs.current.delete(osc);osc.disconnect();gain.disconnect()}
+    osc.start(t);osc.stop(t+.048)
+  },[])
+  const startScheduler=useCallback((tempo:number,time:number,preserveOscs=false)=>{
+    if(!preserveOscs)stopScheduler()
+    const ctx=audio.current
+    if(!ctx||tempo<20||tempo>600)return
+    let beat=preserveOscs?current.current.count%4:0
+    function schedule(){
+      if(!ctx||ctx!==audio.current)return
+      const now=ctx.currentTime
+      while(time<now+.1){
+        if(time>=now-.025){
+          const index=beat
+          fireClick(ctx,Math.max(time,now),index)
+          const id=window.setTimeout(()=>{lights.current.delete(id);setAutoBeat(index)},Math.max(0,time-now)*1000)
+          lights.current.add(id)
+        }
+        beat=(beat+1)%4;time+=60/tempo
+      }
+    }
+    schedule();scheduler.current=window.setInterval(schedule,25)
+  },[stopScheduler,fireClick])
   function toggle(){
+    if(audio.current){close();return}
     try{
-      if(audio.current){void audio.current.close();audio.current=null}
-      else audio.current=new AudioContext()
-      setClick(!!audio.current)
-    }catch{setMessage('Audio unavailable.')}
+      const ctx=audio.current=new AudioContext()
+      setClick(true)
+      void ctx.resume().catch(()=>{if(audio.current===ctx){close();setMessage('Audio unavailable.')}})
+      if(effectiveBpm)startScheduler(effectiveBpm,ctx.currentTime)
+    }catch{close();setMessage('Audio unavailable.')}
   }
-  const clearCopy = useCallback(()=>{ revision.current++; setMessage('') },[])
   const tap = useCallback(()=>{
     const next = advance(current.current,performance.now())
     if(next===current.current) return
@@ -36,15 +84,15 @@ export default function TapTempoTool(){
     detent.current=window.setTimeout(()=>setTapping(false),120)
     const ctx=audio.current
     if(ctx){
-      if(ctx.state==='suspended') void ctx.resume().catch(()=>setMessage('Audio unavailable.'))
-      const osc=ctx.createOscillator(), gain=ctx.createGain(), t=ctx.currentTime
-      osc.type='triangle';osc.frequency.value=(next.count-1)%4===0?1050:760
-      gain.gain.setValueAtTime(.18,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.045)
-      osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.045)
+      stopScheduler()
+      const tapBeat=(next.count-1)%4
+      fireClick(ctx,ctx.currentTime,tapBeat);setAutoBeat(tapBeat)
+      const newEff=(estimate(next.intervals).bpm??0)*scale
+      if(newEff)startScheduler(newEff,ctx.currentTime+60/newEff,true)
     }
     if(next.count===1){setScale(1);count('tap_start','tap_tempo')}
     if(next.count===4) count('tap_result','tap_tempo')
-  },[clearCopy])
+  },[clearCopy,scale,fireClick,startScheduler,stopScheduler])
   useEffect(()=>{
     function key(e:KeyboardEvent){
       if(e.defaultPrevented || e.isComposing || e.altKey || e.metaKey || e.ctrlKey) return
@@ -57,40 +105,57 @@ export default function TapTempoTool(){
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
   },[tap])
-  function reset(){current.current=emptyRound;setRound(emptyRound);setScale(1);clearCopy();pad.current?.focus()}
-  const {bpm,timing,stability}=estimate(round.intervals)
+  function reset(){stopScheduler();clearTimeout(detent.current);setTapping(false);current.current=emptyRound;setRound(emptyRound);setScale(1);clearCopy();pad.current?.focus()}
+  const {bpm,stability}=estimate(round.intervals)
   const effectiveBpm=bpm===null?null:bpm*scale
   const value=effectiveBpm===null?'':String(Math.round(effectiveBpm*10)/10)
-  async function copy(){
-    const id=++revision.current
-    try{await navigator.clipboard.writeText(value);if(id===revision.current){setMessage('Copied');clearTimeout(flash.current);flash.current=window.setTimeout(()=>{if(id===revision.current)setMessage('')},1600)}}
-    catch{if(id===revision.current)setMessage('Select and copy:')}
+  async function copy(text:string,label=''){
+    clearCopy()
+    const id=revision.current
+    try{
+      await navigator.clipboard.writeText(text)
+      if(id!==revision.current)return
+      if(label)setCopied(label);else setMessage('Copied')
+      flash.current=window.setTimeout(clearCopy,label?1300:1600)
+    }catch{if(id===revision.current){setMessage('Select and copy:');setFallback(text)}}
   }
   const intervals=round.intervals.slice(-8)
   const avg=intervals.reduce((a,b)=>a+b,0)/Math.max(1,intervals.length)
   const jitterMs=intervals.length<2?null:Math.round(Math.sqrt(intervals.reduce((sum,i)=>sum+(i-avg)**2,0)/intervals.length))
   const avgDelta=jitterMs===null?null:intervals.reduce((sum,i)=>sum+Math.abs(i-avg)/avg,0)/intervals.length
   function quality(delta:number|null){return delta===null?'':delta<=.06?' is-tight':delta>.12?' is-loose':''}
+  const points=intervals.map((i,idx)=>{
+    const deltaMs=Math.round(i-avg),abs=Math.abs(deltaMs)
+    return {deltaMs,x:140+Math.max(-30,Math.min(30,deltaMs))/30*124,y:8+idx*5.8,color:abs<=8?'#34d399':abs<=18?'#fbbf24':'#f87171'}
+  })
+  const drift=points[points.length-1]?.deltaMs
   return <section data-clarity-mask="true" id="tool" aria-label="Tap tempo BPM counter" className="ss-flow tempoCounter tap-console">
     <div className="ss-grid" data-cols="2">
       <div className="ss-flow tap-oled" role="status" aria-atomic="true">
         <div className="tempoRead"><strong className={value?'tap-digits':'tap-digits is-standby'} data-tool-output="bpm">{value||'--.-'}</strong> <span className="tap-unit">BPM</span></div>
-        <div className="tap-timing-strip">{effectiveBpm===null?'--':`1/4: ${Math.round(60000/effectiveBpm)} ms · 1/8D: ${Math.round(45000/effectiveBpm)} ms · 1 Bar: ${(240/effectiveBpm).toFixed(2)} s`}</div>
-        <div className="tap-meta ss-cluster"><strong>{round.count} {round.count===1?'tap':'taps'} {timing && ` · ${timing}`}</strong>
-        <span>{stability || (round.count===1?'Tap again for BPM.':'Stability after four taps.' )}</span></div>
-        <div className="ss-cluster">
-        <div className="tap-bars" aria-hidden="true">{Array.from({length:8},(_,i)=>{
-          const gap=intervals[i+intervals.length-8]
-          if(!gap)return <span key={i} className="tap-bar is-empty" style={{height:"22%",backgroundColor:"var(--line)"}}/>
-          const d=Math.abs(gap-avg)/avg
-          return <span key={i} className={'tap-bar'+quality(d)} style={{backgroundColor:d<=.06?"#34d399":d>.12?"#f87171":"#fbbf24",height:`${Math.round(28+70*Math.max(0,Math.min(1,1-d*5)))}%`}}/>
-        })}</div>
-        <span className={'tap-jitter'+quality(avgDelta)}>Jitter ±{jitterMs??'--'} ms</span>
+        <div className="tap-meta ss-cluster"><strong>{round.count} {round.count===1?'tap':'taps'}</strong>
+          {points.length>0&&<span className={'tap-drift'+quality(Math.abs(drift)/avg)}>{Math.abs(drift)<=4?'On grid':`${Math.abs(drift)} ms ${drift<0?'early':'late'}`}</span>}
+          <span>{stability || (round.count===1?'Tap again for BPM.':'Stability after four taps.')}</span>
+        </div>
+        <div className="tap-scope-wrap">
+          <div className="tap-scope-head"><span>−30ms EARLY</span><span>0 GRID</span><span>LATE +30ms</span>
+            <span className={'tap-jitter'+quality(avgDelta)}>Jitter ±{jitterMs??'--'} ms</span>
+          </div>
+          <svg className="tap-scope" viewBox="0 0 280 56" aria-hidden="true">
+            <rect x="107" width="66" height="56" fill="rgba(52,211,153,.09)"/>
+            <line x1="140" x2="140" y2="56" stroke="#94a3b8" strokeDasharray="3 3"/>
+            {[16,78,202,264].map(x=><line key={x} x1={x} x2={x} y2="56" stroke="#ffffff22"/>)}
+            <polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" stroke="#94a3b8"/>
+            {points.map(({x,y,color},idx)=><g key={idx} opacity={idx===points.length-1?1:.55}>
+              <line x1="140" x2={x} y1={y} y2={y} stroke={color}/>
+              <circle cx={x} cy={y} r={idx===points.length-1?4:2.5} fill={color}/>
+            </g>)}
+          </svg>
         </div>
       </div>
       <button type="button" ref={pad} data-tapping={tapping} className="tempoPad tap-pad-grid" aria-keyshortcuts="Space" onPointerDown={e=>{if(e.isPrimary && e.button===0)tap()}} onClick={e=>{if(e.detail===0)tap()}}>
         {round.count>0&&<span aria-hidden="true" className="tap-ripple" key={round.last}/>}
-        <span aria-hidden="true" className="beatLights">{[0,1,2,3].map(i=><i key={i} data-downbeat={i===0||undefined} data-lit={round.count>0&&(round.count-1)%4===i}/>)}</span>
+        <span aria-hidden="true" className="beatLights">{[0,1,2,3].map(i=><i key={i} data-downbeat={i===0||undefined} data-lit={round.count>0&&(autoBeat??(round.count-1)%4)===i}/>)}</span>
         <strong>Tap the beat</strong><span>or press <kbd>Space</kbd></span>
       </button>
     </div>
@@ -98,13 +163,24 @@ export default function TapTempoTool(){
       <div role="group" aria-label="Tempo scale" className="ss-cluster tap-seg">
         {(['Half','As tapped','Double'] as const).map((label,i)=>{
           const factor=[.5,1,2][i]
-          return <button type="button" className="tap-action" key={label} aria-pressed={factor===scale} disabled={!value} onClick={()=>{clearCopy();setScale(factor)}}>{label}</button>
+          return <button type="button" className="tap-action" key={label} aria-pressed={factor===scale} disabled={!value} onClick={()=>{clearCopy();setScale(factor);if(audio.current&&bpm)startScheduler(bpm*factor,audio.current.currentTime)}}>{label}</button>
         })}
       </div>
-      <button type="button" className={message==='Copied'?'tap-action is-copied':'tap-action'} disabled={!value} onClick={copy}>{message==='Copied'?'✓ Copied':'Copy BPM'}</button>
+      <button type="button" className={message==='Copied'?'tap-action is-copied':'tap-action'} disabled={!value} onClick={()=>copy(value)}>{message==='Copied'?'✓ Copied':'Copy BPM'}</button>
       <button type="button" className="tap-action" aria-pressed={click} onClick={toggle}>Click: {click?'On':'Off'}</button>
       <button type="button" className="tap-action" onClick={reset}>Reset</button>
-      <span role="status">{message!=='Copied'&&message} {message.endsWith(':')&&<input data-clarity-mask="true" aria-label="BPM to copy" readOnly size={6} value={value} onFocus={e=>e.target.select()}/>}</span>
+      <span role="status">{message!=='Copied'&&message} {message.endsWith(':')&&<input data-clarity-mask="true" aria-label="Value to copy" readOnly size={6} value={fallback} onFocus={e=>e.target.select()}/>}</span>
+    </div>
+    <div className="tap-subdiv-grid">
+      {([['1/4',60],['1/8',30],['1/8D',45],['1/16',15],['1/16T',10],['1 Bar',240],['4 Bars',960]] as const).map(([label,n])=>{
+        const bars=n>=240, done=copied===label
+        const text=!effectiveBpm?'--':bars?`${(n/effectiveBpm).toFixed(2)} s`:String(Math.round(n*1000/effectiveBpm))
+        return <button type="button" key={label} disabled={!effectiveBpm} className={'tap-subdiv-btn'+(done?' calc-copied':'')} onClick={()=>copy(text,label)}>
+          <span className="tap-subdiv-label">{label}</span>
+          <span className="tap-subdiv-val">{done?'✓ Copied':text+(effectiveBpm&&!bars?' ms':'')}</span>
+          <span className="tap-subdiv-sub">{!effectiveBpm?'--':bars?`${n/60} beats`:`${(effectiveBpm/n).toFixed(2)} Hz`}</span>
+        </button>
+      })}
     </div>
   </section>
 }
