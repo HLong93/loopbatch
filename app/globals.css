@@ -614,3 +614,74 @@ g.piano-key rect,rect.piano-key{fill:var(--key-fill)}
  .oled-screen .figure{font-size:1.85rem}
  .reading-dock,.det-dock-grid{gap:6px}
 }
+
+/* R9 Wave 2 — tap scope and subdivisions */
+.tap-scope-wrap{display:grid;gap:4px;padding:6px 9px;border-radius:8px;background:#07090e;border:1px solid #ffffff14}
+.tap-scope-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:.62rem ui-monospace,monospace;text-transform:uppercase;color:#9ca3af}
+.tap-scope{display:block;width:100%;height:56px}
+.tap-drift{font:.72rem ui-monospace,monospace;color:#d1d5db}
+.tap-drift.is-tight{color:var(--ok-ink)}
+.tap-drift.is-loose{color:var(--warn-ink)}
+.tap-subdiv-grid{display:grid;grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;width:100%}
+@media(max-width:759px){.tap-subdiv-grid{grid-template-columns:repeat(auto-fit,minmax(5.1rem,1fr))}}
+.tempoCounter .tap-subdiv-btn{display:grid;place-items:center;gap:2px;padding:7px 4px;min-height:54px;border-radius:8px;background:#0b0e15;border:1px solid #262c3a;color:#f3f4f6}
+.tempoCounter .tap-subdiv-btn:hover{border-color:#ff8c5a;background:#141925}
+.tempoCounter .tap-subdiv-btn.calc-copied{background:#0d221c;border-color:#22654f;color:#34d399}
+.tempoCounter .tap-subdiv-btn.calc-copied>*{color:#34d399}
+.tap-subdiv-label{font-size:.64rem;color:#ff8c5a;text-transform:uppercase}
+.tap-subdiv-val{font-size:.78rem;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums}
+.tap-subdiv-sub{font-size:.6rem;color:#9ca3af;font-variant-numeric:tabular-nums}
+
+/* Batch strip */
+.batch-patterns{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:8px;background:#090b10;border:1px solid #262c3a}
+:is(.ss-tool,.batch-shell) .batch-pat-btn{height:28px;min-height:0;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#d1d5db;font:.68rem ui-monospace,monospace;white-space:nowrap;box-shadow:none}
+:is(.ss-tool,.batch-shell) .batch-pat-btn:hover,.studio .studio-seg-btn:hover{background:#181d29;color:#fff}
+:is(.ss-tool,.batch-shell) .batch-pat-btn[aria-pressed=true],.studio .studio-seg-btn[aria-pressed=true]{background:#ff5a1f;color:#090a0d}
+.batch-mini-wf{display:block;width:112px;height:26px;padding:0}
+.batch-mini-wf.is-interactive{cursor:ew-resize;touch-action:none}
+.batch-mini-wf.is-interactive:is(:hover,:focus){border-color:#ff8c5a}
+.batch-wf-needle{stroke:#fff;stroke-width:1.6;pointer-events:none}
+.batch-badges{display:inline-flex;flex-wrap:wrap;gap:4px}
+.batch-badge{padding:2px 6px;border-radius:5px;background:#0c0f16;border:1px solid #2a3040;color:#d1d5db;font:.64rem ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.batch-badge.is-hot{background:#260c0e;border-color:#7f1d1d;color:#f87171}
+.batch-copy-list{white-space:nowrap;min-height:40px}
+.batch-strip-head .batch-led{margin-inline-end:6px}
+.batch-stepper{width:auto;max-width:none;max-inline-size:none;flex:0 0 auto;height:38px}
+.batch-stepper>button{flex:0 0 28px;min-width:28px;height:100%}
+:is(.ss-tool,.batch-shell) .batch-stepper label{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;white-space:nowrap;margin:0;padding:0 4px}
+:is(.ss-tool,.batch-shell) .batch-stepper input:not([type=file]){flex:0 0 2.9rem;width:2.9rem;min-inline-size:2.9rem;min-height:0;height:36px;margin:0;padding:0}
+@media(min-width:900px){.batch-strip-head{display:flex;flex-wrap:wrap}}
+@media(min-width:960px){.batch-strip-head{display:grid;grid-template-columns:30px 112px auto minmax(110px,1fr) auto auto;align-items:center;gap:10px}}
+
+/* Metronome and swing */
+.studio-seg,.studio-presets{display:flex;flex-wrap:wrap;gap:4px}
+.studio-seg{padding:3px;border-radius:9px;background:#090b10;border:1px solid #262c3a;width:fit-content}
+.studio .studio-seg-btn{min-height:32px;padding:4px 9px;border:0;border-radius:6px;background:transparent;color:#d1d5db;font:.72rem ui-monospace,monospace;white-space:nowrap}
+.metro-arc{display:block;width:100%;max-width:220px;height:68px;margin:2px auto}
+.metro-meta-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:3px 9px;border-radius:99px;background:#111520;border:1px solid #2a3040;color:#d1d5db;font:.66rem ui-monospace,monospace;text-transform:uppercase}
+.studio .swing-play-btn{min-width:8.4rem;white-space:nowrap;background:#ff5a1f;border:1px solid #ff8c5a;color:#090a0d;font-weight:800}
+.studio .swing-play-btn:hover{background:#ff743d}
+.studio .swing-play-btn[aria-pressed=true]{background:#271a15;border-color:#ff5a1f;color:#ff9a70}
+.studio-swing-svg{max-height:74px;overflow:visible}
+.swing-step-active{filter:drop-shadow(0 0 6px #ff5a1f);stroke:#fff;stroke-width:1.2}
+text.swing-step-active{fill:#ff8c5a;stroke:none}
+
+/* Delay echo */
+.calc-echo-panel{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:10px;background:#090b10;border:1px solid #262c3a}
+.musicCalc .calc-echo-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:fit-content;min-height:36px;padding:0 12px;border-radius:8px;background:#161a24;border:1px solid #343a49;color:#e5e7eb;font:.78rem ui-monospace,monospace}
+.musicCalc .calc-echo-toggle[aria-pressed=true]{border-color:#ff8c5a;background:#ff5a1f26;color:#ff9a70}
+.calc-echo-led{width:7px;height:7px;border-radius:50%;background:#4b5563}
+.calc-echo-toggle[aria-pressed=true] .calc-echo-led{background:#34d399}
+.calc-echo-hint{font-size:.76rem;color:#9ca3af}
+.calc-echo-live{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:6px;background:#0d221c;border:1px solid #22654f;color:#34d399;font-size:.7rem}
+.musicCalc .calc-echo-stop{padding:3px 8px;background:#112f27;border:1px solid #22654f;color:#e5e7eb;font-size:.68rem}
+.musicCalc .calc-copy-btn.is-echoing{border-color:#ff5a1f;background:#ff5a1f2e}
+
+@keyframes echoPulse{0%{box-shadow:0 0 0 0 #ff5a1f73}100%{box-shadow:0 0 0 6px #ff5a1f00}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.ss-tool,.batch-shell,.tempoCounter,.studio,.musicCalc) button:enabled:active,.sample-pad:active{transform:translateY(1px)}
+ .is-echoing{animation:echoPulse .65s infinite}
+}
+@media(prefers-reduced-motion:reduce){
+ html,body,body *,body *::before,body *::after{animation-duration:.01ms;animation-iteration-count:1;scroll-behavior:auto;transition:color .15s,border-color .15s,background-color .15s}
+}
