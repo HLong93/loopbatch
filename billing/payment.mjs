@@ -29,7 +29,8 @@ async function handleNotice(req,db,scope,config){
     if(d.refundStatus!=='succeeded')return error('unconfirmed_refund')
   }else{
     if(d.orderStatus!=='completed'||d.paymentStatus!=='succeeded'||e.eventId!==d.paymentId||
-       d.currency!=='USD'||d.productMetadata?.sku!==order.sku||d.orderMetadata?.product!==order.product||
+       d.currency!=='USD'||(d.productMetadata?.sku!==order.sku && !(site==='audiobpmcalculator.com' && !d.productMetadata?.sku && d.productName==='LoopBatch Pro'))||
+       (d.productMetadata?.site && d.productMetadata.site!==site)||d.orderMetadata?.product!==order.product||
        d.orderMetadata?.site!==site||d.orderMetadata?.sku!==order.sku||
        cents(d.listPrice?.subtotal??d.subtotal)!==order.cents||
        cents(d.chargedAmount)!==order.cents+cents(d.listPrice?.taxAmount??d.taxAmount??0)||
