@@ -1,6 +1,8 @@
 'use client'
+import {useBilling,checkout} from '@/lib/billing'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
+import {Pack} from './OwnerTesting'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {LoopLimitError,download,preview,testLoop} from '@/lib/batch'
@@ -40,6 +42,9 @@ function draw(svg:SVGSVGElement,ratio:number){
 }
 function valid(n:number){return n>=1 && n<=999 && Number.isFinite(n)}
 export default function BatchTool(){
+ const billing=useBilling()
+ const pro=billing.grants.includes('pro')
+ const limit=3
  const countedConfirmation=useRef(false)
  const picker=useRef<HTMLInputElement>(null)
  const [rows,setRows]=useState<Row[]>([])
@@ -128,7 +133,7 @@ export default function BatchTool(){
  async function add(files:File[],demo=false){
   if(!files.length||busy)return
   setDrawer(!demo && files.length>=4)
-  if(files.length+rows.length>3){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('Choose up to 3 files in total. Remove a row or reset to make room.');return}
+  if(files.length+rows.length>limit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage(`Choose up to ${limit} files in total. Remove a row or reset to make room.`);return}
   setBusy(true)
   if(!rows.length)countedConfirmation.current=false
   if(demo)count('demo_start','batch_sample')
@@ -190,13 +195,14 @@ export default function BatchTool(){
   }
   setRows(rows.map(r=>pending.some(row=>row.id===r.id)?{...r,confirmed:true}:r));setMessage('')
  }
- const paywallMoment=rows.length===3?'limit':entries.length?'export':null
- return <div data-clarity-mask="true" className="ss-flow batch-shell" onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
+ const paywallMoment=rows.length===limit?'limit':entries.length?'export':null
+ if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
+ return <div data-clarity-mask="true" className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
- {!rows.length&&<div>Drop up to 3 WAV or MP3 loops here</div>}
+ {!rows.length&&<div>Drop up to {limit} WAV or MP3 loops here</div>}
  <div className="ss-cluster batch-toolbar">
- {rows.length<3&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
@@ -205,7 +211,8 @@ export default function BatchTool(){
  <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
- {drawer&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.products.includes('pro') ? <button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button> : null}
+ {drawer&&!billing.ready&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -268,7 +275,7 @@ export default function BatchTool(){
  <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  {!!rows.length&&<button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>}
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
- </div>{paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
+ </div>{!pro && !billing.ready && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
 }
 
 function LaunchNotice({close}:{close:()=>void}){

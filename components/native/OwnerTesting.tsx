@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import {readPlan} from '@/lib/billing'
 import {decode} from '@/lib/decode'
 import {tempo} from '@/lib/tempo'
 import {detectKey,keys} from '@/lib/key'
@@ -118,7 +119,7 @@ async function analyze(file:File):Promise<Take>{
   if(d.level==='low'||d.level==='none')note+=' · Key uncertain: check or omit'
   return {file,ready:true,bpm:bpm?String(+bpm.toFixed(2)):'',key:d.shortKey,camelot:d.camelot,note}
 }
-function Pack({qa}:{qa:boolean}){
+export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
  const [rows,update]=useState<Take[]>([]),[pattern,edit]=useState(tagged)
  const [confirmed,confirm]=useState(false),[busy,wait]=useState(false),[message,say]=useState('')
  const picker=useRef<HTMLInputElement>(null)
@@ -153,7 +154,11 @@ function Pack({qa}:{qa:boolean}){
   wait(true);say('Packing originals and mapping…')
   try{
    const zip=await archive(rows,pattern)
-   try{await post('export',{qa})}catch{say('Could not verify export access. Check your connection and access, then try again.');return}
+   try{
+    if(paidAccess){
+     if(!(await readPlan()).grants.includes('pro'))throw Error('Pro required')
+    }else await post('export',{qa})
+   }catch{say('Could not verify export access. Check your connection and access, then try again.');return}
    await startZip(zip,'batch_pro')
    say('ZIP ready. Check downloads.')
   }catch{say('Could not start the ZIP download. Check your download permissions and try again.')}
