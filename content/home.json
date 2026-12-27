@@ -67,6 +67,28 @@
       ]
     },
     {
+      "id": "late-stop",
+      "title": "How much can a late stop change the reading?",
+      "body": "Stopping 0.20 seconds late drops a four-bar reading from 120 to 117.07 BPM. To check a BPM calculator from audio you’ve timed yourself, use Calculate from a beat count. This tests manual timing, not automatic detection.",
+      "items": [
+        {
+          "title": "Our original 120 BPM click test",
+          "body": "We generated 66 clicks locally in the browser, one every 4,000 samples at 8,000 samples per second. In 4/4, count 16 beat intervals from the first downbeat up to but excluding bar 5. Keep the same start for both readings."
+        }
+      ]
+    },
+    {
+      "id": "longer-count",
+      "title": "Check a longer stretch at the same tempo",
+      "body": "From the same first downbeat, count 64 beat intervals up to but excluding bar 17. Dividing the sample positions of bars 5 and 17 by 8,000 gives 8 and 32 seconds. A 0.20-second delay adds just 0.625% to 32 seconds versus 2.5% to 8 seconds. That smaller relative error brings the reading closer to 120 BPM.",
+      "items": [
+        {
+          "title": "Check the math",
+          "body": "Divide 60 seconds per minute by seconds per beat: 60 ÷ (32.2 ÷ 64) gives 119.25 BPM. A longer count doesn’t guarantee precision. Avoid stretches where the tempo changes."
+        }
+      ]
+    },
+    {
       "id": "faq",
       "title": "Troubleshooting loops",
       "body": "If you can reproduce a problem, [report the result](/contact/) with the tempo you expected."

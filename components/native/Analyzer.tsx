@@ -73,7 +73,39 @@ function StudioStrip({n,tpl,select}:{n:number;tpl:NameTpl;select:(value:NameTpl)
  </div>
 }
 
+export function TimingComparison({beats}:{beats:16|64}) {
+ const duration=beats/2
+ return <div className="ss-scroll"><table>
+  <caption>{beats} beats at 120 BPM</caption>
+  <thead><tr><th scope="col">Beat count</th><th scope="col">Reading</th></tr></thead>
+  <tbody>{[duration,duration+0.2].map(seconds=><tr key={seconds}>
+   <td><a href="#beat-count" onClick={event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+    event.preventDefault()
+    document.getElementById('beat-count')?.dispatchEvent(new CustomEvent('try-count',{detail:{beats,seconds}}))
+   }}>Try {beats} beats in {seconds} s</a></td>
+   <td>{seconds===duration?120:beats===16?117.07:119.25} BPM</td>
+  </tr>)}</tbody>
+ </table></div>
+}
+
 export default function Analyzer(){
+ const drawer=useRef<HTMLDetailsElement>(null)
+ useEffect(()=>{
+  const node=drawer.current
+  if(!node)return
+  function load(event:Event){
+   if(!node)return
+   const pair=(event as CustomEvent<{beats:number,seconds:number}>).detail
+   B(String(pair.beats))
+   S(String(pair.seconds))
+   node.open=true
+   node.querySelector('input')?.focus({preventScroll:true})
+   requestAnimationFrame(()=>node.scrollIntoView({block:'center'}))
+  }
+  node.addEventListener('try-count',load)
+  return ()=>node.removeEventListener('try-count',load)
+ },[])
  const [tpl,setTpl]=useState<NameTpl>('suffix')
  const [hoverPad,setHoverPad]=useState<{bpm:number;label:string}|null>(null)
  function previewPad(bpm:number,label:string){
@@ -155,7 +187,7 @@ export default function Analyzer(){
  <button className={active('Trap_140_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Trap_140_Demo.wav')} {...previewPad(140,'TRAP · CH 02')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">02</span><strong className="pad-title">140 BPM</strong><small className="pad-sub">Trap</small><PadCue/></button>{' '}
  <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} {...previewPad(101,'FUNKORAMA · CH 03')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
  </div></div>
- <details className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{+beats>0&&+seconds>0&&<output data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
+ <details ref={drawer} id="beat-count" data-clarity-mask="true" className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" step="any" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{Number.isSafeInteger(+beats)&&+beats>0&&+seconds>0&&Number.isFinite(rate*60)&&rate*60>=0.005&&<output data-clarity-mask="true" data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
 </ToolFrame>{result && <ProCard moment="result"/>}</div>
 }
 
