@@ -5,7 +5,8 @@ import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
-import {LoopLimitError,download,preview,testLoop} from '@/lib/batch'
+import {readAudio,issue,LoopLimitError} from '@/lib/decode'
+import {download,preview,testLoop} from '@/lib/batch'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -89,19 +90,8 @@ export default function BatchTool(){
  async function decodeAndCache(id:string,file:File){
   const cached=bufferCacheRef.current.get(id)
   if(cached)return cached
-  if (!/\.(mp3|wav)$/i.test(file.name)) throw Error('Choose a WAV or MP3 file.')
-  if (file.size > 8000000) throw new LoopLimitError('Over 8 MB. Choose a smaller file.')
-  if (!file.size) throw Error('Empty file. Choose another recording.')
-  const bytes = await file.arrayBuffer()
-  const header = new Uint8Array(bytes,0,Math.min(12,bytes.byteLength))
-  const tag = String.fromCharCode(...header)
-  if (/\.wav$/i.test(file.name) ? !(tag.startsWith('RIFF') && tag.endsWith('WAVE')) : !(tag.startsWith('ID3') || (header[0]===255 && (header[1]&230)===226))) throw Error('Invalid audio header. Check the file format.')
+  const buffer=await readAudio(file,true)
   if(!mounted.current)throw Error()
-  const context = audioCtxRef.current ??= new AudioContext()
-  const buffer = await context.decodeAudioData(bytes)
-  if (!buffer.length || !Number.isFinite(buffer.duration)) throw Error('No readable audio.')
-  if (buffer.duration > 30) throw new LoopLimitError('Over 30 seconds. Trim the loop first.')
-  if(context!==audioCtxRef.current)throw Error()
   bufferCacheRef.current.set(id,buffer)
   return buffer
  }
@@ -141,7 +131,7 @@ export default function BatchTool(){
    count('file_selected','batch')
    count('task_start','batch')
   }
-  let usable=0,manual=false,limited=false
+  let reason='',usable=0,manual=false,limited=false
   const added=files.map(file=>({id:'row-' + ++nextRowIdRef.current,demo,file,note:'Waiting',value:''}))
   setRows(old=>old.concat(added))
   for(const [i,{file,id}] of added.entries()){
@@ -155,13 +145,18 @@ export default function BatchTool(){
     usable++
     if(!value)manual=true
     patch(id,{ready:true,...peaksFromBuffer(buf),value,note:value?`${strong?'Estimate':'Uncertain estimate'}: ${value} BPM`:'Silence or no clear beat. Enter a known BPM or skip.'})
-   }catch(error){if(error instanceof LoopLimitError)limited=true;patch(id,{note:error instanceof Error && !(error instanceof DOMException)?error.message:'Cannot decode this file. Try another WAV or MP3.'})}
+    }catch(error){
+    const failure=issue(error)
+    if(error instanceof LoopLimitError)limited=true
+    reason=!reason||reason===failure.code?failure.code:'mixed_errors'
+    patch(id,{note:failure.message})
+   }
   }
   if(limited&&!demo)count('batch_limit','batch',{reason:'file_limit'})
   if(usable){
    const state=usable<files.length?'partial':'complete'
    count(demo?'demo_complete':'task_complete',demo?'batch_sample':'batch',{state,operation:manual?'manual_needed':'estimated'})
-  }else if(!demo)count('task_error','batch',{reason:limited?'file_limit':'unreadable'})
+  }else if(!demo)count('task_error','batch',{reason:reason||'unreadable'})
   setBusy(false);setMessage('')
  }
  const used=new Set<string>()
@@ -198,9 +193,9 @@ export default function BatchTool(){
  const paywallMoment=rows.length===limit?'limit':entries.length?'export':null
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
  return <div data-clarity-mask="true" className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
- <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
+ <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
- {!rows.length&&<div>Drop up to {limit} WAV or MP3 loops here</div>}
+ {!rows.length&&<div>Drop up to {limit} WAV, MP3 or M4A loops here</div>}
  <div className="ss-cluster batch-toolbar">
  {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<>

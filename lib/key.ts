@@ -65,7 +65,7 @@ export function detectKey(buf:{sampleRate:number;getChannelData(channel:number):
  {key,shortKey,camelot,relative,relativeCamelot,alt:next.item.key,confidence,level}
 }
 export function formatTaggedName(name:string,bpm:number,camelot:string,shortKey:string){
- const ext=name.match(/\.(wav|mp3)$/i)?.[0].toLowerCase()||''
+ const ext=name.match(/\.(wav|mp3|m4a)$/i)?.[0].toLowerCase()||''
  let stem=Array.from(name.slice(0,name.length-ext.length).normalize('NFC').replace(/[\x00-\x1f\x7f-\x9f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]/g,'_').replace(/^[. ]+|[. ]+$/g,'')).slice(0,55).join('')||'loop'
  if(/^(con|prn|aux|nul|com\d|lpt\d)\./i.test(stem))stem='_'+stem
  return [stem,bpm>0&&Number.isFinite(bpm)?`${bpm}BPM`:'',camelot,shortKey].filter(Boolean).join('_')+ext

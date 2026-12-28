@@ -3,7 +3,7 @@ import AudioWaveform,{type WaveformBuffer} from './AudioWaveform'
 import {IdleScreen,BpmStepper} from './Analyzer'
 import {useState,useEffect,useRef,useCallback} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
-import {decode} from '@/lib/decode'
+import {readAudio,issue} from '@/lib/decode'
 import {tempo} from '@/lib/tempo'
 import {detectKey,keys,formatTaggedName} from '@/lib/key'
 import {count} from '@/lib/free-events'
@@ -15,6 +15,7 @@ const pause=()=>new Promise(resolve=>setTimeout(resolve,30))
 type Result=ReturnType<typeof detectKey>&ReturnType<typeof tempo>&{name:string,audioBuffer:WaveformBuffer,file:File}
 export default function KeyBpmDetector(){
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[sample,setSample]=useState(false)
+ const [reason,setReason]=useState('')
  const [stage,step]=useState(-1),[error,fail]=useState(''),[result,show]=useState<Result>()
  const [bpm,setBpm]=useState(''),[code,setCode]=useState(''),[message,notify]=useState('')
  const synth=useKeySynth(notify)
@@ -47,11 +48,11 @@ export default function KeyBpmDetector(){
   if(working||(!demo&&!file))return
   synth.stop()
   const source=demo?'key_detector_sample':'key_detector'
-  setSample(demo);fail('');step(0);notify('')
+  show(undefined);setSample(demo);fail('');step(0);notify('')
   count(demo?'demo_start':'task_start',source)
   try{
    const audio=demo?new File([await (await fetch('/Funkorama.wav')).blob()],'Funkorama.wav'):file!
-   const buf=await decode(await audio.arrayBuffer(),/\.wav$/i.test(audio.name))
+   const buf=await readAudio(audio)
    step(1);await pause()
    const beat=tempo(buf)
    step(2);await pause()
@@ -59,12 +60,12 @@ export default function KeyBpmDetector(){
    setBpm(beat.bpm?String(+beat.bpm.toFixed(2)):'');setCode(detected.camelot)
    show({...beat,...detected,name:audio.name,audioBuffer:buf,file:audio})
    count(demo?'demo_complete':'task_complete',source)
-  }catch{fail(t.error)}finally{step(-1)}
+  }catch(e){const problem=issue(e);setReason(problem.code);fail(problem.message)}finally{step(-1)}
  }
  async function copy(){try{await navigator.clipboard.writeText(preview);notify('Filename copied.')}catch{notify('Select the filename above and copy it manually.')}}
  return <div data-capability="bpm-key-detector" data-operation="analyze" data-state={state} data-shipsite-manual-tasks="" data-clarity-mask="true">
- <ToolFrame label={t.run} state={state} error="decode">
- <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 02 // TONAL DSP</span>Local BPM & key engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div>{privacy}</div>
+ <ToolFrame label={t.run} state={state} error={reason}>
+ <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 02 // TONAL DSP</span>Local BPM & key engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip">M4A</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div>{privacy}</div>
  <div className={result?"tool-stage is-result":"tool-stage"}>
  {result&&<div className="det-file-bar"><strong data-clarity-mask="true">{result.name}</strong>
  <button type="button" className="ss-secondary btn-reset-loop" onClick={()=>pick()}>Change file</button></div>}
@@ -97,7 +98,7 @@ export default function KeyBpmDetector(){
  {key&&<HarmonicMatrix current={key} select={selectTarget}/>}
  </div></div>:<div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
- <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}>{!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
+ <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3,.m4a,audio/mp4" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}>{!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {file&&<PrimaryAction data-tool-action="run" onClick={()=>run()}>{t.run}</PrimaryAction>}
  </div>}

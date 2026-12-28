@@ -1,9 +1,9 @@
 import {zipSync} from 'fflate'
 
 export type Take = {file:File,bpm:string,key?:string,camelot?:string,note:string,ready:boolean}
-export function checkPack(files: File[]) {
+export function checkPack(files: File[], strict=true) {
  if(!files.length || files.length>50)throw Error('Choose 1 to 50 loops.')
- if(files.some(f=>!f.size || f.size>8000000 || !/\.(wav|mp3)$/i.test(f.name)))throw Error('Choose nonempty WAV or MP3 files up to 8 MB each.')
+ if(strict&&files.some(f=>!f.size || f.size>8000000 || !/\.(wav|mp3|m4a)$/i.test(f.name)))throw Error('Choose nonempty WAV, MP3 or M4A files up to 8 MB each.')
  if(files.reduce((n,f)=>n+f.size,0)>64000000)throw Error('Keep the whole batch under 64 MB.')
 }
 export function names(rows:Take[],pattern:string){

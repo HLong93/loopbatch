@@ -1,8 +1,8 @@
 {
-  "title": "Audio BPM Calculator (WAV & MP3, No Upload) | LoopBatch",
-  "description": "Use this free audio BPM calculator to check a WAV or MP3 loop, review tempo confidence and preview a filename with the BPM you choose.",
+  "title": "Audio BPM Calculator (WAV, MP3 & M4A, No Upload) | LoopBatch",
+  "description": "Use this free audio BPM calculator to check a WAV, MP3 or M4A loop, review tempo confidence and preview a filename with the BPM you choose.",
   "h1": "Audio BPM Calculator",
-  "heroText": "Use this free audio BPM calculator to put the tempo you confirm into a filename preview. Check one WAV or MP3 loop at a time without signing in.",
+  "heroText": "Use this free audio BPM calculator to put the tempo you confirm into a filename preview. Check one WAV, MP3 or M4A loop at a time without signing in.",
   "ctas": [
     {
       "label": "Check my loop",
@@ -14,7 +14,7 @@
     {
       "id": "tool",
       "title": "Your original stays intact",
-      "body": "Choose one WAV or MP3 file. The browser checks the pulse locally and suggests a name with the tempo before the extension. Nothing uploads. Confirm BPM keeps the name on screen for you to use in your file manager, without changing the recording."
+      "body": "Choose one WAV, MP3 or M4A file. The browser checks the pulse locally and suggests a name with the tempo before the extension. Nothing uploads. Confirm BPM keeps the name on screen for you to use in your file manager, without changing the recording."
     },
     {
       "id": "interpret",
@@ -96,7 +96,7 @@
     {
       "id": "pack",
       "title": "Naming a whole pack?",
-      "body": "[Batch rename up to 3 WAV or MP3 loops by BPM](/batch/) and download one ZIP for free. Pro supports up to 50 loops per batch."
+      "body": "[Batch rename up to 3 WAV, MP3 or M4A loops by BPM](/batch/) and download one ZIP for free. Pro supports up to 50 loops per batch."
     },
     {
       "id": "return",

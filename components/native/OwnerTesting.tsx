@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {readPlan} from '@/lib/billing'
-import {decode} from '@/lib/decode'
+import {readAudio,issue} from '@/lib/decode'
 import {tempo} from '@/lib/tempo'
 import {detectKey,keys} from '@/lib/key'
 import {startZip} from '@/lib/batch'
@@ -102,17 +102,10 @@ async function samples(count:number){
 }
 const tagged='{name}_{bpm}BPM_{camelot}_{key}'
 async function analyze(file:File):Promise<Take>{
-  const bytes = await file.arrayBuffer()
-  const header = new Uint8Array(bytes,0,Math.min(12,bytes.byteLength))
-  const tag = String.fromCharCode(...header)
-  if (/\.wav$/i.test(file.name) ? !(tag.startsWith('RIFF') && tag.endsWith('WAVE')) : !(tag.startsWith('ID3') || (header[0]===255 && (header[1]&230)===226))) throw Error('Invalid audio header. Check the file format.')
-  const buf=await decode(bytes,/\.wav$/i.test(file.name)).catch(e=>{
-   if(/chunk|module|wasm|webassembly|fetch|loading script/i.test(String(e)))throw Error('Audio decoder could not load. Check your connection and retry.')
-   throw Error('Unreadable audio.')
-  })
+  const buf=await readAudio(file,true)
   const samples=buf.getChannelData(0)
   if(!samples.length||!Number.isFinite(buf.duration))throw Error('No readable audio.')
-  if(buf.duration>30)throw Error('Over 30 seconds. Trim the loop first.')
+
   if(!samples.some(x=>Math.abs(x)>0.0001))return {file,ready:true,bpm:'',key:'',camelot:'',note:'Silence · enter tempo'}
   const {bpm,strong}=tempo(buf),d=detectKey(buf)
   let note=!bpm?'Enter tempo':strong?'Estimate':'Uncertain · check tempo'
@@ -128,17 +121,17 @@ export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
   wait(true);say('Preparing loops…')
   try{
    const files=typeof input==='number'?await samples(input):input
-   try{checkPack(files)}catch(e){say((e as Error).message);return}
+   try{checkPack(files,false)}catch(e){say((e as Error).message);return}
    const next:Take[]=files.map(file=>({file,note:'Waiting',bpm:'',ready:false}))
    change(next.slice())
    for(const [i,item] of next.entries()){
     say(`Checking ${i+1} of ${files.length}…`)
     try{
      next[i]=await analyze(item.file)
-    }catch(e){next[i]={...item,note:e instanceof Error&&!(e instanceof DOMException)?e.message:'Unreadable audio'}}
+    }catch(e){next[i]={...item,note:issue(e).message}}
     update(next.slice())
    }
-   say('Review tempos and keys, then confirm the set.')
+   say(next.some(row=>!row.ready)?'Retry or remove unreadable files. The other loops are ready for review.':'Review tempos and keys, then confirm the set.')
   }catch{say('Could not load the sample loops. Check your connection and retry.')}
   finally{wait(false)}
  }
@@ -166,8 +159,8 @@ export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
  }
  const paths=names(rows,pattern)
  return <div data-clarity-mask="true" className="ss-flow"><h3>{qa?'QA':'Verified Pro'} · Local export</h3>
- <p>Replace the set with up to 50 WAV or MP3 loops · 30 seconds and 8 MB each · 64 MB total. Audio stays here.</p>
- <input data-clarity-mask="true" hidden ref={picker} type="file" multiple accept=".wav,.mp3" aria-label="Pro files" onChange={e=>{const list=Array.from(e.target.files||[]);e.target.value='';if(list.length)void load(list)}}/>
+ <p>Replace the set with up to 50 WAV, MP3 or M4A loops · 30 seconds and 8 MB each · 64 MB total. Audio stays here.</p>
+ <input data-clarity-mask="true" hidden ref={picker} type="file" multiple accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Pro files" onChange={e=>{const list=Array.from(e.target.files||[]);e.target.value='';if(list.length)void load(list)}}/>
  <div className="ss-cluster"><button disabled={busy} className="ss-secondary" onClick={()=>picker.current?.click()}>Choose Pro files</button>
  {[4,50,51].map(n=><button key={n} className="ss-secondary" disabled={busy} onClick={()=>load(n)}>{n===51?'Test rejection · 51':`Generate ${n} loops`}</button>)}</div>
  <small>Cuts from <a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">“Funkorama” by Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Limit tests repeat the four cuts.</small>
