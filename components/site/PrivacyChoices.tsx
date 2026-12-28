@@ -65,7 +65,10 @@ function setProvider(p:Provider,allow:boolean){
  if(!loaded.ga4){
  send('js',new Date())
  send('config',ids.ga4,{...page,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false,allow_user_provided_data:false,form_interactions:false,cookie_expires:duration/1000,cookie_update:false})
- loaded.ga4=script('https://www.googletagmanager.com/gtag/js?id='+ids.ga4)
+ loaded.ga4=script('/metrics/')
+ loaded.ga4.onerror=()=>window.setTimeout(()=>{
+ if(running.ga4 && eligible() && read('ga4')?.allow)loaded.ga4=script('/metrics/')
+ },1800)
  }
  }else{
  send('consent','update',{...ads,analytics_storage:'denied'});delete w.gtag

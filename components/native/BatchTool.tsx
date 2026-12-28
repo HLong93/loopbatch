@@ -1,5 +1,5 @@
 'use client'
-import {useBilling,checkout} from '@/lib/billing'
+import {useBilling,checkout,checkPayment} from '@/lib/billing'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
@@ -206,8 +206,16 @@ export default function BatchTool(){
  <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
- {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.products.includes('pro') ? <><p>Use this browser after payment. Clearing cookies removes automatic access. Keep your receipt for support.</p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
- {drawer&&!billing.ready&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.returning ? <div className="ss-flow">
+  <strong role="status">{billing.slow?'Payment not confirmed yet':'Confirming your payment with Waffo…'}</strong>
+  <p>Your Pro workspace opens automatically once confirmed. If you paid, do not buy again. Keep your receipt and stay in this browser.</p>
+  <div className="ss-cluster">
+   <button type="button" className="ss-secondary" onClick={()=>checkPayment()}>Check payment again</button>
+   <a href="/contact/">Get help with a payment</a>
+   {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
+  </div>
+ </div> : billing.products.includes('pro') ? <><p>Use this browser after payment. Clearing cookies removes automatic access. Keep your receipt for support.</p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
+ {drawer&&!billing.ready&&!billing.returning&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -270,7 +278,7 @@ export default function BatchTool(){
  <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  {!!rows.length&&<button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>}
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
- </div>{!pro && !billing.ready && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
+ </div>{!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
 }
 
 function LaunchNotice({close}:{close:()=>void}){
