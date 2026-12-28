@@ -11,7 +11,8 @@
     "prebuild": "node scripts/copy-pdf-assets.mjs && node scripts/prepare-media-assets.mjs && node scripts/optimize-images.mjs && node scripts/emit-static-assets.mjs",
     "build": "next build",
     "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/generate-csp-manifest.mjs",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy",
+    "build:production": "node scripts/build-production.mjs",
+    "deploy": "npm run build:production && wrangler deploy --env production --keep-vars",
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview"
   },
