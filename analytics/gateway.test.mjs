@@ -80,3 +80,50 @@ test('safe tool locations only, with no input fields', async()=>{
     assert.equal(res.status,204)
   }
 })
+test('gateway envelope and URL transports forward one identical filtered page view',async()=>{
+  const payload=collect+'&en=page_view&dl='+encodeURIComponent('https://'+host+'/?private')+'&dt=test&dr=unwanted&ep.value=private'
+  const saved=[]
+  const observe=async(u,o)=>{
+    assert.equal(o.headers.has('cookie'),false)
+    assert.equal(new URL(u).pathname,'/metrics/ga/g/c')
+    assert.equal(new URL(u).searchParams.get('tid'),id)
+    assert.equal(new URL(u).searchParams.get('dl'),'https://'+host+'/')
+    assert.equal(new URL(u).searchParams.get('en'),'page_view')
+    assert.equal(u.includes('private'),false)
+    saved.push([u,o.method,o.body])
+    return new Response(null,{status:204})
+  }
+  const opts={method:'POST',headers:{origin:'https://'+host,cookie:'never=relay'}}
+  for(const req of [make(payload,opts),make('',{...opts,body:'/'+payload})]){
+    const r=await googleGateway(req,observe)
+    assert.equal(r.headers.get('x-ga-upstream'),'204')
+  }
+  assert.equal(saved.length,2)
+  assert.deepEqual(saved[0],saved[1])
+})
+test('enveloped batch preserves only known milestones and no form values',async()=>{
+  for(const nl of ['\n','\r\n']){
+    let calls=0
+    const raw=['/'+collect,'en=task_start&ep.city=private','en=purchase','en=task_complete&ep.email=private','en=export&ep.file_name=private'].join(nl)
+    const r=await googleGateway(make('',{method:'POST',body:raw}),async (u,o)=>{
+      calls++
+      assert.equal(new URL(u).pathname,'/metrics/ga/g/c')
+      assert.equal(new URL(u).searchParams.get('tid'),id)
+      assert.equal(new URL(u).searchParams.has('en'),false)
+      assert.equal(o.body,'en=task_start\nen=task_complete\nen=export')
+      return new Response(null,{status:204})
+    })
+    assert.equal(r.headers.get('x-ga-upstream'),'204')
+    assert.equal(calls,1)
+  }
+})
+test('envelope requires approved transport, correct site tag, consent and bounded input',async()=>{
+  const good='/'+collect+'&en=page_view'
+  for(const body of ['',good.replace('G101','G100'),good.replace(id,'G-UNASSIGNED'),good.replace('page_view','purchase'),good.replace('/ga/g/c','/unavailable')]){
+    await requireNotRelayed(make('',{method:'POST',body}),204)
+  }
+  await requireNotRelayed(make('',{method:'POST',body:good,headers:{'Sec-GPC':'1'}}),204)
+  await requireNotRelayed(make('',{method:'POST',body:good,headers:{DNT:'1'}}),204)
+  await requireNotRelayed(make('',{method:'POST',body:good,headers:{origin:'https://example.org'}}),403)
+  await requireNotRelayed(make('',{method:'POST',body:good.repeat(1300)}),413)
+})

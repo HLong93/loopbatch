@@ -35,7 +35,10 @@ export async function googleGateway(request, send=fetch) {
   const path=url.pathname.slice(prefix.length)
   const ping=path==='healthy' || (!path && url.search==='?validate_geo=healthy')
   const script=!path && !url.search
-  const hit=paths.has(path)
+  // The same Google tag can encode the collection path and query on
+  // the first line of a POST to the script URL, followed by batched hits.
+  const envelope=script && request.method==='POST'
+  const hit=envelope || paths.has(path)
   if (!hit && !ping && !script) return empty(404)
   if (request.method!=='GET' && !(hit && request.method==='POST')) return empty(405)
   const h=request.headers
@@ -51,11 +54,44 @@ export async function googleGateway(request, send=fetch) {
   if (ping) target.search=url.search==='?validate_geo=healthy' ? url.search : ''
   let body
   if (hit) {
-    const p=filter(url.searchParams)
+    let params=url.searchParams
+    let text=''
+    if (request.method==='POST' && request.body) {
+      const limit=32768
+      if (Number(h.get('Content-Length')||0)>limit) return empty(413)
+      const reader=request.body.getReader()
+      const buf=new Uint8Array(limit)
+      let used=0
+      try {
+        for (;;) {
+          const {value,done}=await reader.read()
+          if (done) break
+          if (used+value.byteLength>limit) {
+            await reader.cancel()
+            return empty(413)
+          }
+          buf.set(value,used)
+          used+=value.byteLength
+        }
+        text=new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,used))
+      } catch { return empty(400) }
+    }
+    if (envelope) {
+      const lines=text.split(/\r?\n/)
+      const head=lines.shift()
+      const sep=head.indexOf('?')
+      const route=head.slice(1,sep)
+      if (sep<2 || !head.startsWith('/') || !paths.has(route)) return empty()
+      // Map only the approved route. The destination host is always fixed.
+      target.pathname=prefix+route
+      params=new URLSearchParams(head.slice(sep+1))
+      text=lines.join('\n')
+    }
+    const p=filter(params)
     // Ad storage denied, analytics storage granted. Never infer consent from a visit.
     if (!p || p.get('v')!=='2' || p.get('tid')!==tag || p.get('gcs')!=='G101') return empty()
     // Only keep the exact public tool URL. Do not include query strings or fragments.
-    const dl=url.searchParams.get('dl')||''
+    const dl=params.get('dl')||''
     const path=dl.startsWith(origin+'/') ? dl.slice(origin.length) : '/'
     p.set('dl',origin+(tools.has(path) ? path : '/'))
     p.set('dt',site)
@@ -63,22 +99,17 @@ export async function googleGateway(request, send=fetch) {
     target.search=p.toString()
     headers.set('Origin',origin)
     headers.set('Referer',origin+'/')
-    if (request.method==='POST' && request.body) {
-      if (Number(h.get('Content-Length')||0)>32768) return empty(413)
-      const text=await request.text()
-      if (text.length>32768) return empty(413)
-      if (text) {
-        if (!p.has('en')) {
-          const lines=text.split(/\r?\n/).map(l=>filter(new URLSearchParams(l),true)).filter(l=>l?.has('en'))
-          if (!lines.length) return empty()
-          body=lines.map(l=>l.toString()).join('\n')
-        } else {
-          const extra=filter(new URLSearchParams(text),true)
-          if (!extra || extra.has('en')) return empty()
-          body=extra.toString()
-        }
-        headers.set('Content-Type','text/plain;charset=UTF-8')
+    if (text) {
+      if (!p.has('en')) {
+        const lines=text.split(/\r?\n/).map(l=>filter(new URLSearchParams(l),true)).filter(l=>l?.has('en'))
+        if (!lines.length) return empty()
+        body=lines.map(l=>l.toString()).join('\n')
+      } else {
+        const extra=filter(new URLSearchParams(text),true)
+        if (!extra || extra.has('en')) return empty()
+        body=extra.toString()
       }
+      headers.set('Content-Type','text/plain;charset=UTF-8')
     }
     if (!body && !p.has('en')) return empty()
   }
