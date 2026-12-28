@@ -211,7 +211,7 @@ export default function BatchTool(){
  <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
- {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.products.includes('pro') ? <button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button> : null}
+ {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.products.includes('pro') ? <><p>Use this browser after payment. Clearing cookies removes automatic access. Keep your receipt for support.</p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
  {drawer&&!billing.ready&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
@@ -279,25 +279,9 @@ export default function BatchTool(){
 }
 
 function LaunchNotice({close}:{close:()=>void}){
- const [state,status]=useState<'idle'|'pending'|'error'|'sent'>('idle')
- const pending=state==='pending'
- return <aside className="ss-flow batch-row" aria-label="Batch limits and launch notification" data-clarity-mask="true">
-  <div className="ss-cluster"><strong>Free · 3 loops per batch</strong><button type="button" className="ss-secondary" onClick={close}>Dismiss</button></div>
-  <p>Choose up to 3 files at a time for free. Planned Pro · $4.99 once · Coming soon: up to 50 loops per batch.</p>
-  {state!=='sent'&&<form className="ss-flow" data-clarity-mask="true" onSubmit={async e=>{
-    e.preventDefault()
-    if(pending)return
-    const email=String(new FormData(e.currentTarget).get('email')).trim()
-    status('pending')
-    try{
-     const response=await fetch('/api/_site/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,subject:'Pro launch',message:'Please email me when LoopBatch Pro launches.'}),signal:AbortSignal.timeout(15000)})
-     status(response.status===201&&(await response.json())?.ok===true?'sent':'error')
-    }catch{status('error')}
-   }}>
-   <p>Optional: send your email and a launch alert request to the site owner. No audio or filenames are sent.</p>
-   <div className="ss-cluster"><label>Email <input type="email" required pattern=".+@.+\..+" maxLength={254} name="email" readOnly={pending} data-clarity-mask="true"/></label>
-   <button className="ss-secondary" disabled={pending} type="submit">{pending?'Sending…':state==='error'?'Retry':'Notify me at launch'}</button></div>
-  </form>}
-  <div role="status" data-clarity-mask="true">{state==='sent'?'Launch notification request received.':state==='error'?'Could not confirm your request. Check your email address and try again.':pending?'Sending request…':''}</div>
+ return <aside className="ss-flow batch-row" aria-label="Batch limits">
+  <strong>Free · 3 loops per batch</strong>
+  <p>Choose up to 3 files at a time for free or unlock Pro for up to 50 loops per batch.</p>
+  <button type="button" className="ss-secondary" onClick={close}>Dismiss</button>
  </aside>
 }

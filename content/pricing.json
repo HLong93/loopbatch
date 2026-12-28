@@ -1,6 +1,6 @@
 {
   "title": "LoopBatch Pro Pricing | Free vs Pro",
-  "description": "Compare free batch renaming for three loops with planned LoopBatch Pro features for larger sample packs. Pro is coming soon at a planned $4.99 once.",
+  "description": "Compare free batch renaming for three loops with LoopBatch Pro for up to 50 loops per batch. Pay $4.99 once.",
   "h1": "LoopBatch Pro Pricing",
   "heroText": "[Batch rename up to 3 files for free](/batch/) or compare plans for larger packs.",
   "ctas": [
@@ -14,7 +14,7 @@
     {
       "id": "plans",
       "title": "Choose your plan",
-      "body": "[Detect BPM and key for one loop](/bpm-key-detector/) for free. Pro batch tagging is coming soon.",
+      "body": "[Detect BPM and key for one loop](/bpm-key-detector/) for free. Unlock Pro in the batch tool.",
       "items": [
         {
           "title": "Free for up to 3 loops",
@@ -22,14 +22,14 @@
         },
         {
           "title": "Pro for sample packs",
-          "body": "$4.99 once\nPlanned: tag up to 50 loops with BPM and Key/Camelot. Edit or omit each key, preview a shared template and download a collision-safe ZIP with a CSV manifest."
+          "body": "$4.99 once\nTag up to 50 loops with BPM and Key/Camelot. Edit or omit each key, preview a shared template and download a collision-safe ZIP with a CSV manifest."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "Compare pack features",
-      "body": "Pro features are planned, not available for purchase.",
+      "body": "After payment, return to the same browser to use Pro. Keep your receipt for support.",
       "table": {
         "caption": "What each plan includes",
         "columns": [
@@ -100,11 +100,11 @@
     },
     {
       "question": "Is Pro a subscription?",
-      "answer": "No. The planned price is $4.99 once in US dollars. There’s no renewal or subscription to cancel."
+      "answer": "No. The price is $4.99 once in US dollars. There’s no renewal or subscription to cancel."
     },
     {
       "question": "Can I pay now?",
-      "answer": "No. LoopBatch isn’t taking orders or collecting payment details. You can keep using Free."
+      "answer": "Yes. Choose Unlock in the batch tool and pay through Waffo. Access uses a cookie in this browser."
     }
   ],
   "schema": {

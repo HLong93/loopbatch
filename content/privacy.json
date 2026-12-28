@@ -18,7 +18,7 @@
     {
       "id": "records",
       "title": "Messages and site activity",
-      "body": "The free calculator requires no account or payment information.",
+      "body": "The free calculator requires no account or payment information. Waffo processes Pro payments. We store order references and payment status to verify purchases and refunds. A secure browser cookie links your browser to your order for up to 400 days. Clearing it removes automatic access. Keep your receipt and contact support if you lose access.",
       "items": [
         {
           "title": "Support",
@@ -38,7 +38,7 @@
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. Anonymous counts cover tool selections, starts, outcomes, limits, the first filename confirmation action in a batch and export attempts that fail or start a download. A download start does not mean the file was saved. Example activity is counted separately. We also count navigation between tools and pricing and views of the planned Pro offer. Tap Tempo counts the start of each round and the first result at four taps, not individual beats or intervals. These counts include no filenames, audio, tempo values or entered text."
+      "body": "Processing that runs on your device uploads no file. Anonymous counts cover tool selections, starts, outcomes, limits, the first filename confirmation action in a batch and export attempts that fail or start a download. A download start does not mean the file was saved. Example activity is counted separately. We also count navigation between tools and pricing and views of the Pro offer. Tap Tempo counts the start of each round and the first result at four taps, not individual beats or intervals. These counts include no filenames, audio, tempo values or entered text."
     }
   ],
   "schema": {

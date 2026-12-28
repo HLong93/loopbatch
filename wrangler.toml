@@ -61,6 +61,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+WAFFO_CHECKOUT = '{"mode":"prod","store":"STO_0I037sYpsoHRYXfmWZkYxk","merchant":"MER_5aV15AmPGUxXK2RrmrfbkR","products":{"pro":"PROD_3m9V4LXQC35MBAT8FYXgdx"},"origin":"https://audiobpmcalculator.com","webhookVerified":true,"open":true}'
 NEXT_PUBLIC_SITE_URL = "https://audiobpmcalculator.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_85053277-b7f"

@@ -74,11 +74,11 @@
     },
     {
       "question": "What are the free limits?",
-      "answer": "Each batch takes up to 3 WAV or MP3 files, each at most 8 MB and 30 seconds. Reset for another batch. Larger Pro batches are planned but not available yet."
+      "answer": "Each free batch takes up to 3 WAV or MP3 files, each at most 8 MB and 30 seconds. Reset for another batch. Pro supports up to 50 files per batch."
     },
     {
       "question": "Can I add key and Camelot codes to a whole pack?",
-      "answer": "Not yet. Pro is coming soon at a planned $4.99 once for batches of up to 50 loops. You’ll be able to edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
+      "answer": "Yes. Pay $4.99 once for batches of up to 50 loops. You can edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
     }
   ]
 }
