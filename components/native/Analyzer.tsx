@@ -12,30 +12,7 @@ function PadCue(){
  return <svg className="pad-cue" aria-hidden="true" viewBox="0 0 24 24"><svg x="8" y="8" width="8" height="8" viewBox="0 0 8 8"><path fill="currentColor" d="M1 0L8 4 1 8Z"/></svg></svg>
 }
 
-// Preserve the source rate and all channels rather than resampling WAVs to 22.05 kHz.
-class DecoderLoadError extends Error {}
-async function readLoop(bytes:ArrayBuffer,wave:boolean):Promise<WaveformBuffer>{
- let data:{channelData:Float32Array[],sampleRate:number}
- if(wave){
-  try{data=await require('wav-decoder').decode(bytes)}catch{
-   return new OfflineAudioContext(1,1,44100).decodeAudioData(bytes)
-  }
- }else{
-  let decoder
-  try{
-   const {MPEGDecoder}=await import('mpg123-decoder')
-   decoder=new MPEGDecoder()
-   await decoder.ready
-  }catch{
-   decoder?.free()
-   throw new DecoderLoadError()
-  }
-  try{data=decoder.decode(new Uint8Array(bytes))}finally{decoder.free()}
- }
- const {channelData,sampleRate}=data
- if(!channelData[0]?.length||!sampleRate)throw Error()
- return {getChannelData:i=>channelData[i],numberOfChannels:channelData.length,sampleRate,duration:channelData[0].length/sampleRate}
-}
+import {readAudio,issue} from '@/lib/decode'
 type NameTpl = 'suffix'|'prefix'|'hyphen'|'bracket'
 const templates = [['suffix','_BPM'],['prefix','BPM_'],['hyphen','-bpm'],['bracket','[BPM]']] as const
 
@@ -113,24 +90,22 @@ export default function Analyzer(){
   return {onPointerEnter:enter,onFocus:enter,onPointerLeave:leave,onBlur:leave}
  }
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{audioBuffer:WaveformBuffer|null,file:File,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
+ const [reason,setReason]=useState('')
  const [sample,setSample]=useState(false)
  const [confirmed,confirm]=useState(false)
  const input=useRef<HTMLInputElement>(null),job=useRef(0)
  async function analyze(f=file,demo=sample){
  if(!f){input.current?.focus();return}
  setSample(demo);if(demo)count('demo_start','home_sample')
- const id=++job.current;setFile(f);fail('');set(1)
+ const id=++job.current;setFile(f);show(undefined);confirm(false);edit('');B('');S('');fail('');setReason('');set(1)
  try{
- await new Promise(r=>setTimeout(r,40));if(!/\.(wav|mp3)$/i.test(f.name))throw Error()
- const bytes=await f.arrayBuffer()
- const header=new TextDecoder().decode(bytes.slice(0,44))
- const empty=header.startsWith('RIFF')&&header.slice(8,12)==='WAVE'&&header.slice(36,40)==='data'&&new DataView(bytes).getUint32(40,true)===0
- const data=empty?null:await readLoop(bytes,header.startsWith("RIFF"));if(id!==job.current)return
+ await new Promise(r=>setTimeout(r,40))
+ const data=await readAudio(f);if(id!==job.current)return
  set(2);await new Promise(r=>setTimeout(r,40));if(id!==job.current)return
- const reading=data?tempo(data):{bpm:0,strong:false};confirm(false);show({audioBuffer:data,file:f,...reading});edit(String(reading.bpm||120));set(3);if(demo)count('demo_complete','home_sample')
- }catch(err){if(id===job.current){set(0);fail(err instanceof DecoderLoadError?'The MP3 decoder could not load. Check your connection and try again.':t.error)}}
+ const reading=tempo(data);confirm(false);show({audioBuffer:data,file:f,...reading});edit(reading.bpm?String(reading.bpm):'');set(3);if(demo)count('demo_complete','home_sample')
+ }catch(err){if(id===job.current){const problem=issue(err);setReason(problem.code);set(0);fail(problem.message)}}
  }
- function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length)fail(t.many)}
+ function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length){job.current++;show(undefined);setFile(undefined);confirm(false);set(0);setReason('multiple_files');fail(t.many)}}
  const working=stage===1||stage===2,n=Number(text),rate=Number(beats)/Number(seconds),base=result?.bpm||120
  const [url,setUrl]=useState(''),[copied,status]=useState('')
  const name=result?.file.name||'',dot=name.lastIndexOf('.')
@@ -151,20 +126,20 @@ export default function Analyzer(){
  },[confirmed,result,filename])
  async function copy(){try{await navigator.clipboard.writeText(filename);status('Copied')}catch{status('Select the filename to copy manually.')}}
  const active=(name:string)=>sample&&file?.name===name
- return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?"decode":undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error="decode">
- <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 01 // LOCAL DSP</span>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div><span className="tool-bar-note">{t.local}</span></div>
+ return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?reason:undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error={reason}>
+ <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 01 // LOCAL DSP</span>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip">M4A</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div><span className="tool-bar-note">{t.local}</span></div>
  <div className={result?'tool-stage is-result':'tool-stage'}>
  {!result&&<IdleScreen preview={hoverPad}/>}
  <div className={result?"console-deck is-result":"console-deck"}><div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
- <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
+ <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3,.m4a,audio/mp4" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
  {!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {file&&stage!==3&&<PrimaryAction aria-disabled={!file||working} data-tool-action="run" onClick={()=>!working&&analyze()}>{working?stage===1?t.wait:t.count:t.run}</PrimaryAction>}
  {working&&<progress max={3} value={stage} aria-label={t.run}/>}
  </div>
  {result&&<div className="reading" data-tool-output="filename" aria-live="polite">
- <div className="reading-meter oled-screen oled-grid"><div className="oled-left"><strong className="figure">{result.bpm||base} {t.unit}</strong>
+ <div className="reading-meter oled-screen oled-grid"><div className="oled-left"><strong className="figure">{result.bpm||'—'} {t.unit}</strong>
  <span className={`conf-chip conf-${!result.bpm?'none':result.strong?'high':'low'}`}>{!result.bpm?t.none:result.strong?t.high:t.low}</span>
  <div className="choices">{[.5,1,2].map((scale,i)=><div key={scale}><button id={`scale-${i}`} aria-labelledby={`scale-${i} tempo-${i}`} type="button" className="ss-secondary" data-half={i===0||undefined} aria-pressed={n===scale*base} onClick={()=>{confirm(false);edit(String(base*scale))}}>{[t.half,result.bpm?t.original:t.manualBase,t.double][i]}</button><span id={`tempo-${i}`}>{`${base*scale} ${t.unit}`}</span></div>)}</div>
  </div><div className="oled-right"><AudioWaveform compact active={!working} enableHotkeys onScaleShortcut={i=>{confirm(false);edit(String(base*[.5,1,2][i]))}} buffer={result.audioBuffer} file={result.file} bpm={n}/></div></div>

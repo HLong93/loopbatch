@@ -1,19 +1,19 @@
 {
   "title": "BPM & Key Detector – Camelot Code | LoopBatch",
-  "description": "Detect BPM and musical key from WAV or MP3 loops locally in your browser. Get Camelot codes, relative key, confidence, and filename previews with no upload.",
+  "description": "Detect BPM and musical key from WAV, MP3 or M4A loops locally in your browser. Get Camelot codes, relative key, confidence, and filename previews with no upload.",
   "h1": "BPM and Key Detector",
   "ctas": [],
   "sections": [
     {
       "id": "guide",
       "title": "Tag a loop by ear and tempo",
-      "body": "Choose a WAV or MP3 and run the detector. Count along with the kick. If you hear 70 beats per minute but the detector finds 140, choose Half. Check the suggested key against the bass line, then copy the filename with both tags."
+      "body": "Choose a WAV, MP3 or M4A and run the detector. Count along with the kick. If you hear 70 beats per minute but the detector finds 140, choose Half. Check the suggested key against the bass line, then copy the filename with both tags."
     }
   ],
   "faq": [
     {
       "question": "Does my file leave the browser?",
-      "answer": "No. Web Audio decodes your WAV or MP3 locally."
+      "answer": "No. Web Audio decodes your WAV, MP3 or M4A locally."
     },
     {
       "question": "How does key detection work?",
@@ -50,7 +50,7 @@
             "name": "Does my file leave the browser?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Web Audio decodes your WAV or MP3 locally."
+              "text": "No. Web Audio decodes your WAV, MP3 or M4A locally."
             }
           },
           {

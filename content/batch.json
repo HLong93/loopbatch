@@ -1,8 +1,8 @@
 {
   "title": "Batch Rename Audio Files by BPM | LoopBatch",
-  "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+  "description": "Batch rename audio files by BPM for free. Check up to 3 WAV, MP3 or M4A loops locally, confirm tempos and download renamed originals in one ZIP.",
   "h1": "Batch Rename Audio Files by BPM",
-  "heroText": "Free • Choose up to 3 WAV or MP3 loops, each up to 8 MB and 30 seconds. Confirm tempos to download one ZIP. Nothing uploads.",
+  "heroText": "Free • Choose up to 3 WAV, MP3 or M4A loops, each up to 8 MB and 30 seconds. Confirm tempos to download one ZIP. Nothing uploads.",
   "ctas": [
     {
       "label": "Check one file",
@@ -54,7 +54,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "LoopBatch",
-    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV, MP3 or M4A loops locally, confirm tempos and download renamed originals in one ZIP.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {
@@ -74,11 +74,11 @@
     },
     {
       "question": "What are the free limits?",
-      "answer": "Each batch takes up to 3 WAV or MP3 files, each at most 8 MB and 30 seconds. Reset for another batch. Larger Pro batches are planned but not available yet."
+      "answer": "Each free batch takes up to 3 WAV, MP3 or M4A files, each at most 8 MB and 30 seconds. Reset for another batch. Pro supports up to 50 files per batch."
     },
     {
       "question": "Can I add key and Camelot codes to a whole pack?",
-      "answer": "Not yet. Pro is coming soon at a planned $4.99 once for batches of up to 50 loops. You’ll be able to edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
+      "answer": "Yes. Pay $4.99 once for batches of up to 50 loops. You can edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
     }
   ]
 }

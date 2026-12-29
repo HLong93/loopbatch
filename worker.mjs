@@ -1,3 +1,5 @@
+import { googleGateway } from './analytics/gateway.mjs';
+import { payment } from './billing/payment.mjs';
 import {handleShipsiteRelay} from "./lib/shipsite-relay.mjs";
 import {handleShipsiteAuth} from './lib/shipsite-auth.mjs';
 import {api} from "./backend/api.mjs";
@@ -232,7 +234,10 @@ async function serve(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
 
-    const response = new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
+    if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
+      return googleGateway(request);
+    }
+    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
