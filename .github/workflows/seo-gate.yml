@@ -1,0 +1,34 @@
+name: SEO gate
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  seo-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --experimental-strip-types --test tests/*.test.mjs analytics/*.test.mjs billing/*.test.mjs
+      - run: node --experimental-strip-types tests/owner.mjs
+      # The default preview export intentionally emits noindex on every page.
+      - run: npm run build:production
+      - run: node scripts/seo-gate.mjs

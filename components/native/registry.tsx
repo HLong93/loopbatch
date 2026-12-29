@@ -2,6 +2,7 @@ import AbletonClipBpmPage from "./AbletonClipBpmPage";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
+import PackValidatorPage from "./PackValidatorPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -36,6 +37,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/swing-calculator/": CalculatorPage,
   "/half-time-double-time/": CalculatorPage,
   "/sample-name-generator/": CalculatorPage,
+  "/sample-pack-validator/": PackValidatorPage,
   "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
   "/bpm-key-detector/": KeyBpmDetectorPage,

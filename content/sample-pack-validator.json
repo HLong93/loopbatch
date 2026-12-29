@@ -1,0 +1,33 @@
+{
+  "title": "Sample Pack Validator: Check BPM & Key Tags | LoopBatch",
+  "description": "Check up to 500 sample filenames for missing BPM and key tags, duplicate names and unsafe characters. Preview renames locally without uploading audio.",
+  "h1": "Sample Pack Validator",
+  "heroText": "Check BPM and key tags, spot duplicate names and preview fixes before you share a pack. Only filenames are read. Audio is never opened, uploaded or renamed here.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "naming-rules",
+      "title": "How to name a sample",
+      "body": "Start with a name, then add the tempo and key. For example, Velvet_96BPM_8A_Am.wav describes a 96 BPM loop in A minor. Use one filename per line, without folder paths.",
+      "items": [
+        {"title": "Tempo", "body": "Use a single tag like 96BPM or 89.125BPM. The range is 1–999, with up to three decimals. Keep take numbers separate: Kick_03_96BPM.wav."},
+        {"title": "Musical key", "body": "After the tempo, use a note, Camelot or Open Key. Am, 8A and 1m agree. A capital M means major. Turn off the key check for drums and other unpitched sounds."},
+        {"title": "Portable filenames", "body": "Use underscores and a lowercase extension. Avoid Windows device names like CON, reserved punctuation such as colons, trailing dots and Mac metadata files. Keep the tagged stem within 54 characters."}
+      ]
+    }
+  ],
+  "faq": [
+    {"question": "How are duplicate filenames detected?", "answer": "The check treats all files as one folder. It compares original names and previews after normalizing Unicode, letter case and trailing dots or spaces. WAV and MP3 stay separate. A suffix like _2 keeps suggestions distinct without overwriting another original."},
+    {"question": "Does this verify the tempo or key by ear?", "answer": "No. A passing name can still contain the wrong tempo or key. The validator checks the text, not the recording. Use the BPM and key detector to estimate both from the audio and confirm by listening."},
+    {"question": "Will the CSV rename my files?", "answer": "No. The CSV is a local report with your original filenames, issues and suggested names. Review it before sharing. Cells that look like spreadsheet formulas get a protective apostrophe. Batch Rename is a separate tool that creates renamed copies."}
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Sample Pack Validator",
+    "description": "Check BPM and key tags in sample filenames and preview collision-free names locally. No audio analysis or upload.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {"@type": "Offer", "price": 0, "priceCurrency": "USD"}
+  }
+}

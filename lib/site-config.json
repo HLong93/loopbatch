@@ -378,6 +378,20 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/sample-pack-validator/",
+      "contentKey": "sample-pack-validator",
+      "title": "Sample Pack Validator: Check BPM & Key Tags | LoopBatch",
+      "description": "Check up to 500 sample filenames for missing BPM and key tags, duplicate names and unsafe characters. Preview renames locally without uploading audio.",
+      "index": true,
+      "canonical": "/sample-pack-validator/",
+      "navLabel": "Sample Pack Validator",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "coverageMode": "inherited_template",
+      "lastModified": "2026-12-30"
+    },
+    {
       "path": "/sample-name-generator/",
       "contentKey": "sample-name-generator",
       "title": "Audio Sample Name Generator | LoopBatch",
@@ -1083,6 +1097,10 @@
         {
           "label": "Audio Sample Name Generator",
           "href": "/sample-name-generator/"
+        },
+        {
+          "label": "Sample Pack Validator",
+          "href": "/sample-pack-validator/"
         },
         {
           "label": "Ableton Clip BPM Guide",
