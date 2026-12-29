@@ -4,7 +4,40 @@
   "brandName": "LoopBatch",
   "domain": "audiobpmcalculator.com",
   "language": "en",
-  "locales": [],
+  "locales": [
+    {
+      "code": "es",
+      "label": "Español",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "home-es",
+          "title": "Calculadora de BPM para MP3, WAV y M4A sin subir archivos",
+          "description": "Averigua el tempo de un loop en el navegador. Comprueba el pulso de oído y mira cómo quedaría el nombre del archivo con los BPM.",
+          "index": true,
+          "navLabel": "Calculadora de BPM",
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "de",
+      "label": "Deutsch",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "home-de",
+          "title": "BPM ermitteln ohne Upload – MP3, WAV und M4A",
+          "description": "Bestimme das Tempo eines Loops direkt im Browser. Prüfe den Wert nach Gehör und sieh dir den Dateinamen mit BPM-Angabe an.",
+          "index": true,
+          "navLabel": "BPM-Rechner",
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    }
+  ],
   "routes": [
     {
       "path": "/",
