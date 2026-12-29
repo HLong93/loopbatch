@@ -1,3 +1,9 @@
+import config from '../lib/site-config.json' with {type:'json'}
+
+// This standalone account document has no session-consent UI. Fail closed
+// outside anonymous mode; never link a count to an account or payment ref.
+const aggregate=config.runtimePrivacy?.analytics==='aggregate' && config.runtimePrivacy.requiresConsent===false
+
 export function render({site,landing,prices,client,nonce,route,challengeHash,sku}){
   const privacy=route==='privacy'
   const title=privacy?'Purchase privacy':sku?'Confirm your purchase':'Your purchases'
@@ -531,6 +537,16 @@ async function call(path,data,headers={}){
   if(!r.ok)throw Error('request failed')
   return r.json()
 }
+function countCheckoutStart(){
+  // The generic kit aliases checkout_start to the server-only checkout_started.
+  try{
+    if(!${aggregate} || sku!=='pro' || navigator.globalPrivacyControl || navigator.msDoNotTrack==='1' ||
+       window.doNotTrack==='1' || ['1','yes'].includes(navigator.doNotTrack))return
+    const props={offer_id:'pro',plan_id:'pro',provider:'waffo',moment:'page',...(navigator.webdriver?{probe:1}:{})}
+    void fetch('/api/_site/events',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'checkout_start',path:'/api/pay/account',props})}).catch(()=>{})
+  }catch{ /* Checkout must work even when analytics is blocked. */ }
+}
 async function start(){
   const p=await call('plan')
   if(!p.account){
@@ -562,6 +578,7 @@ async function start(){
     el('pay').disabled=true
     try{
       sessionStorage.removeItem('loopbatch.waffo.ref.v1')
+      countCheckoutStart()
       const {redirect,ref}=await call('checkout',{sku,confirmation:p.account.confirmation})
       const target=new URL(redirect)
       if(target.origin!=='https://pancake.waffo.ai'||target.username||target.password||!/^[a-f0-9-]{36}$/.test(ref))throw Error()

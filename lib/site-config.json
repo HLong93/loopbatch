@@ -47,8 +47,8 @@
     {
       "path": "/batch/",
       "contentKey": "batch",
-      "title": "Batch Rename Audio Files by BPM | LoopBatch",
-      "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+      "title": "Batch Rename Audio Files by BPM – Free ZIP | LoopBatch",
+      "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
       "index": true,
       "canonical": "/batch/",
       "navLabel": "Batch Rename",

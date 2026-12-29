@@ -308,6 +308,24 @@ footer a[href^='mailto:']{white-space:nowrap}
 .calc-copy-cell{text-align:end}
 .calc-copy-btn.calc-copied,.tap-action.calc-copied,.calc-copy-btn.calc-copied strong,.tap-action.calc-copied strong{color:var(--ok-ink)}
 .batch-drop{text-align:center}
+.Batch .batch-drop:not(.is-compact){min-block-size:0;padding:1.1rem .6rem}
+.Batch .batch-drop:not(.is-compact) .batch-toolbar{justify-content:center;padding:.55rem 0 0}
+.batch-example{display:grid;gap:.6rem;margin:0;color:var(--text-muted);font-size:.9rem}
+.batch-example figcaption,.batch-upgrade strong{color:var(--text);font-weight:700}
+.batch-names{display:grid;grid-template-columns:2fr 3fr;gap:.3rem .5rem;align-items:baseline;padding:.65rem .9rem;background:#0b0d12;border-radius:8px}
+.batch-names code{font:600 .92rem/1.5 var(--pm);color:#f3f4f6;overflow-wrap:anywhere}
+.batch-names code span{color:var(--warn)}
+.batch-names code b{color:var(--ok)}
+.batch-upgrade{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;border-top:1px solid var(--line);padding-top:1rem;font-size:.9rem}
+.batch-upgrade a{color:inherit;text-decoration:underline}
+.Batch #pro{scroll-margin-top:6rem}
+.Batch .batch-more{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;text-align:left;color:var(--accent-ink);font-size:.94rem;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){
+ .Batch .batch-shell{padding:12px;gap:14px}
+ .Batch .batch-drop:not(.is-compact) .batch-toolbar>*{width:100%}
+ .batch-names{padding:.6rem;grid-template-columns:1fr 1.85fr}
+ .batch-names code{font-size:clamp(.65rem,3.1vw,.84rem)}
+}
 .batch-toolbar,.batch-strip-head{justify-content:space-between}
 .batch-strip{padding:8px 12px;gap:6px;background:var(--surface-alt);border:1px solid var(--line);border-radius:var(--radius)}
 .batch-file{min-width:0;overflow-wrap:anywhere}

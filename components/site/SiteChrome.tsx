@@ -2,7 +2,7 @@
 import {AccountNav} from "./AccountNav"
 import PrivacyChoices from "./PrivacyChoices"
 import {useEffect} from 'react'
-import {count} from '@/lib/free-events'
+import {count,countProClick} from '@/lib/free-events'
 import {usePathname} from "next/navigation"
 import {Header,Footer} from '@/components/Layout'
 import type {NativeRouteProps} from '../native/registry'
@@ -10,6 +10,8 @@ import {loopWords as t} from '@/lib/ui-strings'
 type Props=Pick<NativeRouteProps,'config' > & {route?: NativeRouteProps["route"]; currentPath?: string}
 function measureNavigation(event:MouseEvent){
  if(!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element))return
+ const cta=event.target.closest('[data-shipsite-cta][data-product="pro"]')
+ if(cta&&!cta.closest('[disabled],[aria-disabled="true"]'))countProClick(cta)
  const link=event.target.closest('a')
  if(!link || link.origin!==location.origin)return
  const placement=link.closest('header')?'header':link.closest('footer')?'footer':'body'
