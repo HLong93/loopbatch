@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {advance,emptyRound,estimate} from '../../lib/tap-tempo'
 import {count} from '../../lib/free-events'
+import {PrintButton, StudioSheet} from './StudioSheet'
 
 export default function TapTempoTool(){
   const pad = useRef<HTMLButtonElement>(null)
@@ -129,6 +130,12 @@ export default function TapTempoTool(){
     return {deltaMs,x:140+Math.max(-30,Math.min(30,deltaMs))/30*124,y:8+idx*5.8,color:abs<=8?'#34d399':abs<=18?'#fbbf24':'#f87171'}
   })
   const drift=points[points.length-1]?.deltaMs
+  const subdivisions=([['1/4',60],['1/8',30],['1/8D',45],['1/16',15],['1/16T',10],['1 Bar',240],['4 Bars',960]] as const).map(([label,n])=>{
+    const bars=n>=240
+    const text=!effectiveBpm?'--':bars?`${(n/effectiveBpm).toFixed(2)} s`:String(Math.round(n*1000/effectiveBpm))
+    const unit=!effectiveBpm?'--':bars?`${n/60} beats`:`${(effectiveBpm/n).toFixed(2)} Hz`
+    return {label,text,unit,display:text+(effectiveBpm&&!bars?' ms':'')}
+  })
   return <section data-clarity-mask="true" id="tool" aria-label="Tap tempo BPM counter" className="ss-flow tempoCounter tap-console">
     <div className="ss-grid" data-cols="2">
       <div className="ss-flow tap-oled" role="status" aria-atomic="true">
@@ -169,18 +176,22 @@ export default function TapTempoTool(){
       <button type="button" className={message==='Copied'?'tap-action is-copied':'tap-action'} disabled={!value} onClick={()=>copy(value)}>{message==='Copied'?'✓ Copied':'Copy BPM'}</button>
       <button type="button" className="tap-action" aria-pressed={click} onClick={toggle}>Click: {click?'On':'Off'}</button>
       <button type="button" className="tap-action" onClick={reset}>Reset</button>
+      <PrintButton disabled={!value}/>
       <span role="status">{message!=='Copied'&&message} {message.endsWith(':')&&<input data-clarity-mask="true" aria-label="Value to copy" readOnly size={6} value={fallback} onFocus={e=>e.target.select()}/>}</span>
     </div>
     <div className="tap-subdiv-grid">
-      {([['1/4',60],['1/8',30],['1/8D',45],['1/16',15],['1/16T',10],['1 Bar',240],['4 Bars',960]] as const).map(([label,n])=>{
-        const bars=n>=240, done=copied===label
-        const text=!effectiveBpm?'--':bars?`${(n/effectiveBpm).toFixed(2)} s`:String(Math.round(n*1000/effectiveBpm))
+      {subdivisions.map(({label,text,unit,display})=>{
+        const done=copied===label
         return <button type="button" key={label} disabled={!effectiveBpm} className={'tap-subdiv-btn'+(done?' calc-copied':'')} onClick={()=>copy(text,label)}>
           <span className="tap-subdiv-label">{label}</span>
-          <span className="tap-subdiv-val">{done?'✓ Copied':text+(effectiveBpm&&!bars?' ms':'')}</span>
-          <span className="tap-subdiv-sub">{!effectiveBpm?'--':bars?`${n/60} beats`:`${(effectiveBpm/n).toFixed(2)} Hz`}</span>
+          <span className="tap-subdiv-val">{done?'✓ Copied':display}</span>
+          <span className="tap-subdiv-sub">{unit}</span>
         </button>
       })}
     </div>
+    <StudioSheet title="Tap tempo" fields={value?[
+      ['Tempo',`${value} BPM · ${round.count} taps · ${scale}×`],
+      ...subdivisions.map(({label,display,unit}):[string,string]=>[label,`${display} · ${unit}`])
+    ]:[]}>{!value&&<p>Tap a tempo before printing.</p>}</StudioSheet>
   </section>
 }

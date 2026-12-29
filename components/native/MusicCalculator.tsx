@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import {PrintButton, StudioSheet} from './StudioSheet'
 
 const defaults = {bars:'4',meter:'4',bpm:'120',seconds:'8',source:'100',target:'120',duration:'30',rate:'48000',frames:'480',ms:'1',mode:'forward'}
 type Key = keyof typeof defaults
@@ -46,12 +47,13 @@ function CopyValue({value,hz,echoing,onAudition}:{value:string,hz?:string,echoin
     {copied&&<span className="calc-copied-badge" aria-hidden="true">Copied</span>}
   </button>{status&&!copied&&<small role="alert">{status}</small>}</>
 }
-function Delay({bpm,activeCellKey,onAudition}:{bpm:number,activeCellKey:string,onAudition:(ms:number,label:string,cellKey:string)=>void}){
+function Delay({bpm,activeCellKey,onAudition}:{bpm:number,activeCellKey?:string,onAudition?:(ms:number,label:string,cellKey:string)=>void}){
   const quarter=60000/bpm
-  return <div className="ss-scroll"><table><caption>Delay time (ms)</caption><thead><tr>{['Note','Straight','Dotted','Triplet'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
+  return <div className="ss-scroll"><table aria-label={onAudition?undefined:'Delay and LFO times by note'}>{onAudition&&<caption>Delay time (ms)</caption>}<thead><tr>{['Note','Straight','Dotted','Triplet'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
     <tbody>{[1,2,4,8,16,32].map(d=>{const straight=4*quarter/d;return <tr key={d}><th scope="row">{d===1?'Whole':`1/${d}`}</th>{[straight,straight*1.5,straight*2/3].map((n,i)=>{
       const hz=n>0?(1000/n).toFixed(2):'0.00'
       const cellKey=`${d}-${i}`, formatted=fmt(n)
+      if(!onAudition)return <td key={i}>{formatted} ms<br/>{hz} Hz</td>
       return <td className="calc-copy-cell" key={i}><CopyValue value={formatted} hz={hz}
         echoing={activeCellKey===cellKey} onAudition={()=>onAudition(n,`${formatted} ms`,cellKey)}/></td>
     })}</tr>})}</tbody></table></div>
@@ -59,21 +61,21 @@ function Delay({bpm,activeCellKey,onAudition}:{bpm:number,activeCellKey:string,o
 function Result({rows}:{rows:string[][]}){
   return <dl className="ss-flow">{rows.map(([key,value])=><div className="ss-repel" key={key}><dt>{key}</dt><dd><CopyValue value={value}/></dd></div>)}</dl>
 }
-function results(path:string,v:typeof defaults){
+function results(path:string,v:typeof defaults):[string,string][] {
   const reverse=v.mode==='reverse'
   if(path==='/loop-length-calculator/'){
     const beats=+v.bars * +v.meter
-    return <Result rows={[[reverse?'Tempo':'Loop length',reverse?fmt(60*beats/+v.seconds,6)+' BPM':fmt(60*beats/+v.bpm,6)+' s'],['Total beats',String(beats)],['Beat unit',v.meter==='2'?'Dotted quarter':'Quarter note']]}/>
+    return [[reverse?'Tempo':'Loop length',reverse?fmt(60*beats/+v.seconds,6)+' BPM':fmt(60*beats/+v.bpm,6)+' s'],['Total beats',String(beats)],['Beat unit',v.meter==='2'?'Dotted quarter':'Quarter note']]
   }
   if(path==='/tempo-change-calculator/'){
     const ratio=+v.target/+v.source
-    return <Result rows={[[ 'Playback rate',fmt(ratio,6)+'x'],['Speed change',signed((ratio-1)*100)+'%'],['Target duration',fmt(+v.duration/ratio,6)+' s'],['Share of original length',fmt(100/ratio)+'%'],['Pitch (varispeed only)',signed(12*Math.log2(ratio))+' st']]}/>
+    return [['Playback rate',fmt(ratio,6)+'x'],['Speed change',signed((ratio-1)*100)+'%'],['Target duration',fmt(+v.duration/ratio,6)+' s'],['Share of original length',fmt(100/ratio)+'%'],['Pitch (varispeed only)',signed(12*Math.log2(ratio))+' st']]
   }
-  if(!reverse)return <Result rows={[[ 'Duration',fmt(+v.frames*1000/+v.rate,8)+' ms']]}/>
+  if(!reverse)return [['Duration',fmt(+v.frames*1000/+v.rate,8)+' ms']]
   const exact=+v.ms * +v.rate/1000
   const nearest=Math.round(exact)
   const delta=nearest-exact
-  return <Result rows={[[ 'Exact frames',fmt(exact,10)],['Nearest whole frame',String(nearest)],['Rounding error',signed(delta,8)+' frames'],['Timing error',signed(delta*1000/+v.rate,8)+' ms']]}/>
+  return [['Exact frames',fmt(exact,10)],['Nearest whole frame',String(nearest)],['Rounding error',signed(delta,8)+' frames'],['Timing error',signed(delta*1000/+v.rate,8)+' ms']]
 }
 export default function MusicCalculator({path}:{path:string}){
   const [v,set]=useState(defaults)
@@ -194,6 +196,12 @@ export default function MusicCalculator({path}:{path:string}){
     }
   },[loop])
   const fields:Numeric[]=loop?['bars',reverse?'seconds':'bpm']:samples?[reverse?'ms':'frames']:path==='/bpm-to-ms/'?['bpm']:['source','target','duration']
+  const invalid=fields.some(k=>error(k,v[k]))
+  const rows=invalid||delay?[]:results(path,v)
+  const inputs:[string,string][]=fields.map(k=>[labels[k],v[k]])
+  if(loop)inputs.push(['Time signature',v.meter==='2'?'6/8':v.meter+'/4'])
+  if(samples)inputs.push(['Sample rate',v.rate+' Hz'])
+  const title=delay?'Delay & LFO times':loop?'Loop length & tempo':samples?'Samples & milliseconds':'Tempo change'
   const update=(key:Key,value:string)=>set(prev=>({...prev,[key]:value}))
   function choose(key:Key,label:string,options:string[][]){return <label className="ss-field-control">{label}<select value={v[key]} onChange={e=>update(key,e.target.value)}>{options.map(([value,text])=><option value={value} key={value}>{text}</option>)}</select></label>}
   return <div className="musicCalc ss-switcher" data-clarity-mask="true">
@@ -211,7 +219,11 @@ export default function MusicCalculator({path}:{path:string}){
         {echoLabel && <div className="calc-echo-live" role="status"><span>Echoing {echoLabel}</span><button type="button" className="calc-echo-stop" onClick={stopEcho}>Stop</button></div>}
       </div>}
       <button className="ss-secondary" type="button" onClick={()=>{if(delay)stopEcho();set(defaults)}}>Reset defaults</button>
+      <PrintButton disabled={invalid}/>
     </div>
-    <div aria-live="polite" aria-atomic="true" className="musicResult">{fields.some(k=>error(k,v[k]))? 'Check the highlighted fields to see your result.':delay?<Delay bpm={+v.bpm} activeCellKey={activeCellKey} onAudition={playEcho}/>:results(path,v)}</div>
+    <div aria-live="polite" aria-atomic="true" className="musicResult">{invalid? 'Check the highlighted fields to see your result.':delay?<Delay bpm={+v.bpm} activeCellKey={activeCellKey} onAudition={playEcho}/>:<Result rows={rows}/>}</div>
+    <StudioSheet title={title} fields={invalid?[]:[...inputs,...rows]}>
+      {invalid?<p>Check your inputs before printing.</p>:delay&&<Delay bpm={+v.bpm}/>}
+    </StudioSheet>
   </div>
 }

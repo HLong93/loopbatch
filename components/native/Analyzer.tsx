@@ -1,5 +1,6 @@
 'use client'
 import {testLoop} from '@/lib/batch'
+import {displayName, PrintButton, StudioSheet} from './StudioSheet'
 import AudioWaveform,{type WaveformBuffer} from './AudioWaveform'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
@@ -126,6 +127,13 @@ export default function Analyzer(){
  },[confirmed,result,filename])
  async function copy(){try{await navigator.clipboard.writeText(filename);status('Copied')}catch{status('Select the filename to copy manually.')}}
  const active=(name:string)=>sample&&file?.name===name
+ const [countOpen,setCountOpen]=useState(false)
+ const counted=Number.isSafeInteger(+beats)&&+beats>0&&+seconds>0&&Number.isFinite(rate*60)&&rate*60>=0.005
+ const report:[string,string][]=[]
+ if(!working&&result&&n>0&&Number.isFinite(n))report.push(
+  [sample?'Sample loop':'Original',displayName(name)],['Tempo',`${n} BPM`],['Half-time',`${n/2} BPM`],
+  [confirmed?'Confirmed copy':'Filename preview',displayName(filename)])
+ if(countOpen&&counted)report.push(['Count',`${beats} beats in ${seconds} s`],['Counted tempo',`${+(rate*60).toFixed(2)} BPM`])
  return <div data-shipsite-manual-tasks="" data-clarity-mask="true" data-tool="loop-tempo" data-capability="loop-tempo" data-operation="analyze" data-state={working?"working":error?"error":result?"result":"idle"} data-error={error?reason:undefined}><ToolFrame label={t.run} state={sample?'idle':working?'working':error?'error':result?'result':'idle'} error={reason}>
  <div className="tool-bar"><div className="tool-bar-specs"><span className="tool-dot"/><span className="hw-silk">CH 01 // LOCAL DSP</span>Local audio engine<span className="spec-chip">WAV</span><span className="spec-chip">MP3</span><span className="spec-chip">M4A</span><span className="spec-chip hw-chip-zero">ZERO UPLOAD</span></div><span className="tool-bar-note">{t.local}</span></div>
  <div className={result?'tool-stage is-result':'tool-stage'}>
@@ -162,8 +170,11 @@ export default function Analyzer(){
  <button className={active('Trap_140_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Trap_140_Demo.wav')} {...previewPad(140,'TRAP · CH 02')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">02</span><strong className="pad-title">140 BPM</strong><small className="pad-sub">Trap</small><PadCue/></button>{' '}
  <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} {...previewPad(101,'FUNKORAMA · CH 03')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
  </div></div>
- <details ref={drawer} id="beat-count" data-clarity-mask="true" className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" step="any" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{Number.isSafeInteger(+beats)&&+beats>0&&+seconds>0&&Number.isFinite(rate*60)&&rate*60>=0.005&&<output data-clarity-mask="true" data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
-</ToolFrame>{result && <ProCard moment="result"/>}</div>
+ <details ref={drawer} onToggle={e=>setCountOpen(e.currentTarget.open)} id="beat-count" data-clarity-mask="true" className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" step="any" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{counted&&<output data-clarity-mask="true" data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
+</ToolFrame>
+ {!!report.length&&<PrintButton/>}
+ <StudioSheet title="Loop tempo" fields={report}>{!report.length&&<p>No tempo yet. Analyze a loop or count beats before printing.</p>}</StudioSheet>
+ {result && <ProCard moment="result"/>}</div>
 }
 
 export function IdleScreen({preview}:{preview?:{bpm:number;label:string}|null}={}){

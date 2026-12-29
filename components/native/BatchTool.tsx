@@ -3,6 +3,7 @@ import {useBilling,checkout,checkPayment} from '@/lib/billing'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
+import {PrintButton, TrackSheet} from './StudioSheet'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
@@ -277,8 +278,13 @@ export default function BatchTool(){
  <div className="ss-cluster">
  <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  {!!rows.length&&<button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>}
+ {!!rows.length&&<PrintButton disabled={busy||!tracks.length}/>}
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
- </div>{!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
+ </div>{!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
+ <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
+   original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
+ }))}/>
+ </div>
 }
 
 function LaunchNotice({close}:{close:()=>void}){

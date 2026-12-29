@@ -1,0 +1,60 @@
+.studio-sheet { display: none; }
+
+@media print {
+  /* Let the print dialog choose A4 or Letter. Only tool reports use this page. */
+  @page studio {
+    size: auto;
+    margin: 16mm 14mm 18mm;
+    @bottom-left { content: 'LoopBatch  /  audiobpmcalculator.com'; font: 8pt Arial, sans-serif; color: #475569; }
+    @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt Arial, sans-serif; color: #475569; }
+  }
+
+  html:has(.studio-sheet) { page: studio; color-scheme: light; background: white; }
+  /* Keep just the report and its ancestors. Remove the ancestors' screen grids,
+     clipping and spacing so the browser can paginate the full table normally. */
+  body:has(.studio-sheet) :not(.studio-sheet, .studio-sheet *, :has(.studio-sheet)) { display: none !important; }
+  body:has(.studio-sheet), body :has(.studio-sheet) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+    container-type: normal !important;
+    background: white !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body :has(.studio-sheet)::before, body :has(.studio-sheet)::after { content: none !important; }
+  #main .studio-sheet {
+    display: block;
+    margin: 0;
+    font: 10pt/1.4 Arial, sans-serif;
+    color: #111827;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    overflow-wrap: anywhere;
+    --ink: #32375e;
+  }
+  .studio-sheet .sheet-brand { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid var(--ink); padding-bottom: 2mm; color: var(--ink); font-size: 9pt; }
+  .studio-sheet .sheet-brand strong { font-size: 14pt; }
+  #main .studio-sheet h2 { margin: 6mm 0 4mm; color: var(--ink); font: bold 20pt/1.2 Arial, sans-serif; break-after: avoid; }
+  .studio-sheet .sheet-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 9pt; color: var(--ink); }
+  #main .studio-sheet p { margin: 0 0 4mm; font: 9pt/1.45 Arial, sans-serif; color: #374151; }
+  #main .studio-sheet .ss-scroll { overflow: visible; }
+  #main .studio-sheet table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; border: 0; border-radius: 0; overflow: visible; }
+  #main .studio-sheet thead { display: table-header-group; }
+  #main .studio-sheet :is(tr, th, td) { background: transparent; color: inherit; }
+  #main .studio-sheet :is(td, th) { padding: 2mm 1mm; text-align: left; vertical-align: top; border-bottom: .5pt solid #aeb5c1; }
+  #main .studio-sheet thead th, #main .studio-sheet tbody tr:nth-child(4n) > * { border-bottom: 1pt solid var(--ink); }
+  #main .studio-sheet .sheet-bpm { font-weight: bold; font-size: 11pt; color: var(--ink); }
+  .studio-sheet .track-table th:first-child { width: 6%; }
+  .studio-sheet .track-table th:nth-child(2) { width: 49%; }
+  .studio-sheet .track-table[data-keys] th:nth-child(2) { width: 42%; }
+  #main .studio-sheet .track-table :is(th, td) { padding-block: 1.5mm; }
+  .studio-sheet :is(tr, dl > div) { break-inside: avoid; }
+  .studio-sheet dl { margin: 0 0 5mm; }
+  .studio-sheet dl > div { display: grid; grid-template-columns: 40% 1fr; padding: 2.5mm 1mm; border-bottom: .5pt solid #aeb5c1; }
+  .studio-sheet dd { margin: 0; font-weight: bold; }
+}

@@ -431,6 +431,20 @@
         "ableton clip original tempo"
       ],
       "lastModified": "2026-12-25"
+    },
+    {
+      "path": "/vs-mixed-in-key/",
+      "contentKey": "vs-mixed-in-key",
+      "title": "LoopBatch vs Mixed In Key: Loop Renaming or DJ Prep?",
+      "description": "Compare local batch BPM renaming in your browser with desktop DJ prep, energy levels and cue points. Try 3 loops free or use Pro for up to 50 per batch.",
+      "index": true,
+      "canonical": "/vs-mixed-in-key/",
+      "navLabel": "LoopBatch vs Mixed In Key",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
     }
   ],
   "nav": [
@@ -1087,6 +1101,10 @@
         {
           "label": "Ableton Clip BPM Guide",
           "href": "/guides/ableton-original-clip-bpm/"
+        },
+        {
+          "label": "LoopBatch vs Mixed In Key",
+          "href": "/vs-mixed-in-key/"
         }
       ]
     },
