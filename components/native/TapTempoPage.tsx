@@ -12,6 +12,7 @@ export default function TapTempoPage({config,content,route}:NativeRouteProps){
     </Section>
     <Section title="Tap tempo questions">
       {content.faq && <Faq items={content.faq}/>}
+      <p>Working with a delay pedal or reverb plug-in? <a href="/bpm-to-ms/">Convert your tapped BPM to milliseconds</a>.</p>
       <p>Have the audio file? <a href="/">Check one loop’s BPM</a> or <a href="/batch/">Rename up to 3 loops for free</a>.</p>
     </Section>
   </main><SiteFooter config={config}/></>

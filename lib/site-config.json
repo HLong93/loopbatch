@@ -278,19 +278,21 @@
     {
       "path": "/bpm-to-ms/",
       "contentKey": "bpm-to-ms",
-      "title": "BPM to ms Delay Calculator | LoopBatch",
-      "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
+      "title": "BPM to ms Calculator: Delay & Reverb Times | LoopBatch",
+      "description": "Convert BPM to ms for straight, dotted and triplet notes from 1/1 to 1/64. Copy delay times, LFO rates in Hz, reverb pre-delay and decay settings for your DAW.",
       "index": true,
       "canonical": "/bpm-to-ms/",
-      "navLabel": "BPM to Milliseconds: Delay Time Calculator",
+      "navLabel": "BPM to ms: Delay & Reverb",
       "role": "feature",
       "routeArchetype": "tool",
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
-        "BPM to Milliseconds: Delay Time Calculator"
+        "BPM to ms calculator",
+        "Delay and reverb calculator",
+        "LFO rate in Hz"
       ],
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/tempo-change-calculator/",
@@ -1052,7 +1054,7 @@
           "href": "/loop-length-calculator/"
         },
         {
-          "label": "Delay time",
+          "label": "Delay & reverb",
           "href": "/bpm-to-ms/"
         },
         {

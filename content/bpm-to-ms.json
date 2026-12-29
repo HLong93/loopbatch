@@ -1,37 +1,57 @@
 {
-  "title": "BPM to ms Calculator (Dotted & Triplet Delay) | LoopBatch",
-  "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
-  "h1": "BPM to ms Delay Calculator",
-  "heroText": "Enter your track’s BPM and read across the table for straight, dotted and triplet delay times from a whole note to a 32nd note.",
+  "title": "BPM to ms Calculator: Delay & Reverb Times | LoopBatch",
+  "description": "Convert BPM to ms for straight, dotted and triplet notes from 1/1 to 1/64. Copy delay times, LFO rates in Hz, reverb pre-delay and decay settings for your DAW.",
+  "h1": "BPM to Delay & Reverb Calculator",
+  "heroText": "At 120 BPM, a dotted eighth is 375 ms. Copy the number into your delay pedal or DAW with tempo sync off. Use the Hz value for an LFO that completes one cycle per repeat.",
   "ctas": [],
   "sections": [
     {
       "id": "method",
-      "title": "How to convert beats per minute to milliseconds",
-      "body": "Divide 60,000 by the BPM to get the length of a quarter note in milliseconds. At 120 BPM, each beat lasts 500 ms. Halve that for an eighth note or double it for a half note."
+      "title": "Dotted, triplet and pre-delay times",
+      "body": "Divide 60,000 by the BPM to get one quarter note in milliseconds. For a 1/8 note, halve that time. Multiply by 1.5 for a dotted eighth or by 2/3 for an eighth-note triplet. The calculator uses the unrounded times and displays up to two decimal places."
     },
     {
       "id": "example",
-      "body": "For a dotted eighth at 120 BPM, multiply 250 ms by 1.5 to get 375 ms. For an eighth-note triplet, multiply 250 ms by 2/3 to get about 166.67 ms. Three triplet echoes fit in one beat. These repeats stay even when the track swings."
+      "body": "Example: at 120 BPM, a beat lasts 500 ms. A straight eighth echoes after 250 ms, a dotted eighth after 375 ms and a triplet eighth after 166.67 ms. Three triplet repeats fit into one beat."
+    },
+    {
+      "id": "reverb-example",
+      "body": "For a vocal plate that fits two beats, start with a half note of total reverb time. At 120 BPM that’s 1,000 ms. Subtract a 1/64 pre-delay (31.25 ms) to get 968.75 ms of decay. Listen for the next phrase and shorten the tail if the words blur."
     }
   ],
   "faq": [
     {
       "question": "How do I set a delay pedal without tempo sync?",
-      "answer": "For a guitar part at 120 BPM, set the time knob to 375 ms for dotted eighths. Play muted quarter notes with feedback low. The first repeat should fall 125 ms before the next pick attack. Choose a straight eighth instead if you want the echo halfway between attacks."
+      "answer": "Enter the track tempo and choose a note. For a dotted eighth at 120 BPM, set the time knob to 375 ms. Play muted quarter notes with feedback low. The first repeat should fall 125 ms before the next pick attack."
+    },
+    {
+      "question": "What is the difference between dotted and triplet delays?",
+      "answer": "A dotted note lasts 1.5 times as long as the straight note. A triplet lasts two thirds as long. At 128 BPM, try 351.56 ms for a dotted eighth or 156.25 ms for a triplet eighth. Neither setting adds swing automatically."
+    },
+    {
+      "question": "How do I convert a delay time to an LFO rate in Hz?",
+      "answer": "Divide 1,000 by the delay in milliseconds. A 500 ms cycle is 2 Hz. For a filter sweep that takes four beats at 120 BPM, choose 1/1 straight and set the LFO to 0.5 Hz. This rate controls modulation speed, not pitch."
+    },
+    {
+      "question": "What pre-delay should I use on vocals?",
+      "answer": "Try a straight 1/64 note first. At 120 BPM that leaves 31.25 ms between the dry voice and the reverb. The suggested range uses 1/32 to 1/8 of a beat, limited to 5–80 ms and half the total length. Shorten it if the reverb sounds like a separate echo."
+    },
+    {
+      "question": "Is the calculated decay the same as measured RT60?",
+      "answer": "No. Decay here is the time left after pre-delay. The room, plate and hall examples aim for one, two and four beats in total. RT60 measures how long a sound takes to drop by 60 dB. Plug-ins interpret decay differently, so check the tail in the mix."
+    },
+    {
+      "question": "Should I use 70 or 140 BPM for a half-time beat?",
+      "answer": "Match the quarter-note pulse in your project. At 140 BPM a quarter note lasts 428.57 ms. Half-time at 70 BPM doubles it to 857.14 ms, the same as a half note at 140 BPM. Changing the calculator tempo does not alter your audio."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "BPM to ms Delay Calculator",
-    "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
+    "name": "BPM to Delay & Reverb Calculator",
+    "description": "Convert BPM to ms for straight, dotted and triplet notes from 1/1 to 1/64. Copy delay times, LFO rates in Hz, reverb pre-delay and decay settings for your DAW.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
-    "offers": {
-      "@type": "Offer",
-      "price": 0,
-      "priceCurrency": "USD"
-    }
+    "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
   }
 }

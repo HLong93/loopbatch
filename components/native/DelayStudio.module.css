@@ -1,0 +1,143 @@
+section:has(> :global(.ss-container) .studio) { padding-block-start: clamp(1.25rem, 2vw, 2rem); }
+section:has(.studio) > :global(.ss-container) { gap: 1.25rem; }
+.studio {
+  --paper: #15232c;
+  --ink: #f5fbff;
+  --muted: #9ab2c0;
+  --action: #73e2d2;
+  --error: #ffaead;
+  --edge: #617d8c;
+  --control: #0d1921;
+  max-width: 1200px;
+  width: 100%;
+  margin-inline: auto;
+  color: var(--ink);
+  font: 500 0.925rem/1.4 var(--ps);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.studio fieldset { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.studio :is(button, input, select), .cell, .offer a {
+  background-color: var(--control);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 6px 10px;
+  min-width: 0;
+  min-height: 44px;
+  font-weight: 650;
+  line-height: 1.25;
+  box-shadow: none;
+}
+.studio :is(button:enabled, input, select, a):hover, .cell:hover { border-color: var(--action); background-color: #203741; }
+.studio :focus-visible, .cell:has(:focus-visible) { outline: 3px solid var(--action); outline-offset: 2px; }
+.studio button:disabled { cursor: not-allowed; color: var(--muted); border-style: dashed; }
+.studio button[aria-pressed=true] { border-color: var(--action); color: var(--action); }
+.studio button.primary, .studio .offer a, .cell:has(:checked) { background: var(--action); color: var(--paper); border-color: var(--action); }
+.studio button.primary:enabled:hover, .studio .offer a:hover { background: #a5f4e8; color: var(--paper); }
+.studio :is(input, select) { display: block; width: 100%; font-size: 1rem; margin-top: 4px; }
+.studio [aria-invalid=true] { border-color: var(--error); }
+.studio :is(label, caption) { font-weight: 650; }
+.studio small { font-size: .8rem; font-weight: 500; }
+.studio h2 { font-size: 1.3rem; line-height: 1.2; color: var(--ink); margin: 0; }
+.studio p, .help, .error, .hint { font-size: .875rem; line-height: 1.45; margin: 0; color: var(--muted); }
+.studio .error { color: var(--error); }
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(335px, 1fr); align-items: start; gap: 24px; }
+.matrix, .side, .readout, .reverb, .tempo, .presets, .pair, .head, .row, .actions { display: grid; min-width: 0; gap: 8px; }
+.matrix, .readout, .reverb, .offer { background: var(--paper); border-radius: 6px; padding: 20px; }
+.side { gap: 16px; }
+.tempo { grid-template-columns: 12rem 1fr; gap: 6px 16px; align-items: end; }
+.tempo label > span { float: right; color: var(--muted); font-size: .8rem; }
+.tempo input { font: 700 1.65rem/1 var(--pm); min-height: 54px; color: var(--action); }
+.presets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.presets button, .actions button { padding-inline: 4px; }
+.presets button { min-height: 54px; }
+.presets b { font: 700 1.05rem/1.15 var(--pm); }
+.presets small, .actions small { display: block; margin-top: 3px; }
+.presets [aria-pressed=true] { box-shadow: inset 0 -3px var(--action); }
+.tempo :is(.help, .error), .actions { grid-column: 1 / -1; }
+.actions { grid-template-columns: 1fr 1fr 1fr auto; margin-top: 6px; }
+.actions button:last-child { padding-inline: 14px; }
+.hint { margin-top: 8px; }
+.head, .row { grid-template-columns: 5rem repeat(3, minmax(0, 1fr)); align-items: center; text-align: center; }
+.head { min-height: 32px; font-weight: 700; }
+.head span:first-child, .row b { text-align: left; }
+.row b { font: 700 1.05rem var(--pm); }
+.cell { display: grid; position: relative; min-height: 56px; align-content: center; gap: 2px; cursor: pointer; }
+.cell input[type=radio] { position: absolute; inset: 0; height: 100%; width: 100%; margin: 0; cursor: pointer; opacity: 0; }
+.cell > span { display: none; }
+.cell strong { font: 700 1.08rem/1.25 var(--pm); }
+.cell > small { color: var(--muted); font-family: var(--pm); }
+.cell:has(:checked) > small { color: inherit; }
+.cell:has(:checked)::before { position: absolute; top: 4px; left: 6px; content: '✓'; font-weight: 800; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.readout, .reverb { gap: 12px; }
+.values { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-family: var(--pm); }
+.values strong { font-size: clamp(1.65rem, 2.5vw, 2.25rem); color: var(--action); line-height: 1.1; }
+.values small { font-size: 1.1rem; }
+.feedback { min-height: 1.5rem; color: var(--action); font-size: .875rem; margin-top: -6px; }
+.feedback input { font-family: var(--pm); }
+.feedback:not(:has(input)) + .listen { margin-top: -10px; }
+.feedback [data-success]::before { content: '✓'; margin-right: 6px; }
+.reverb { scroll-margin-top: 5rem; }
+.studio .reverb select { font-weight: 500; padding-inline: 6px 24px; background-position: right 6px center; }
+.equation { font-family: var(--pm); }
+.equation small { display: block; margin-bottom: 3px; font-family: var(--ps); color: var(--muted); }
+.equation b { color: var(--action); }
+.reverb meter { display: block; width: 100%; height: 12px; margin-block: -6px 0; }
+.reverb meter::-webkit-meter-bar { background: var(--edge); border: 0; }
+.reverb meter::-webkit-meter-optimum-value { background: var(--action); }
+.studio table.suggestions { display: table; width: 100%; font-size: .875rem; border: none; border-radius: 0; overflow: visible; table-layout: fixed; }
+.suggestions caption { text-align: left; font-size: .9rem; padding-bottom: 6px; }
+.studio .suggestions :is(tr, th, td) { background: transparent; padding: 0; border: none; }
+.studio .suggestions :is(th, td) { border-bottom: 1px solid #394f5b; text-align: right; vertical-align: middle; }
+.studio .suggestions :is(th, td) + :is(th, td) { padding-inline-start: 4px; }
+.studio .suggestions th:first-child { text-align: left; }
+.studio .suggestions thead th { color: var(--muted); padding-bottom: 6px; }
+.studio .suggestions button { color: var(--action); background: transparent; min-width: 44px; font: 600 .9rem var(--pm); border: none; padding: 4px 0 4px 4px; text-decoration: underline; text-underline-offset: 4px; }
+.share { margin-block: 12px; }
+.share > summary { width: fit-content; padding-block: 12px; color: var(--action); cursor: pointer; }
+.share button { margin-block: 12px; }
+.offer { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.offer div { flex: 1 1 22rem; }
+.offer p { margin-top: 6px; max-width: 68ch; }
+.offer a { display: inline-flex; align-items: center; }
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .matrix, .side { display: contents; }
+  .row:has(:checked) ~ .row { order: 2; }
+  .readout { order: 1; }
+  .reverb { order: 3; margin-top: 12px; }
+  .readout, .reverb { padding: 12px; }
+}
+@media (max-width: 680px) {
+  .tempo { grid-template-columns: minmax(0, 1fr); }
+  .tempo label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 12px; }
+  .tempo label span { grid-area: 2 / 1; }
+  .tempo input { grid-area: 1 / 2 / 3; margin: 0; min-height: 48px; }
+  .presets { grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); }
+  .presets button { min-height: 44px; }
+  .presets small { font-size: .75rem; text-wrap: balance; }
+  .actions { grid-template-columns: 1fr 1fr; }
+  .head { display: none; }
+  .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; }
+  .row b { grid-column: 1 / -1; margin-top: 6px; }
+  .cell { padding: 6px 2px; }
+  .cell > span { display: block; font-size: .8rem; }
+  .cell strong { font-size: .95rem; }
+  .cell:has(:checked)::before { top: 5px; left: 3px; font-size: .75rem; }
+}
+@media (max-width: 359px) {
+  .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row { gap: 4px; }
+  .cell strong { font-size: .85rem; }
+  .cell:has(:checked)::before { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio button { transition: transform 120ms; }
+  .studio button:enabled:active { transform: scale(.98); transition-duration: 80ms; }
+}
+@media (forced-colors: active) {
+  .cell:has(:checked), .presets [aria-pressed=true] { outline: 2px solid Highlight; }
+}
