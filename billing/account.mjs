@@ -30,6 +30,11 @@ export async function verify(credential,nonce,publicKeys=keys){
     label:payload.email_verified===true&&typeof payload.email==='string'?payload.email.replace(/^(.).*@/,'$1***@'):'Google account'}
 }
 
+// Only fixed local pages can appear in the account page's return link.
+export function accountReturn(path){
+  return ['/', '/batch/', '/pricing/', '/contact/'].includes(path) ? path : landing
+}
+
 export async function account(req,db,route){
   const url=new URL(req.url)
   if(url.origin!=='https://'+site||!db)return fail(503)
@@ -41,7 +46,7 @@ export async function account(req,db,route){
       'Content-Security-Policy':"default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'nonce-"+nonce+"' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src data: https://*.googleusercontent.com"})
     if(route==='account')h.append('Set-Cookie',cookie(challenge,secret,600))
     const sku=url.searchParams.get('sku')
-    return new Response(render({site,landing,prices,client,nonce,route,challengeHash:await hash(secret),sku:Object.hasOwn(prices,sku)?sku:''}),{headers:h})
+    return new Response(render({site,landing:accountReturn(url.searchParams.get('returnTo')),prices,client,nonce,route,challengeHash:await hash(secret),sku:Object.hasOwn(prices,sku)?sku:''}),{headers:h})
   }
   if(req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')?.split(';')[0]!=='application/json')return fail(403)
   if(route==='logout'){
