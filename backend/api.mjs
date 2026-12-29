@@ -1,3 +1,4 @@
+import {purchaseAuth} from './purchase-auth.mjs'
 import {previewApi} from "./preview.mjs"
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
 const error=(error,status=400)=>json({error},status)
@@ -8,10 +9,7 @@ export async function api(req,env){
  const {pathname:p,origin}=new URL(req.url),h=req.headers,db=env.DB
  if(p.startsWith("/api/preview/"))return previewApi(req,env)
  if(req.method==='POST'&&h.get('origin')&&h.get('origin')!==origin)return error('invalid_origin',403)
- if(p==='/api/auth/config')return json({sign_in_ready:false})
- if(p==='/api/auth/me')return json({user:null,plan:'free'})
- if(p==='/api/auth/logout'&&req.method==='POST')return json({ok:true})
- if(p==='/api/auth/google/start'||p==='/api/auth/google/callback')return error('api_key_missing',503)
+ if(p.startsWith('/api/auth/'))return purchaseAuth(req,env)
  if(p==='/api/pay/status')return json({ready:false,keysBound:false,mode:'setup',project:env.SHIPSITE_PROJECT_ID,products:[]})
  if(p==='/api/pay/plan')return json({plan:'free',active:false,plans:{free:{files:1},pro:{files:50}}})
  if(p==='/api/pay/webhook')return error('invalid_signature',400)

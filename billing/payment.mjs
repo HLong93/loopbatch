@@ -50,14 +50,19 @@ async function handleNotice(req,db,scope,config){
   return reply({received:true})
 }
 
+export function purchaseSetup(url,env){
+  const db=env.DB, config=JSON.parse(env.WAFFO_CHECKOUT||'{}')
+  const production=url.hostname===site
+  const installed=db && url.protocol==='https:' && url.origin===config.origin &&
+    (production ? config.mode==='prod':config.mode==='test') && config.store && config.merchant
+  return {db,config,installed}
+}
+
 export async function payment(req,env){
  try{
   const url=new URL(req.url), route=url.pathname.replace(/\/+$/,'').split('/').pop()
-  const db=env.DB, config=JSON.parse(env.WAFFO_CHECKOUT||'{}')
-  const production=url.hostname===site
+  const {db,config,installed}=purchaseSetup(url,env)
   const scope=[site,config.mode,config.store].join('|')
-  const installed=db && url.protocol==='https:' && url.origin===config.origin &&
-    (production ? config.mode==='prod':config.mode==='test') && config.store && config.merchant
   const catalog=Object.keys(prices).filter(k=>/^PROD_[A-Za-z0-9_-]+$/.test(config.products?.[k]||''))
   if(['account','privacy','login','logout'].includes(route)){
     if(!installed || url.pathname!=='/api/pay/'+route)return error('setup',503)
