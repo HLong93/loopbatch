@@ -9,6 +9,7 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import ProducerPage from "./ProducerPage";
 import BatchPage from "./BatchPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
@@ -29,6 +30,9 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/fr/": ProducerPage,
+  "/ja/": ProducerPage,
+  "/pt/": ProducerPage,
   "/loop-length-calculator/": CalculatorPage,
   "/bpm-to-ms/": CalculatorPage,
   "/tempo-change-calculator/": CalculatorPage,
