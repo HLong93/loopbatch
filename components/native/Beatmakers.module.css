@@ -1,0 +1,32 @@
+.page { padding-block: clamp(2.25rem, 6vw, 5.5rem); row-gap: clamp(2.5rem, 5vw, 4.5rem); }
+.page > section { border-top: 1px solid var(--line); padding-top: clamp(2rem, 4vw, 3.25rem); }
+.page h2 { font-size: clamp(1.75rem, 3.2vw, 2.35rem); line-height: 1.15; }
+.page a:not(:global(.ss-primary)) { text-decoration: underline; text-underline-offset: .25rem; }
+.lead, .steps { display: grid; gap: var(--ss-group); }
+.lead { align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+.lead > * { min-width: 0; }
+.lead p { max-width: 52ch; margin-block: 1.2rem 1.65rem; font-size: var(--step-1); }
+.lead small { display: block; margin-top: .9rem; color: var(--text-muted); font-size: .95rem; }
+.example {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.example figcaption { font-weight: 700; margin-bottom: 1.5rem; }
+.example svg { width: 100%; height: auto; margin-block: 1rem; fill: var(--accent); }
+.source, .filename { font: 500 clamp(.93rem, 1.45vw, 1.2rem)/1.5 var(--pm); }
+.filename b, .steps span { color: var(--accent-ink); }
+.example dl { display: flex; gap: .7rem; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.5rem; }
+.example dt, .source { color: var(--text-muted); }
+.example dt { font-size: .9rem; }
+.example dd { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 700; }
+.steps { margin-block: 1.8rem; }
+.steps h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: .7rem; }
+.steps p { color: var(--text-muted); line-height: 1.65; }
+.faq { display: grid; gap: var(--ss-group); }
+@media (min-width: 55rem) {
+  .lead { grid-template-columns: 1.15fr 1fr; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,43 @@
+.page { padding-block: clamp(2rem, 4vw, 3.5rem) var(--ss-section); row-gap: var(--ss-group); }
+.intro p { margin-top: .85rem; max-width: 75ch; font-size: var(--step-1); }
+.workspace { display: grid; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.editor { display: grid; gap: 1rem; min-width: 0; }
+.editor > p:first-child, .help { color: var(--text-muted); }
+.editor label { display: grid; align-content: start; gap: .4rem; font-weight: 600; min-width: 0; }
+.editor :is(input, select, textarea) { margin: 0; padding: .6rem .75rem; font-weight: 400; font-size: 1rem; width: 100%; min-width: 0; min-height: 46px; }
+.editor textarea { resize: vertical; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.error { color: var(--bad); font-size: .9rem; }
+.paper {
+  background: #fff; color: #151820; color-scheme: light; padding: clamp(1.25rem, 3.3vw, 3rem);
+  min-width: 0; border-radius: .3rem; overflow-wrap: anywhere; font-size: 1rem;
+}
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .35rem 1rem; font-size: .9rem; }
+.masthead strong { font: 750 1.25rem 'Bricolage Grotesque Variable', sans-serif; }
+.paper h2 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); margin: 1.75rem 0 .8rem; line-height: 1.2; }
+.draft { color: #88410b; font-weight: 600; font-size: .95rem; }
+.paper dl { margin-block: 1.6rem; border-top: 2px solid; }
+.paper dl > div { display: grid; grid-template-columns: 40% 1fr; gap: .65rem; padding-block: .85rem; border-bottom: 1px solid #d0d3da; }
+.paper dt, .paper p:last-child { color: #484d59; }
+.paper dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.paper dl > .total { font-size: 1.25rem; border-bottom: 2px solid; }
+.total dt { color: inherit; font-weight: 700; }
+.paper p:last-child { font-size: .95rem; }
+.paper p:last-child strong { display: block; margin-bottom: .25rem; color: #151820; }
+@media (min-width: 55rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+@media screen and (max-width: 30rem) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .paper dl > div { grid-template-columns: 1fr; gap: .15rem; }
+  .paper dd { text-align: left; }
+}
+@page studio-expense { size: A4 portrait; margin: 18mm; }
+@media print {
+  :global(html):has(.page), :global(body):has(.page) { background: white; color: black; color-scheme: light; margin: 0; padding: 0; }
+  :global(body):has(.page) > :not(.page), .intro, .editor, .help { display: none !important; }
+  .page, .workspace, .paper { display: block; width: auto; padding: 0; margin: 0; }
+  .page { page: studio-expense; }
+  .paper { font-size: 11pt; border-radius: 0; }
+  .paper dl > div, .paper p { break-inside: avoid; }
+}

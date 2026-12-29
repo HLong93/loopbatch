@@ -9,6 +9,9 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import HelpPage from "./HelpPage";
+import BeatmakersPage from "./BeatmakersPage";
+import InvoicePage from "./InvoicePage";
 import BatchPage from "./BatchPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
@@ -41,6 +44,9 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/bpm-key-detector/": KeyBpmDetectorPage,
   "/guides/ableton-original-clip-bpm/": AbletonClipBpmPage,
   "/tap-tempo/": TapTempoPage,
+  "/help/": HelpPage,
+  "/for-beatmakers/": BeatmakersPage,
+  "/invoice/": InvoicePage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,
