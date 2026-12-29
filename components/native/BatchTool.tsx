@@ -206,7 +206,7 @@ export default function BatchTool(){
  <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
- {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace</strong> : billing.returning ? <div className="ss-flow">
+ {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace · <a href="/api/pay/account">Google account</a></strong> : billing.returning ? <div className="ss-flow">
   <strong role="status">{billing.slow?'Payment not confirmed yet':'Confirming your payment with Waffo…'}</strong>
   <p>Your Pro workspace opens automatically once confirmed. If you paid, do not buy again. Keep your receipt and stay in this browser.</p>
   <div className="ss-cluster">
@@ -214,7 +214,7 @@ export default function BatchTool(){
    <a href="/contact/">Get help with a payment</a>
    {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
   </div>
- </div> : billing.products.includes('pro') ? <><p>Use this browser after payment. Clearing cookies removes automatic access. Keep your receipt for support.</p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
+ </div> : billing.products.includes('pro') ? <><p>Sign in with Google to pay or restore your purchase. <a href="/api/pay/account" style={{color:"inherit",textDecoration:"underline"}}>Google account · Restore purchases</a></p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
  {drawer&&!billing.ready&&!billing.returning&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
@@ -288,3 +288,4 @@ function LaunchNotice({close}:{close:()=>void}){
   <button type="button" className="ss-secondary" onClick={close}>Dismiss</button>
  </aside>
 }
+

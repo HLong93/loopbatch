@@ -89,22 +89,7 @@ export async function checkout(sku:string){
     sessionStorage.setItem(receiptKey,'check')
     sessionStorage.removeItem(receiptKey)
     if(!navigator.cookieEnabled)throw Error('cookies')
-    message='Checkout could not open. Check your access before trying again.'
-    const response=await fetch('/api/pay/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({sku}),signal:AbortSignal.timeout(25000)})
-    if(!response.ok)throw Error('unavailable')
-    const {redirect,ref}=await response.json()
-    const target=new URL(redirect)
-    if(target.origin!=='https://pancake.waffo.ai'||target.username||target.password||!validRef(ref))throw Error('invalid')
-    // Prove this browser can recover the individual order before sending it to the cashier.
-    const check=await requestPlan(ref)
-    if(check.grants.includes(sku)){checkPayment();return}
-    if(check.receiptStatus!=='pending'){
-      message='This browser could not save your checkout. Enable cookies for this site before paying.'
-      throw Error('cookie')
-    }
-    sessionStorage.setItem(receiptKey,ref)
-    window.location.assign(target.href)
+    window.location.assign('/api/pay/account?sku='+encodeURIComponent(sku))
   }catch{window.alert(message);checkPayment()}
   finally{pending=false}
 }

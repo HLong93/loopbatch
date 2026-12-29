@@ -206,6 +206,7 @@ export default {
   async fetch(request, env, ctx) {
     const response = await serve(request, env, ctx);
     const preview = env.SHIPSITE_ENVIRONMENT !== 'production' || new URL(request.url).hostname !== new URL(env.NEXT_PUBLIC_SITE_URL || 'https://localhost').hostname;
+
     const headers = new Headers(response.headers);
     if (preview) headers.set('X-Robots-Tag', 'noindex, nofollow');
     const html = /^text\/html\b/i.test(headers.get('Content-Type') || '');
@@ -238,6 +239,7 @@ async function serve(request, env, ctx) {
       return googleGateway(request);
     }
     const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
+    if (incoming.pathname.startsWith("/api/pay/") && response.headers.has("Content-Security-Policy")) return response;
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);

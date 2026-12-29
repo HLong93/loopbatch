@@ -1,3 +1,4 @@
+import {account,identity} from './account.mjs'
 import { Buffer } from 'node:buffer'
 import {WaffoPancake, verifyWebhook} from '@waffo/pancake-ts'
 import {site, prices, landing} from './catalog.mjs'
@@ -58,6 +59,10 @@ export async function payment(req,env){
   const installed=db && url.protocol==='https:' && url.origin===config.origin &&
     (production ? config.mode==='prod':config.mode==='test') && config.store && config.merchant
   const catalog=Object.keys(prices).filter(k=>/^PROD_[A-Za-z0-9_-]+$/.test(config.products?.[k]||''))
+  if(['account','privacy','login','logout'].includes(route)){
+    if(!installed || url.pathname!=='/api/pay/'+route)return error('setup',503)
+    return await account(req,db,route)
+  }
   if(route==='webhook'){
     if(req.method!=='POST')return error('method',405)
     if(!installed)return error('setup',503)
@@ -70,7 +75,9 @@ export async function payment(req,env){
   const enabled=bound && config.webhookVerified===true && config.open===true && catalog.length>0
   const sid=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-waffo=([0-9a-f]{64})(?:;|$)/)?.[1]
   const session=sid||crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
-  const owner=await digest(session)
+  const user=installed?await identity(req,db):null
+  const owner=user?.owner||await digest(session)
+  if(route==='checkout'&&!user)return error('sign_in_required',401)
   const grants=installed?(await db.prepare(orders).bind(scope,owner,Date.now()).all()).results:[]
   const active=[...new Set(grants.map(g=>g.sku))]
   const credits=grants.filter(g=>g.sku==='csv').reduce((sum,g)=>sum+5-g.used,0)
@@ -87,7 +94,7 @@ export async function payment(req,env){
       receiptStatus=!row?'unknown':row.refunded?'refunded':
         grants.some(g=>g.ref===receipt)?'confirmed':row.paid?'expired':'pending'
     }
-    return reply({receiptStatus,ready:enabled,keysBound:bound,mode:installed?config.mode:'setup',project:env.SHIPSITE_PROJECT_ID,
+    return reply({account:user?{label:user.label,confirmation:user.confirmation}:null,receiptStatus,ready:enabled,keysBound:bound,mode:installed?config.mode:'setup',project:env.SHIPSITE_PROJECT_ID,
       provider:installed?'waffo':undefined,
       products,grants:active,credits,active:!!active.length,plan:active[0]||'free'})
   }
@@ -95,12 +102,13 @@ export async function payment(req,env){
   let body
   try{body=await req.json()}catch{return error('invalid_json')}
   if(route==='use'){
-    if(site!=='bulktechstack.com'||!sid||!/^[a-f0-9-]{36}$/.test(body?.action))return error('invalid_use')
+    if(site!=='bulktechstack.com'||(!sid&&!user)||!/^[a-f0-9-]{36}$/.test(body?.action))return error('invalid_use')
     const prior=await db.prepare('SELECT 1 FROM waffo_uses u JOIN waffo_intents i ON i.ref=u.ref WHERE i.owner=? AND i.scope=? AND u.action=?').bind(owner,scope,body.action).first()
     if(prior)return reply({used:true})
     const result=await db.prepare("INSERT INTO waffo_uses SELECT ref,? FROM ("+orders+") WHERE sku='csv' AND used<5 LIMIT 1").bind(body.action,scope,owner,Date.now()).run()
     return result.meta.changes?reply({used:true}):error('no_credit',409)
   }
+  if(!user||body?.confirmation!==user.confirmation)return error('account_changed',409)
   const sku=body?.sku
   if(!enabled || !catalog.includes(sku))return error('not_ready',503)
   if(active.includes(sku)&&sku!=='csv')return error('already_owned',409)
@@ -112,6 +120,6 @@ export async function payment(req,env){
     orderMerchantExternalId:ref,metadata:{site,sku,product}})
   const target=new URL(response.checkoutUrl)
   if(target.origin!=='https://pancake.waffo.ai'||target.username||target.password)return error('invalid_checkout',502)
-  return reply({redirect:target.href,ref},200,{'Set-Cookie':'__Host-waffo='+session+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=34560000'})
+  return reply({redirect:target.href,ref})
  }catch{return error('temporarily_unavailable',503)}
 }

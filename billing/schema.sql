@@ -13,3 +13,9 @@ CREATE INDEX IF NOT EXISTS waffo_ref ON waffo_entries(ref,kind);
 CREATE TABLE IF NOT EXISTS waffo_uses (
  ref TEXT NOT NULL, action TEXT NOT NULL, PRIMARY KEY(ref,action)
 );
+
+CREATE TABLE IF NOT EXISTS purchase_sessions (
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, label TEXT NOT NULL,
+ confirmation TEXT NOT NULL, expires INTEGER NOT NULL, challenge TEXT UNIQUE NOT NULL
+);
+CREATE INDEX IF NOT EXISTS purchase_expiry ON purchase_sessions(expires);
