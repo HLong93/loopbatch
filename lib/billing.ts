@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react'
 
 type Receipt='pending'|'confirmed'|'unknown'|'expired'|'refunded'
-type Plan={products:string[],grants:string[],credits:number,ready:boolean,mode:string,receiptStatus?:Receipt}
+type Plan={account?:{label:string}|null,products:string[],grants:string[],credits:number,ready:boolean,mode:string,receiptStatus?:Receipt}
 type View=Plan & {returning:boolean,slow:boolean}
 const empty:View={products:[],grants:[],credits:0,ready:false,mode:'setup',returning:false,slow:false}
 const receiptKey='loopbatch.waffo.ref.v1'
