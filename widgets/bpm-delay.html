@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>BPM to delay | LoopBatch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f3f4f6' d='M9 8H23V42H36V56H9Z'/%3E%3Ccircle cx='49' cy='49' r='7' fill='%23ff5a1f'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: dark; --ink:#f3f4f6; --muted:#bec4cf; --panel:#12141a; --line:#343a49; --well:#090a0d; --accent:#ff5a1f; --link:#ff966c }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; --ink:#12141a; --muted:#475061; --panel:white; --line:#c4cad4; --well:#f4f5f8; --link:#a53308 }
+  }
+  body { margin:0; min-height:100svh; display:flex; color:var(--ink); font:1rem/1.25 system-ui,sans-serif; background:var(--well) }
+  main, dialog { width:min(100%, 32rem); margin:auto; padding:0 14px; background:var(--panel); border:1px solid var(--line); border-radius:14px; color:inherit }
+  main { min-height: min(360px, 100svh); display:flex; flex-direction:column; justify-content:space-between }
+  header, footer, .controls, .actions, label, dl div { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  h1,h2 { font-size:1.25rem; line-height:1.15; letter-spacing:-.035em; margin:0 }
+  h1::before { content:''; display:inline-block; width:5px; height:.8em; margin-right:8px; background:var(--accent); border-radius:2px }
+  button,input,textarea { color:inherit; font:inherit; border-radius:8px; background:var(--well); border:1px solid var(--line); min-width:0 }
+  button,a { display:inline-flex; justify-content:center; align-items:center; min-height:44px; cursor:pointer; font-weight:650; touch-action:manipulation }
+  button { padding:0 12px; white-space:nowrap }
+  header button, footer button { background:none; border:none; padding:0 2px; color:var(--link); font-size:.9375rem }
+  button:active { opacity:.75 }
+  :focus-visible { outline:2px solid var(--link); outline-offset:2px }
+  .primary { color:#090a0d; background:var(--accent); border-color:var(--accent) }
+  label { flex:1; min-width:0; font-weight:650 }
+  input { width:100%; height:46px; padding:0 8px; font-size:1.375rem; font-weight:700; font-variant-numeric:tabular-nums }
+  #tap { min-height:46px; flex:1 }
+  p { color:var(--muted); margin:5px 0; font-size:.9375rem }
+  #notice[data-error] { color:var(--link); font-weight:600 }
+  dl { margin:0; font-variant-numeric:tabular-nums; border-block:1px solid var(--line); padding:4px 0 }
+  dl div { min-height:30px }
+  dt { color:var(--muted) }
+  dd { margin:0; font-weight:700 }
+  dd::after { content:' ms'; font-weight:400; color:var(--muted) }
+  footer a { font-size:.875rem; color:var(--muted); text-underline-offset:3px; overflow-wrap:anywhere }
+  dialog { width:min(calc(100% - 12px),30rem); padding:14px; max-height:calc(100% - 12px) }
+  dialog::backdrop { background:rgb(0 0 0 / .65) }
+  textarea { width:100%; font: .875rem/1.35 monospace; padding:8px; resize:vertical; margin-top:6px }
+  dialog label { justify-content:start; min-height:44px; font-size:.9375rem }
+  [type=checkbox] { width:20px; height:20px; accent-color:var(--accent); margin:0 }
+  @media (max-width: 300px) { main,dialog { padding-inline:9px } button { padding-inline:8px } #tap { flex:none } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>BPM to delay</h1><button id="reset" type="button">Reset</button></header>
+  <noscript>Enable JavaScript to tap, or divide 60,000 by your BPM for a quarter note in milliseconds.</noscript>
+  <div class="controls">
+    <label>BPM <input id="bpm" value="120" inputmode="decimal" autocomplete="off" aria-describedby="notice"></label>
+    <button id="tap" type="button" class="primary">Tap tempo</button>
+  </div>
+  <p id="notice" role="status">Example: 120 BPM. Tap four beats.</p>
+  <dl aria-label="Delay in milliseconds" aria-live="polite" aria-atomic="true">
+    <div><dt>1/4 · Quarter</dt><dd>500</dd></div>
+    <div><dt>1/8 · Eighth</dt><dd>250</dd></div>
+    <div><dt>1/16 · Sixteenth</dt><dd>125</dd></div>
+    <div><dt>Dotted eighth</dt><dd>375</dd></div>
+    <div><dt>Eighth triplet</dt><dd>166.67</dd></div>
+  </dl>
+  <footer>
+    <a id="credit" href="https://audiobpmcalculator.com/" rel="nofollow noopener noreferrer" target="_blank">audiobpmcalculator.com</a>
+    <button id="embed" type="button" aria-haspopup="dialog">Embed</button>
+  </footer>
+</main>
+<dialog aria-labelledby="embed-title">
+  <h2 id="embed-title">Embed this calculator</h2>
+  <p>Paste into a Custom HTML block. No backlink required.</p>
+  <textarea id="code" aria-label="Embed HTML" rows="3" readonly spellcheck="false"></textarea>
+  <label><input id="linked" type="checkbox" checked> Include the credit link</label>
+  <div class="actions">
+    <button id="copy" type="button" class="primary">Copy embed HTML</button>
+    <button id="close" type="button">Close</button>
+  </div>
+  <p role="status" id="feedback">One page request. No tracking or audio access.</p>
+</dialog>
+<!-- widget script -->
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+  "title": "How LoopBatch Estimates BPM and Checks Half-Time | LoopBatch",
+  "description": "Follow a loop from local browser decoding to a tempo estimate, then use its length and a click to check half-time and double-time choices.",
+  "h1": "How LoopBatch finds a beat in your loop",
+  "heroText": "LoopBatch looks for repeating changes in sound energy. It can’t hear the count a drummer had in mind. If the same loop sounds right at both 75 and 150 BPM, the useful answer depends on where the bars fall in your project.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "check-the-bars",
+      "title": "Check the bars before you rename a loop",
+      "body": "Start with a clean eight-second loop in 4/4. If you count four bars, you have sixteen quarter-note beats. Multiply 60 by 16 and divide by eight seconds: the result is 120 BPM. Change only the number of bars you count and you get three different grids for the same audio.",
+      "table": {
+        "caption": "One eight-second loop in 4/4",
+        "columns": ["Bars", "Beats", "BPM", "Beat length"],
+        "rows": [
+          { "cells": ["2", "8", "60", "1,000 ms"] },
+          { "cells": ["4", "16", "120", "500 ms"] },
+          { "cells": ["8", "32", "240", "250 ms"] }
+        ]
+      },
+      "steps": [
+        { "title": "Line up the downbeat.", "body": "Turn off automatic stretching in your music software. Place the first clear downbeat on a bar line, set a [click](/metronome/) to the proposed tempo and play several repeats. Listen for the start of the phrase rather than trying to match every hi-hat." },
+        { "title": "Compare the counts.", "body": "If the click stays aligned but the bars feel twice as long or short as expected, compare [half-time and double-time](/half-time-double-time/). Changing the BPM label does not stretch the recording or change its pitch." },
+        { "title": "Check for drift.", "body": "If the click slips, measure from the first downbeat to the next intended loop boundary. Exclude pickups and reverb tails. A live performance may change speed. In compound meter, agree on what you’re counting, such as eighth notes or dotted quarters, before comparing numbers." }
+      ]
+    },
+    {
+      "id": "local-decoding",
+      "title": "From a file to a waveform",
+      "body": "When you select a WAV, MP3 or M4A file, your browser reads its bytes into memory. LoopBatch checks the file header and decodes the recording into a Web Audio AudioBuffer. The buffer holds samples of the waveform and a sample rate that tells us how many samples represent one second.",
+      "items": [
+        { "title": "WAV", "body": "For WAV, a local decoder first tries to preserve the original sample rate. For other WAV encodings and for MP3 and M4A, the browser’s [Web Audio decoder](https://www.w3.org/TR/webaudio-1.0/#dom-baseaudiocontext-decodeaudiodata) can do the work. If MP3 decoding fails, LoopBatch can load an additional decoder that also runs on your device. For an unreadable M4A, try exporting a PCM WAV." },
+        { "title": "Time", "body": "File size is a poor clock. Two MP3 files can contain the same performance at different bit rates. They occupy different amounts of storage but should have much the same playing time. Silence at the beginning, on the other hand, occupies real time even if it contributes little to the beat." }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Why your audio stays in the browser",
+      "body": "The [BPM calculator](/) passes the decoded samples directly to the tempo estimator in the page. There is no upload step or remote listening service. You can check this yourself: open the Network panel in your browser’s developer tools, clear it, select a short test loop and inspect the requests and their payloads. You should not see a request containing your recording.",
+      "items": [
+        { "title": "Network activity", "body": "Local analysis does not mean the whole website is offline. Loading the page or a decoder, measuring site use, signing in and checking out can involve network requests. See the [privacy policy](/privacy/) and [cookie information](/cookies/) for what those features handle." }
+      ]
+    },
+    {
+      "id": "onsets",
+      "title": "What counts as an onset?",
+      "body": "The estimator reads the first decoded channel in roughly five-millisecond windows, about 200 observations per second. It measures the rise in energy in the full signal and in a smoothed version that emphasizes lower frequencies. A rise in the lower band gets twice the weight of a rise in the full band.",
+      "items": [
+        { "title": "Onset envelope", "body": "The resulting series is called an onset envelope. A kick drum often makes a prominent peak. A sustained bass note can be loud but contribute little after its initial attack. The estimator subtracts the average level and keeps positive values. If the clearest rhythm lives only in the right channel of a stereo file, the estimate may miss it." }
+      ]
+    },
+    {
+      "id": "tempo-search",
+      "title": "How a candidate tempo wins",
+      "body": "Imagine placing a copy of the envelope over the original and sliding it to the right. When many peaks overlap, the delay between copies is a plausible beat interval. This comparison is called autocorrelation. At 120 BPM a beat takes half a second, or about 100 windows. The estimator also checks for alignment after two, three and four such intervals.",
+      "items": [
+        { "title": "Search range", "body": "The search covers 60 through 200 BPM in tenths of a BPM, with a gentle preference for tempos near 115. Estimates close to whole numbers are rounded. The step size describes the search grid, not measurement accuracy. A slow performance may register at twice its tempo. The 240 BPM count above is outside the automatic range but still musically possible." },
+        { "title": "Confidence", "body": "LoopBatch withholds a tempo when the best score is no higher than 0.045. A strong reading requires a score above 0.38 and at least three seconds of audio. Those thresholds are not percentages of correct answers. Even a perfectly regular pattern can support the wrong counting level." }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "When to leave the number out",
+      "body": "A swelling pad, a spoken phrase or a single drum hit may have no useful repeating pulse. Try [tapping the tempo](/tap-tempo/) or keep the original name. For a batch, spot-check an unusually fast result and an unusually slow one before accepting the rest.",
+      "items": [
+        { "title": "Corrections", "body": "To [report a disagreement](/contact/), send the duration, expected bar count, meter, browser and displayed tempo. A description of a simple click pattern is usually more useful than a private recording. Please leave the audio out." }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://audiobpmcalculator.com/#organization",
+        "name": "LoopBatch",
+        "url": "https://audiobpmcalculator.com/",
+        "email": "hello@audiobpmcalculator.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://audiobpmcalculator.com/#website",
+        "name": "LoopBatch",
+        "url": "https://audiobpmcalculator.com/",
+        "publisher": { "@id": "https://audiobpmcalculator.com/#organization" }
+      },
+      {
+        "@type": "AboutPage",
+        "@id": "https://audiobpmcalculator.com/methodology/#page",
+        "url": "https://audiobpmcalculator.com/methodology/",
+        "name": "How LoopBatch finds a beat in your loop",
+        "description": "How LoopBatch estimates tempo from audio without uploading your recording.",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://audiobpmcalculator.com/#website" },
+        "about": { "@id": "https://audiobpmcalculator.com/#organization" },
+        "publisher": { "@id": "https://audiobpmcalculator.com/#organization" },
+        "mainEntity": { "@id": "https://audiobpmcalculator.com/methodology/#article" }
+      },
+      {
+        "@type": "TechArticle",
+        "@id": "https://audiobpmcalculator.com/methodology/#article",
+        "mainEntityOfPage": { "@id": "https://audiobpmcalculator.com/methodology/#page" },
+        "url": "https://audiobpmcalculator.com/methodology/",
+        "headline": "How LoopBatch finds a beat in your loop",
+        "description": "Follow a loop from local browser decoding to a tempo estimate, then use its length and a click to check half-time and double-time choices.",
+        "inLanguage": "en",
+        "author": { "@id": "https://audiobpmcalculator.com/#organization" },
+        "publisher": { "@id": "https://audiobpmcalculator.com/#organization" },
+        "dateModified": "2026-12-30",
+        "citation": "https://www.w3.org/TR/webaudio-1.0/#dom-baseaudiocontext-decodeaudiodata"
+      }
+    ]
+  }
+}

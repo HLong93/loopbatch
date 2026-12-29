@@ -2,6 +2,7 @@ import AbletonClipBpmPage from "./AbletonClipBpmPage";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
+import MethodologyPage from "./MethodologyPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -41,6 +42,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/bpm-key-detector/": KeyBpmDetectorPage,
   "/guides/ableton-original-clip-bpm/": AbletonClipBpmPage,
   "/tap-tempo/": TapTempoPage,
+  "/methodology/": MethodologyPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,
