@@ -26,7 +26,7 @@ export function AccountNav() {
     <button type="button" className="purchase-nav" aria-haspopup="dialog" onClick={()=>panel.current?.showModal()}>{icon}Account</button>
     <dialog className="purchase-panel" ref={panel} aria-label="Your account" onClick={e=>{if(e.target===panel.current)panel.current.close()}}>
       <div>
-        <button type="button" aria-label="Close account" onClick={()=>panel.current?.close()}>脳</button>
+        <button type="button" aria-label="Close account" onClick={()=>panel.current?.close()}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
         <strong>Your account</strong>
         <p>{account.label}</p>
         <h3>Purchases</h3>
