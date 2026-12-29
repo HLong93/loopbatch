@@ -308,6 +308,18 @@ footer a[href^='mailto:']{white-space:nowrap}
 .calc-copy-cell{text-align:end}
 .calc-copy-btn.calc-copied,.tap-action.calc-copied,.calc-copy-btn.calc-copied strong,.tap-action.calc-copied strong{color:var(--ok-ink)}
 .batch-drop{text-align:center}
+.batch-pro{display:grid;gap:14px;padding:clamp(16px,2.2vw,24px);background:var(--surface-alt);border:1px solid var(--accent-line);border-radius:var(--radius);scroll-margin-block:5rem}
+.batch-pro:target{border-color:var(--accent)}
+.batch-pro .ss-primary{justify-self:start;min-height:48px}
+.pro-comparison{display:flex;flex-wrap:wrap;gap:10px 32px}
+.pro-comparison>div{display:grid;gap:2px}
+.pro-comparison strong{font-size:1.125rem}
+.pro-comparison>div:last-child strong{color:var(--accent-ink)}
+.batch-pro p,.tiers .pro-trust{margin:0}
+.pro-trust{font-size:.94rem;line-height:1.5;color:var(--text);font-weight:700;text-wrap:balance}
+.pro-account,.pro-comparison span{font-size:.925rem;color:#cbd0db;line-height:1.5}
+.pro-account a{text-underline-offset:3px}
+@media(max-width:600px){.batch-pro .ss-primary{width:100%}.pro-account a{display:block;padding-block:10px}}
 .batch-toolbar,.batch-strip-head{justify-content:space-between}
 .batch-strip{padding:8px 12px;gap:6px;background:var(--surface-alt);border:1px solid var(--line);border-radius:var(--radius)}
 .batch-file{min-width:0;overflow-wrap:anywhere}

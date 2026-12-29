@@ -3,8 +3,8 @@ import {useEffect,useState} from 'react'
 
 type Receipt='pending'|'confirmed'|'unknown'|'expired'|'refunded'
 type Plan={account?:{label:string}|null,products:string[],grants:string[],credits:number,ready:boolean,mode:string,receiptStatus?:Receipt}
-type View=Plan & {returning:boolean,slow:boolean}
-const empty:View={products:[],grants:[],credits:0,ready:false,mode:'setup',returning:false,slow:false}
+type View=Plan & {loaded:boolean,returning:boolean,slow:boolean}
+const empty:View={products:[],grants:[],credits:0,ready:false,mode:'setup',loaded:false,returning:false,slow:false}
 const receiptKey='loopbatch.waffo.ref.v1'
 const isReturn=()=>new URLSearchParams(location.search).get('waffo')==='return'
 const validRef=(ref:unknown):ref is string=>typeof ref==='string' && /^[a-f0-9-]{36}$/.test(ref)
@@ -52,11 +52,11 @@ export function useBilling(){
         const closed=next.receiptStatus==='refunded'||next.receiptStatus==='expired'
         const waiting=returning&&!active&&!closed
         if(returning&&!waiting)clearReturn()
-        set({...next,returning:waiting,slow:waiting&&Date.now()-start>=45000})
+        set({...next,loaded:true,returning:waiting,slow:waiting&&Date.now()-start>=45000})
       }catch{
         // A transient read failure must not unmount an active workspace and lose local files.
         retry=true
-        if(alive)set(last=>({...last,ready:false,products:[],returning,slow:returning&&Date.now()-start>=45000}))
+        if(alive)set(last=>({...last,loaded:true,ready:false,products:[],returning,slow:returning&&Date.now()-start>=45000}))
       }finally{
         checking=false
         if(alive)timer=window.setTimeout(refresh,isReturn()?(Date.now()-start<45000?2500:15000):retry?10000:120000)
