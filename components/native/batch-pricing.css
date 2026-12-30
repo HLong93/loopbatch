@@ -29,40 +29,40 @@ main#main.Pricing > .ss-section a.ss-primary.bp-cta {
 }
 
 main#main.Pricing > .ss-section:first-child {
-  padding-block: clamp(0.85rem, 1.5vw, 1.25rem) clamp(0.75rem, 1.2vw, 1rem);
+  padding-block: clamp(0.65rem, 1.1vw, 0.95rem) clamp(0.6rem, 1vw, 0.8rem);
 }
 
 main#main.Pricing > .ss-section:first-child > .ss-container {
-  gap: 8px;
+  gap: 6px;
 }
 
 main#main.Pricing > .ss-section:first-child h1 {
-  font-size: clamp(1.85rem, 3.1vw, 2.5rem);
+  font-size: clamp(1.75rem, 2.9vw, 2.35rem);
   line-height: 1.06;
   max-width: 26ch;
 }
 
 main#main.Pricing > .ss-section:first-child p {
-  font-size: clamp(0.95rem, 1.15vw, 1.04rem);
+  font-size: clamp(0.93rem, 1.1vw, 1rem);
   color: #c3cad6;
-  max-width: 72ch;
+  max-width: 76ch;
 }
 
 main#main.Pricing > #plans {
-  padding-block: clamp(0.9rem, 1.5vw, 1.25rem) clamp(1.8rem, 3vw, 2.6rem);
+  padding-block: clamp(0.75rem, 1.2vw, 1rem) clamp(1.6rem, 2.8vw, 2.4rem);
 }
 
 main#main.Pricing > #plans > .ss-container {
-  gap: 10px;
+  gap: 8px;
 }
 
 main#main.Pricing > #plans .ss-head h2 {
-  font-size: clamp(1.25rem, 1.9vw, 1.55rem);
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
 }
 
 main#main.Pricing > #plans .ss-flow > p:first-child {
-  margin-block: 0 4px;
-  font-size: 0.92rem;
+  margin-block: 0 2px;
+  font-size: 0.9rem;
   color: #b4bdcc;
 }
 
@@ -306,8 +306,8 @@ main#main.Batch > .ss-section:first-child > .ss-container > .ss-body > .ss-flow 
 .bp-bay {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  padding: clamp(17px, 2vw, 22px);
+  gap: 9px;
+  padding: clamp(15px, 1.7vw, 19px);
   min-width: 0;
 }
 
@@ -414,7 +414,8 @@ main#main.Batch > .ss-section:first-child > .ss-container > .ss-body > .ss-flow 
   font-weight: 700;
 }
 
-.bp-tok-safe {
+.bp-tok-safe,
+.bp-tok-csv {
   color: var(--ok);
   font-weight: 700;
 }
@@ -498,8 +499,8 @@ main#main.Batch > .ss-section:first-child > .ss-container > .ss-body > .ss-flow 
 .bp-trust-item {
   display: grid;
   align-content: start;
-  gap: 6px;
-  padding: 16px 20px;
+  gap: 4px;
+  padding: 11px 18px;
 }
 
 .bp-trust-item:first-child {
@@ -717,6 +718,10 @@ main#main.Pricing table.bp-spec-table :is(th, td) {
   text-align: left;
 }
 
+main#main.Pricing table.bp-spec-table tr:nth-child(even) {
+  background: transparent;
+}
+
 main#main.Pricing table.bp-spec-table tbody tr:last-child :is(th, td) {
   border-bottom: 0;
 }
@@ -777,18 +782,25 @@ main#main.Pricing table.bp-spec-table tbody td:nth-child(3) {
   font-family: var(--ps);
   font-size: 0.87rem;
   color: #a9b2c2;
-  max-width: 52ch;
+  max-width: 64ch;
+  text-wrap: balance;
 }
 
 /* Inline limit trigger banner (replaces detached dark box) */
 .bp-limit {
   display: grid;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10px;
+  padding: 12px 15px;
   border-radius: 10px;
-  background: #141214;
+  background: #151214;
   border: 1px solid rgba(255, 90, 31, 0.45);
   border-left: 3px solid var(--accent);
+}
+
+.bp-limit.is-inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
 }
 
 .bp-limit-head {
@@ -1046,31 +1058,62 @@ main#main.Batch table.bp-diff-ledger code {
   color: #a9b2c2;
 }
 
-/* Fallback ProCard when checkout is not yet ready */
+/* Fallback ProCard on /, /bpm-key-detector/, and /batch/ when checkout is not yet ready */
 .bp-procard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px 18px;
-  padding: 14px 16px;
-  border-radius: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 90, 31, 0.36);
   border-left: 3px solid var(--accent);
   background: #10141e;
+  max-inline-size: 56rem;
+  margin: 12px auto 0;
+}
+
+.Batch .batch-shell .bp-procard {
+  max-inline-size: none;
+  margin: 0;
+  border-radius: 10px;
 }
 
 .bp-procard-copy {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
-.bp-procard-copy strong {
-  font-size: 0.96rem;
+.bp-procard-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-shipsite-paywall].bp-procard .bp-procard-head strong {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 0.98rem;
+  font-weight: 750;
   color: #ffffff;
 }
 
-.bp-procard-copy span {
+.bp-procard-price {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  font: 700 0.78rem/1.3 var(--pm);
+  color: var(--amber);
+}
+
+.bp-procard-copy > span {
   font-size: 0.86rem;
   color: #c3cad6;
   line-height: 1.45;
@@ -1114,9 +1157,18 @@ main#main.Batch table.bp-diff-ledger code {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .bp-bay-pro {
+    order: -1;
+    border-bottom: 1px solid #232836;
+  }
+
   .bp-bay-free {
     border-right: 0;
-    border-bottom: 1px solid #232836;
+    border-bottom: 0;
+  }
+
+  .bp-limit.is-inline {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bp-artifact-col + .bp-artifact-col {
@@ -1154,8 +1206,34 @@ main#main.Batch table.bp-diff-ledger code {
   }
 
   .bp-bay {
-    padding: 18px 16px;
-    gap: 13px;
+    padding: 14px 15px;
+    gap: 10px;
+  }
+
+  main#main.Pricing > .ss-section:first-child {
+    padding-block: 0.5rem 0.45rem;
+  }
+
+  main#main.Pricing > #plans {
+    padding-block: 0.55rem 1.4rem;
+  }
+
+  main#main.Pricing > #plans .ss-flow > p:first-child {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .bp-bay .bp-price-num {
+    font-size: 2.05rem;
+  }
+
+  .bp-bay .bp-features {
+    gap: 5px;
+  }
+
+  .bp-bay .bp-features li {
+    font-size: 0.86rem;
+    line-height: 1.32;
   }
 
   .bp-batch-pro-compare,

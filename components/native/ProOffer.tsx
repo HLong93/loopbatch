@@ -122,7 +122,7 @@ export function PricingPro({title}: {title: string; body?: string}) {
   </article>
 }
 
-export function BatchPro({billing, demo, limitAttempted = 0}: {billing: Billing; demo: boolean; limitAttempted?: number}) {
+export function BatchPro({billing, demo, limitAttempted = 0, exported = false}: {billing: Billing; demo: boolean; limitAttempted?: number; exported?: boolean}) {
   const available = forSale(billing)
   // Sample rows do not qualify as customer activity. Keep the CTA functional.
   const {card, tags, click} = useOffer('panel', available && !demo)
@@ -146,10 +146,16 @@ export function BatchPro({billing, demo, limitAttempted = 0}: {billing: Billing;
   }, [])
   if (!billing.loaded) return null
   if (!available) return <aside className="bp-batch-unavailable" id="pro" tabIndex={-1} ref={card} role="status">LoopBatch Pro ($4.99 once for 50-loop batches, Key/Camelot tags, and CSV export) is unavailable right now. You can still rename up to 3 loops free.</aside>
-  return <aside className={`bp-batch-pro${limitAttempted > 0 ? ' is-limit-hit' : ''}`} id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
+  const highlighted = limitAttempted > 0 || exported
+  const heading = limitAttempted > 3
+    ? `Tag all ${limitAttempted} loops in one batch with Pro`
+    : exported
+      ? 'ZIP downloaded. Ready for 50-loop packs with Key & CSV?'
+      : 'Need full sample packs? Step up from 3 to 50 loops'
+  return <aside className={`bp-batch-pro${highlighted ? ' is-limit-hit' : ''}`} id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
     <div className="bp-batch-pro-compare">
       <div className="bp-batch-pro-head">
-        <h2>{limitAttempted > 3 ? `Tag all ${limitAttempted} loops in one batch with Pro` : 'Need full sample packs? Step up from 3 to 50 loops'}</h2>
+        <h2>{heading}</h2>
         <p>Keep your existing audio bytes untouched while adding Key, Camelot codes, and a CSV reference sheet.</p>
       </div>
       <CapacityMeter compact />
@@ -171,7 +177,7 @@ export function BatchPro({billing, demo, limitAttempted = 0}: {billing: Billing;
           <tr>
             <th scope="row">Export</th>
             <td>ZIP only</td>
-            <td>ZIP + <code>mapping.csv</code> (BPM, Key, Camelot)</td>
+            <td>ZIP + <code className="bp-tok-csv">mapping.csv</code> (BPM, Key, Camelot)</td>
           </tr>
         </tbody>
       </table>

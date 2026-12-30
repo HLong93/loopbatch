@@ -295,8 +295,8 @@ export default function BatchTool(){
  <PrintButton disabled={busy||!tracks.length}/>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
- {!rows.length&&<RenameExample/>}
- {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)} limitAttempted={drawer?attemptedCount:0}/>}
+ {!rows.length&&!drawer&&<RenameExample/>}
+ {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)} limitAttempted={drawer?attemptedCount:0} exported={exported}/>}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
  <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
    original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
@@ -323,14 +323,16 @@ function LaunchNotice({attempted,hasRows,canUpgrade,close}:{attempted:number,has
   target.focus({preventScroll:true})
   target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }
- return <aside className="bp-limit" aria-label="Batch limits" role="status">
+ const proRightBelow=canUpgrade&&!hasRows
+ return <aside className={`bp-limit${proRightBelow?' is-inline':''}`} aria-label="Batch limits" role="status">
   <div className="bp-limit-head">
    <strong>{attempted>3?`You selected ${attempted} loops. Free handles 3 per batch.`:'Free handles up to 3 loops per batch.'}</strong>
-   <p>{hasRows?'Remove a row to finish 3 loops free':'Pick up to 3 loops to rename free'}, or unlock LoopBatch Pro ($4.99 once) for up to 50 loops with Key, Camelot tags, and mapping.csv.</p>
+   <p>{hasRows?'Remove a row to stay within 3 free loops, or unlock 50-loop batches with Key, Camelot tags, and mapping.csv below.':proRightBelow?'Pick up to 3 loops to rename free, or unlock 50-loop Pro ($4.99 once) right below.':'Pick up to 3 loops to rename free, or unlock LoopBatch Pro ($4.99 once) for up to 50 loops with Key, Camelot tags, and mapping.csv.'}</p>
   </div>
-  <CapacityMeter compact/>
+  {!canUpgrade&&<CapacityMeter compact/>}
   <div className="bp-limit-actions">
-   {canUpgrade?<button type="button" className="ss-primary bp-limit-jump" onClick={jumpToPro}>Jump to Pro ($4.99 once)</button>:<a className="ss-secondary bp-limit-jump" href="/pricing/">Compare Free vs Pro</a>}
+   {canUpgrade&&hasRows&&<button type="button" className="ss-secondary bp-limit-jump" onClick={jumpToPro}>Jump to Pro ($4.99 once)</button>}
+   {!canUpgrade&&<a className="ss-secondary bp-limit-jump" href="/pricing/">Compare Free vs Pro</a>}
    <button type="button" className="ss-secondary bp-limit-dismiss" onClick={close}>Keep working with 3</button>
   </div>
  </aside>

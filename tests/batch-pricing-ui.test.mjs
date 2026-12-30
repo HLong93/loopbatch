@@ -45,10 +45,21 @@ test('HLO-613 /batch/ and /pricing/ highlight 3 vs 50 batch scale, Key/Camelot, 
   assert.match(pricingPage, /no subscription/i)
   assert.match(pricingPage, /Restore with Google/i)
 
-  // Limit trigger on /batch/ bridges into Pro without blocking free use
+  // Limit trigger & post-export warm upsell on /batch/ bridge cleanly into Pro without duplicate CTAs
   assert.match(batchTool, /bp-limit/)
+  assert.match(batchTool, /!rows\.length&&!drawer&&<RenameExample/)
+  assert.match(batchTool, /exported=\{exported\}/)
   assert.match(batchTool, /CapacityMeter/)
   assert.match(batchTool, /Keep working with 3/)
+  assert.match(proOffer, /ZIP downloaded\. Ready for 50-loop packs with Key & CSV\?/)
+
+  // CSS regressions guarded: spec table clears zebra stripes, mobile /pricing/ surfaces Pro first, ProCard clears pill collision
+  const css = read('../components/native/batch-pricing.css')
+  assert.match(css, /table\.bp-spec-table tr:nth-child\(even\)\s*\{\s*background:\s*transparent/)
+  assert.match(css, /\.bp-bay-pro\s*\{\s*order:\s*-1/)
+  assert.match(css, /\[data-shipsite-paywall\]\.bp-procard \.bp-procard-head strong/)
+  assert.equal(pricingContent.sections[1].table.rows[0].cells[1], '3 loops')
+  assert.equal(pricingContent.sections[1].table.rows[0].cells[2], '50 loops (16× Free)')
 
   // Audited Pro funnel attributes stay intact (never double-instrumented with data-shipsite-paywall on ProOffer)
   assert.match(proOffer, /data-pro-action="nav"/)
