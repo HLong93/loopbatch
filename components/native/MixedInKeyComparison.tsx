@@ -8,10 +8,12 @@ import './comparison.css'
 function ExampleSheet() {
   return <figure className="example-sheet">
     <figcaption>LoopBatch <span>Example tempo sheet</span></figcaption>
-    <svg viewBox="0 0 320 52" aria-hidden="true">
-      {[46,32,18,12,8,5,4,3,21,11,7,4,9,5,3,2,38,26,12,7,17,8,5,3,25,15,7,5,4,3,5,4,48,28,19,12,7,5,4,3,20,14,8,4,12,6,4,3,41,27,15,8,16,9,7,4,28,12,7,6,4,3,2,3].map((height, i) =>
-        <rect key={i} x={i * 5 + 1} y={26 - height / 2} width="3" height={height} fill={i % 16 < 3 ? '#c6420b' : 'currentColor'} />)}
-    </svg>
+    <div className="example-sheet-wave">
+      <svg viewBox="0 0 320 52" aria-hidden="true">
+        {[46,32,18,12,8,5,4,3,21,11,7,4,9,5,3,2,38,26,12,7,17,8,5,3,25,15,7,5,4,3,5,4,48,28,19,12,7,5,4,3,20,14,8,4,12,6,4,3,41,27,15,8,16,9,7,4,28,12,7,6,4,3,2,3].map((height, i) =>
+          <rect key={i} x={i * 5 + 1} y={26 - height / 2} width="3" height={height} rx="1" fill={i % 16 < 3 ? '#ff5a1f' : i % 8 < 2 ? '#fbbf24' : '#64748b'} />)}
+      </svg>
+    </div>
     <table>
       <thead><tr><th scope="col">Renamed copy</th><th scope="col">BPM</th><th scope="col">Half</th></tr></thead>
       <tbody>
@@ -33,26 +35,30 @@ export default function MixedInKeyComparison({ config, content, route }: NativeR
           <div>
             <h1>{content.h1}</h1>
             <p>{content.heroText}</p>
-            <a className="ss-primary" href={batch.href}>{batch.label}</a>
-            <a className="comparison-price" href={pricing.href}>{pricing.label}</a>
+            <div className="comparison-actions">
+              <a className="ss-primary" href={batch.href}>{batch.label}</a>
+              <a className="comparison-price" href={pricing.href}>{pricing.label}</a>
+            </div>
           </div>
           <ExampleSheet />
         </div>
         {content.sections.map(({ id, title, body, table, items }) => <section key={id} id={id} aria-labelledby={`${id}-title`}>
           <h2 id={`${id}-title`}>{title}</h2>
+          <p><Copy text={body} /></p>
           {id === 'faq' && <>
             <Faq items={content.faq ?? []} />
-            <a className="ss-primary" href={batch.href}>{batch.label}</a>
+            <div className="comparison-faq-cta">
+              <a className="ss-primary" href={batch.href}>{batch.label}</a>
+            </div>
           </>}
-          <p><Copy text={body} /></p>
-          {table && <table className="workflow-table" aria-labelledby={`${id}-title`}>
+          {table && <div className="workflow-table-wrap"><table className="workflow-table" aria-labelledby={`${id}-title`}>
             <thead><tr>{table.columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
             <tbody>{table.rows.map(({ cells: [label, ...values] }) => <tr key={label}>
               <th scope="row">{label}</th>
               {values.map((text, i) => <td key={table.columns[i + 1]}><Copy text={text} /></td>)}
             </tr>)}</tbody>
-          </table>}
-          {items && <div className="workflow-examples">{items.map(item => <div key={item.title}>
+          </table></div>}
+          {items && <div className="workflow-examples">{items.map(item => <div key={item.title} className="workflow-card">
             <h3>{item.title}</h3><p><Copy text={item.body} /></p>
           </div>)}</div>}
         </section>)}
