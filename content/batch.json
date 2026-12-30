@@ -1,8 +1,8 @@
 {
-  "title": "Batch Rename Audio Files by BPM | LoopBatch",
-  "description": "Batch rename audio files by BPM for free. Check up to 3 WAV, MP3 or M4A loops locally, confirm tempos and download renamed originals in one ZIP.",
+  "title": "Batch Rename Audio Files by BPM – Free ZIP | LoopBatch",
+  "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
   "h1": "Batch Rename Audio Files by BPM",
-  "heroText": "Free • Choose up to 3 WAV, MP3 or M4A loops, each up to 8 MB and 30 seconds. Confirm tempos to download one ZIP. Nothing uploads.",
+  "heroText": "Drop in WAV, MP3 or M4A loops. LoopBatch detects the BPM and previews new names. Check the tempos, then download a ZIP. Your audio stays on this device.",
   "ctas": [
     {
       "label": "Check one file",
@@ -54,7 +54,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "LoopBatch",
-    "description": "Batch rename audio files by BPM for free. Check up to 3 WAV, MP3 or M4A loops locally, confirm tempos and download renamed originals in one ZIP.",
+    "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {
