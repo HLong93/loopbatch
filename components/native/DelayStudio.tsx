@@ -135,7 +135,7 @@ export default function DelayStudio() {
                   {variant?.reason && <small>{variant.reason}</small>}
                 </button>
               })}
-              <button aria-pressed={echo} onClick={() => { audio.stop(); setEcho(!echo) }}>Hear echo: {echo ? 'On' : 'Off'}</button>
+              <button className={s.echoToggle} aria-pressed={echo} onClick={() => { audio.stop(); setEcho(!echo) }}><span className={s.led} aria-hidden="true" />Hear echo: {echo ? 'On' : 'Off'}</button>
               <button onClick={() => { change(defaults); setExample(true); setEcho(true) }}>Reset</button>
             </div>
           </div>
@@ -157,16 +157,18 @@ export default function DelayStudio() {
         {studio && selected && <div className={s.side}>
           <section className={s.readout} aria-labelledby="delay-title">
             <h2 id="delay-title">{selected.label} delay</h2>
-            <div className={s.values} aria-live="polite" aria-atomic="true">
-              <strong>{selected.msText} <small>ms</small></strong><span>{selected.hzText} Hz LFO</span>
+            <div className={s.oledPanel}>
+              <div className={s.values} aria-live="polite" aria-atomic="true">
+                <strong>{selected.msText} <small>ms</small></strong><span>{selected.hzText} Hz LFO</span>
+              </div>
             </div>
             <div className={s.pair}>
               <button className={s.primary} onClick={() => copy(selected.msText, 'ms', 'delay')}>Copy ms</button>
               <button onClick={() => copy(selected.hzText, 'Hz', 'delay')}>Copy Hz</button>
             </div>
             <CopyStatus feedback={feedback} area="delay" />
-            {echo && <button className={s.listen} onClick={() => audio.playing ? audio.stop() : audio.play(selected.ms)}>
-              {audio.playing ? 'Stop echoes' : 'Preview four echoes'}
+            {echo && <button className={s.listen} data-playing={audio.playing ? 'true' : undefined} onClick={() => audio.playing ? audio.stop() : audio.play(selected.ms)}>
+              <span className={s.led} aria-hidden="true" />{audio.playing ? 'Stop echoes' : 'Preview four echoes'}
             </button>}
             {audio.error && <div role="status" className={s.error}>{audio.error}</div>}
           </section>
