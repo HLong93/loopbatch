@@ -430,6 +430,20 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "How LoopBatch Estimates BPM and Checks Half-Time | LoopBatch",
+      "description": "Follow a loop from local browser decoding to a tempo estimate, then use its length and a click to check half-time and double-time choices.",
+      "index": true,
+      "canonical": "/methodology/",
+      "navLabel": "Methodology",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
       "path": "/guides/ableton-original-clip-bpm/",
       "contentKey": "ableton-original-clip-bpm",
       "title": "Ableton: Find Original BPM of Any Clip | LoopBatch",
@@ -1165,6 +1179,10 @@
           "href": "/sample-pack-validator/"
         },
         {
+          "label": "Embed a delay calculator",
+          "href": "/embed/bpm-delay/"
+        },
+        {
           "label": "Ableton Clip BPM Guide",
           "href": "/guides/ableton-original-clip-bpm/"
         },
@@ -1184,6 +1202,10 @@
         {
           "label": "Studio expense sheet",
           "href": "/invoice/"
+        },
+        {
+          "label": "Methodology",
+          "href": "/methodology/"
         },
         {
           "label": "Contact",

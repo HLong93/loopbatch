@@ -90,9 +90,13 @@ export async function buildCspManifest(distRoot, siteConfig, hostsFor) {
   await collectHtmlFiles(distRoot, "", htmlFiles);
   htmlFiles.sort((left, right) => left.localeCompare(right, "en"));
   const routes = {};
+  const styles = {};
   for (const relative of htmlFiles) {
     const html = await readFile(join(distRoot, ...relative.split("/")), "utf8");
     const key = routeKeyForDistPath(relative);
+    if (key === '/embed/bpm-delay') {
+      styles[key] = Array.from(html.matchAll(/<style>([\s\S]*?)<\/style>/gi), match => inlineScriptHash(match[1]));
+    }
     // about.html and about/index.html both map to /about: union the hashes so
     // whichever file the asset router serves is covered.
     const hashes = new Set(routes[key] ?? []);
@@ -102,7 +106,7 @@ export async function buildCspManifest(distRoot, siteConfig, hostsFor) {
   const sortedRoutes = Object.fromEntries(
     Object.entries(routes).sort(([left], [right]) => left.localeCompare(right, "en")),
   );
-  return { contract: CSP_MANIFEST_CONTRACT, hosts: hostsFor(siteConfig), routes: sortedRoutes };
+  return { contract: CSP_MANIFEST_CONTRACT, hosts: hostsFor(siteConfig), routes: sortedRoutes, styles };
 }
 
 async function main() {

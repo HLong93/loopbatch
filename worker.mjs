@@ -222,6 +222,48 @@ export default {
   }
 };
 
+const widgetPath = '/embed/bpm-delay/';
+
+// Only this static document may be framed by other sites. Fetch an anonymous
+// asset (no query, credentials, Range or referrer), never the site shell/API.
+async function serveWidget(request, env) {
+  // Only the unframeable, top-level installer gets a real origin for a
+  // user-initiated clipboard write. Unknown destinations stay sandboxed.
+  const installer = request.headers.get('Sec-Fetch-Dest') === 'document';
+  const headers = new Headers({
+    'Vary': 'Sec-Fetch-Dest',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+    'Permissions-Policy': `camera=(), microphone=(), geolocation=(), payment=(), clipboard-read=(), clipboard-write=(${installer ? 'self' : ''})`,
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+  });
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    headers.set('Allow', 'GET, HEAD');
+    return new Response(null, { status: 405, headers });
+  }
+  const [asset, manifest] = await Promise.all([
+    env.ASSETS.fetch(new URL(widgetPath, request.url)), loadCspManifest(env, request.url),
+  ]);
+  const key = cspRouteKey(widgetPath);
+  const scripts = manifest?.routes?.[key];
+  const styles = manifest?.styles?.[key];
+  if (asset.status !== 200 || !/^text\/html\b/i.test(asset.headers.get('Content-Type')) ||
+      scripts?.length !== 1 || styles?.length !== 1) {
+    return new Response(null, { status: asset.status === 404 ? 404 : 503, headers });
+  }
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  if (!installer) headers.set('Cache-Control', 'public, max-age=300');
+  headers.set('Content-Security-Policy', [
+    "default-src 'none'", "base-uri 'none'", "form-action 'none'", "connect-src 'none'", 'img-src data:',
+    `script-src '${scripts[0]}'`, `style-src '${styles[0]}'`,
+    installer ? "frame-ancestors 'none'" : 'frame-ancestors *; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  ].join('; '));
+  return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
+}
+
 async function serve(request, env, ctx) {
     const incoming = new URL(request.url);
     if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
@@ -236,6 +278,7 @@ async function serve(request, env, ctx) {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
 
     if (incoming.pathname === '/_funnel') return api(request, env);
+    if (incoming.pathname === widgetPath) return serveWidget(request, env);
     if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
       return googleGateway(request);
     }

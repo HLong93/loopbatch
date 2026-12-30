@@ -201,6 +201,7 @@ main>.ss-section:not(:has(.tiers)):not(:has(.ss-tool)):has(a.ss-primary){
 .beatLights i[data-lit=true]{box-shadow:0 0 10px #fbbf24}
 .tempoCounter .ss-cluster button[aria-pressed=true],.tempoCounter .ss-cluster button:active{background:#060709;color:var(--text)}
 .inside .ss-section[data-reading]:not([data-brief])>.ss-container{grid-column:feature;inline-size:100%;margin-inline:0}
+.methodology>.ss-section,main>#embed{scroll-margin-top:64px}
 .ss-footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
 .ss-footer-columns>strong:first-child,.ss-footer-columns>div:has([aria-expanded]){grid-column:1/-1}
 footer.ss-footer a{text-wrap:balance;color:var(--text-muted)}

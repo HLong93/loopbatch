@@ -4,6 +4,7 @@ import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
 import PackValidatorPage from "./PackValidatorPage";
+import MethodologyPage from "./MethodologyPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -51,6 +52,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/help/": HelpPage,
   "/for-beatmakers/": BeatmakersPage,
   "/invoice/": InvoicePage,
+  "/methodology/": MethodologyPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,
