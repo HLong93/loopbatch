@@ -181,6 +181,14 @@ async function run() {
     const llms = await plain('/llms.txt')
     for (const url of primaryIndexed) assert(llms.includes(`](${url})`), `missing llms.txt entry: ${url}`)
     assert(/^[A-Za-z0-9-]{8,128}$/.test((await plain('/indexnow-key.txt')).trim()), 'invalid IndexNow key file')
+    for (const [assetPath, mime] of [
+      ['/brand/logo.svg', 'image/svg+xml'],
+      ['/press/loopbatch-home.png', 'image/png'],
+      ['/press/loopbatch-batch.png', 'image/png'],
+      ['/press/loopbatch-bpm-to-ms.png', 'image/png'],
+    ]) {
+      await (await get(assetPath, 200, mime)).body?.cancel()
+    }
     for (const suffix of ['', '/', '/nested']) await (await get(`/seo-probe-${crypto.randomUUID()}${suffix}`, 404)).body?.cancel()
     // No payment bindings: the local account route must fail closed, not cache a response.
     for (const [path, status] of [['/api/auth/config', 200], ['/api/pay/account', 503]]) {

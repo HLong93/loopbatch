@@ -379,8 +379,8 @@
     {
       "path": "/tempo-change-calculator/",
       "contentKey": "tempo-change-calculator",
-      "title": "Tempo Change Calculator | LoopBatch",
-      "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
+      "title": "Tempo Change Calculator: BPM to Speed % & Duration",
+      "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
       "index": true,
       "canonical": "/tempo-change-calculator/",
       "navLabel": "Tempo Change Calculator",
@@ -391,7 +391,7 @@
       "keywords": [
         "Tempo Change Calculator"
       ],
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/samples-to-ms/",

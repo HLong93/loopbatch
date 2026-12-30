@@ -1,7 +1,7 @@
 {
-  "title": "Tempo Change Calculator | LoopBatch",
-  "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
-  "h1": "Tempo Change Calculator",
+  "title": "Tempo Change Calculator: BPM to Speed % & Duration",
+  "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
+  "h1": "Calculate Speed and Duration from Two BPM Values",
   "heroText": "Plan a tempo edit without changing your audio.",
   "ctas": [],
   "sections": [
@@ -24,8 +24,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Tempo Change Calculator",
-    "description": "Compare original and target BPM to find playback rate, speed change, new duration and the pitch shift from varispeed.",
+    "name": "Tempo Change Calculator: BPM to Speed % & Duration",
+    "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {
