@@ -5,7 +5,7 @@ import {mayReport} from '@/lib/shipsite-events'
 import {makeProTracker, watchProOffer, type Surface} from '@/lib/pro-funnel'
 import config from '@/lib/site-config.json'
 
-const trust = 'One-Time Payment · No Subscription · 100% Local Audio Processing'
+const trustItems = ['One-Time Payment', 'No Subscription', '100% Local Audio Processing']
 type Billing = ReturnType<typeof useBilling>
 function forSale(plan: Billing) {
   return plan.loaded && plan.ready === true && plan.products.includes('pro') &&
@@ -49,7 +49,7 @@ export function PricingPro({title, body}: {title: string, body: string}) {
     <div className="tier-card-head"><h3>{title}</h3></div>
     <div className="price-lockup"><span className="price-num">$4.99</span><span className="price-period">one-time · 50 loops</span></div>
     <p>{body}</p>
-    <p className="pro-trust">{trust}</p>
+    <ul className="pro-trust" aria-label="Purchase terms">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
     <a href="/batch/#pro" className="ss-primary" data-pro-action="nav" data-product="pro" {...tags}
       onClick={e => { if (e.isTrusted && !e.defaultPrevented) click() }}>View Pro in batch — $4.99 once</a>
   </article>
@@ -80,21 +80,28 @@ export function BatchPro({billing, demo}: {billing: Billing, demo: boolean}) {
   if (!billing.loaded) return null
   if (!available) return <aside id="pro" tabIndex={-1} ref={card} role="status">Pro is unavailable right now. You can still use the free tool.</aside>
   return <aside className="batch-pro" id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
-    <div className="pro-comparison">
-      <div><strong>Free</strong><span>3 loops · BPM · ZIP</span></div>
-      <div><strong>Pro</strong><span>Up to 50 loops per batch · BPM + key · ZIP + CSV</span></div>
+    <div className="batch-pro-grid">
+      <div className="batch-pro-left">
+        <div className="pro-comparison">
+          <div><strong>Free</strong><span>3 loops · BPM · ZIP</span></div>
+          <div><strong>Pro</strong><span>Up to 50 loops per batch · BPM + key · ZIP + CSV</span></div>
+        </div>
+        <ul className="pro-trust" aria-label="Purchase terms">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
+      </div>
+      <div className="batch-pro-right">
+        <div className="batch-pro-price"><strong>$4.99</strong><span>one-time · up to 50 loops</span></div>
+        <button type="button" className="ss-primary" data-pro-action="buy" data-product="pro" {...tags}
+          disabled={opening} onClick={e => {
+            if (!e.isTrusted || e.defaultPrevented || lock.current !== undefined) return
+            // The existing handler assigns the account URL synchronously. Guard the
+            // navigation gap too, then allow recovery if the browser blocked it.
+            lock.current = window.setTimeout(reset, 4000)
+            setOpening(true)
+            click()
+            void checkout('pro')
+          }}>{opening ? 'Opening account…' : 'Continue with Pro — $4.99 once'}</button>
+      </div>
     </div>
-    <p className="pro-trust">{trust}</p>
-    <button type="button" className="ss-primary" data-pro-action="buy" data-product="pro" {...tags}
-      disabled={opening} onClick={e => {
-        if (!e.isTrusted || e.defaultPrevented || lock.current !== undefined) return
-        // The existing handler assigns the account URL synchronously. Guard the
-        // navigation gap too, then allow recovery if the browser blocked it.
-        lock.current = window.setTimeout(reset, 4000)
-        setOpening(true)
-        click()
-        void checkout('pro')
-      }}>{opening ? 'Opening account…' : 'Continue with Pro — $4.99 once'}</button>
-    <p className="pro-account">Sign in with Google to pay via Waffo or restore your purchase. <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">Google account · Restore purchases</a></p>
+    <p className="pro-account"><span>Sign in with Google to pay via Waffo or restore your purchase.</span><a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">Google account · Restore purchases</a></p>
   </aside>
 }

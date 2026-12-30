@@ -183,6 +183,13 @@ export default function BatchTool(){
   finally{setBusy(false)}
  }
  const [over,setOver]=useState(false)
+ const [proTarget,setProTarget]=useState(false)
+ useEffect(()=>{
+  const sync=()=>setProTarget(location.hash==='#pro')
+  sync()
+  window.addEventListener('hashchange',sync)
+  return ()=>window.removeEventListener('hashchange',sync)
+ },[])
  const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
  function confirmAll(){
   if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
@@ -193,7 +200,7 @@ export default function BatchTool(){
  }
  const paywallMoment=rows.length===limit?'limit':entries.length?'export':null
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
- return <div data-clarity-mask="true" className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
+ return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
  {!rows.length&&<div>Drop up to {limit} WAV, MP3 or M4A loops here</div>}
