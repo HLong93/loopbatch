@@ -9,6 +9,7 @@ import {detectKey,keys,formatTaggedName} from '@/lib/key'
 import {count} from '@/lib/free-events'
 import {keyBpmWords as t} from '@/lib/ui-strings'
 import ProCard from './ProCard'
+import {displayName, PrintButton, StudioSheet} from './StudioSheet'
 
 const privacy=<span className="tool-bar-note">Audio stays on your device — nothing is uploaded or sent to a server.</span>
 const pause=()=>new Promise(resolve=>setTimeout(resolve,30))
@@ -104,7 +105,13 @@ export default function KeyBpmDetector(){
  </div>}
  {!working&&!result&&<div className="det-idle-side"><div className="sample"><div className="sample-pills"><button className="sample-pad" data-shipsite-sample="" onClick={()=>run(true)}><span className="pad-cue"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path fill="currentColor" d="M1 0L8 4L1 8Z"/></svg></span><strong>Try Funkorama</strong><small>16s</small></button></div><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">Kevin MacLeod, excerpt</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
  <div className="camelot-legend"><div><strong>A</strong>Minor keys · inner ring</div><div><strong>B</strong>Major keys · outer ring</div><div><strong>±1</strong>Neighboring keys for mixing</div></div></div>}
- </div></div></ToolFrame>{result&&<ProCard moment="result" variant="key_detector_result"/>}</div>
+ </div></div></ToolFrame>
+ {result&&<PrintButton/>}
+ <StudioSheet title="BPM & key" fields={result?[
+  [sample?'Sample loop':'Original',displayName(result.name)],['Tempo',+bpm>0&&Number.isFinite(+bpm)?`${bpm} BPM`:'Not measured'],
+  ['Key / Camelot',key?`${key.key} · ${code}`:'Omitted'],['Filename preview',displayName(preview)]
+ ]:[]}>{result?<p>Check tempo and key by ear before using these values.</p>:<p>No results yet. Analyze a loop before printing.</p>}</StudioSheet>
+ {result&&<ProCard moment="result" variant="key_detector_result"/>}</div>
 }
 
 function Wheel({code,select,playOnWheel,togglePlayOnWheel}:{code:string;select:(value:string)=>void;playOnWheel:boolean;togglePlayOnWheel:()=>void}){

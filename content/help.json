@@ -1,0 +1,81 @@
+{
+  "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
+  "description": "Search answers about audio formats, tempo and key detection, batch limits, ZIP and CSV exports, Pro access, refunds and privacy.",
+  "h1": "LoopBatch Help Center",
+  "heroText": "Find a fix for your loop, export or purchase.",
+  "ctas": [],
+  "sections": [],
+  "faq": [
+    {
+      "id": "local-audio",
+      "category": "Audio files",
+      "question": "Does LoopBatch upload my audio?",
+      "answer": "No. Your browser reads and decodes the file on your device. Audio analysis and ZIP creation run locally. Keep the tab open until you have saved the result. Signing in and paying use separate online services, which do not need your audio.",
+      "link": { "href": "/privacy/", "label": "Read the privacy policy" }
+    },
+    {
+      "id": "formats",
+      "category": "Audio files",
+      "question": "Which audio formats can I open?",
+      "answer": "Choose WAV, MP3 or M4A. For FLAC or OGG, open the original in your audio editor and export a PCM WAV locally first. Changing the extension does not convert the file. If an unprotected M4A fails to decode, try Safari or Chrome, or export a fresh WAV.",
+      "link": { "href": "/", "label": "Check one audio file" }
+    },
+    {
+      "id": "half-time",
+      "category": "BPM & key",
+      "question": "Why does my 140 BPM loop read as 70?",
+      "answer": "A strong snare on alternate beats can make the detector hear half-time. Try 2× to go from 70 to 140, or ½× to correct a double-time reading. Count the bars against your session grid with time stretching off. At 140 BPM, four bars of 4/4 take about 6.86 seconds.",
+      "link": { "href": "/half-time-double-time/", "label": "Compare half-time and double-time" }
+    },
+    {
+      "id": "camelot",
+      "category": "BPM & key",
+      "question": "How does the detector choose a Camelot code?",
+      "answer": "LoopBatch groups pitch energy into 12 note classes and compares their pattern with major and minor key profiles. It maps the best estimate to the Camelot wheel: A means minor and B means major. For example, A minor is 8A and C major is 8B. Check the bass or melody by ear. For a drum break with no clear pitch, leave the key blank.",
+      "link": { "href": "/bpm-key-detector/", "label": "Detect BPM and key" }
+    },
+    {
+      "id": "batch-limits",
+      "category": "Batch exports",
+      "question": "How many loops fit in a batch?",
+      "answer": "Free takes up to 3 loops per batch. Pro takes up to 50, with a 64 MB total cap. On both plans, each file must be no more than 8 MB and 30 seconds. If a pack is too large, split it into numbered folders and export each batch separately.",
+      "link": { "href": "/batch/", "label": "Open Batch Rename" }
+    },
+    {
+      "id": "zip-csv",
+      "category": "Batch exports",
+      "question": "Why is a loop or CSV missing from my ZIP?",
+      "answer": "In a free batch, check for errors or skipped rows and confirm the BPM of each loop you want. Download a new ZIP and extract it into an empty folder. Only Pro includes mapping.csv, which pairs original and exported names with BPM, key and Camelot. Embedded audio tags stay unchanged.",
+      "link": { "href": "/for-beatmakers/", "label": "See a sample pack workflow" }
+    },
+    {
+      "id": "pro-access",
+      "category": "Billing",
+      "question": "Is Pro a subscription, and how do I restore access?",
+      "answer": "Where available, LoopBatch Pro is a one-time $4.99 USD unlock with no automatic renewal. If you already paid, return to Batch Rename in the browser you used to pay. If prompted, sign in with the same Google account to restore the purchase. If payment is still pending, check again before contacting support. Do not pay twice.",
+      "link": { "href": "/pricing/", "label": "Compare Free and Pro" }
+    },
+    {
+      "id": "refunds",
+      "category": "Billing",
+      "question": "How do I request a refund?",
+      "answer": "For an unused purchase, email support within 14 days of the charge to request a full refund. Include the order reference, not card details. If a fault on our side prevented use, explain what failed so we can review a proportional refund. Your statutory rights still apply.",
+      "link": { "href": "/refund/", "label": "Check the refund policy" }
+    },
+    {
+      "id": "expense-sheet",
+      "category": "Billing",
+      "question": "Can I claim Pro as a studio expense?",
+      "answer": "Ask your studio what it accepts for reimbursement. Copy the details from your payment receipt into the expense sheet, print it or save a PDF, and attach the original receipt. The sheet is not a tax invoice or proof of payment.",
+      "link": { "href": "/invoice/", "label": "Prepare an expense sheet" }
+    },
+    {
+      "id": "copyright",
+      "category": "Audio files",
+      "question": "Is it safe to share a renamed sample pack?",
+      "answer": "Renaming does not change copyright or grant a new license. Check that you have permission to redistribute each recording as a standalone sample, not just use it in a track. Review filenames, embedded metadata and the CSV for private details before sharing.",
+      "link": { "href": "/terms/", "label": "Review the terms of use" }
+    }
+  ],
+  "schema": { "@context": "https://schema.org", "@type": "FAQPage", "name": "LoopBatch Help Center" }
+}

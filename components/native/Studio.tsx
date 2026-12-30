@@ -1,6 +1,7 @@
 'use client'
 import {useState,useRef,useEffect,useId,type CSSProperties,type PointerEvent} from 'react'
 import {useClickTrack,useTransport,type ClickKit,type ClickSubdiv,type ClickPhase} from './ClickTrack'
+import {PrintButton, StudioSheet} from './StudioSheet'
 
 const fmt=(n:number)=>String(+n.toFixed(3))
 function valid(text:string,min:number,max:number){return /^\d+(?:\.\d{1,3})?$/.test(text.trim())&&+text>=min&&+text<=max}
@@ -126,6 +127,21 @@ export default function Studio({path}:{path:string}){
  const stem=clean(v.sample,v.sep),key=clean(v.key,v.sep)
  const filename=[stem,`${bpm}BPM`,key].filter(Boolean).join(v.sep)+'.'+v.ext
  const error=!ok?`Enter ${range} BPM with up to three decimal places.`:swing&&v.ratio!==triplet&&!valid(v.ratio,50,75)?'Enter 50 to 75 percent.':name&&!/[\p{L}\p{N}]/u.test(stem)?'Include a letter or number in the sample name.':name&&v.key.trim()&&!key?'Enter a key like Am or leave it blank.':name&&new TextEncoder().encode(filename).length>200?'Shorten the name to fit 200 bytes.':''
+ const pulses=['Half-time','Original','Double-time'].map((label,i)=>{
+  const factor=2**(i-1)
+  return {label,count:4*factor,tempo:`${fmt(bpm*factor)} BPM`,beat:`${fmt(ms/factor)} ms per beat`}
+ })
+ const swingStats:[string,string][]=swing?[
+  ['First',`${fmt(total*ratio)} ms`],['Second',`${fmt(total*(1-ratio))} ms`],
+  ['Delay',`${delayMs>0.0005?'+':''}${fmt(Math.max(0,delayMs))} ms`]
+ ]:[]
+ const title=metro?'Metronome':name?'Sample name':swing?'Swing timing':'Half-time & double-time'
+ const report:[string,string][]=error?[]:metro?[
+  ['Tempo',`${bpm} BPM`],['Beat length',`${ms.toFixed(1)} ms`],['Time signature',`${v.meter}/4`],
+  ['Kit',kits[v.kit]],['Subdivision',divisions[+v.subdiv-1]],['Accent beat one',v.accent?'Yes':'No']
+ ]:name?[['Tempo',`${bpm} BPM`],['Filename preview',filename]]:swing?[
+  ['Quarter-note BPM',String(bpm)],['Note pair',`1/${v.part}`],['Swing',`${fmt(ratio*100)}%`],['Pair',`${fmt(total)} ms`],...swingStats
+ ]:pulses.map(({label,tempo,beat},i)=>[label+(v.focus===i?' (selected)':''),`${tempo} · ${beat}`])
  async function copy(){const id=++version.current;try{await navigator.clipboard.writeText(filename);if(id===version.current){
    note('Copied');clearTimeout(timer.current)
    timer.current=window.setTimeout(()=>{if(id===version.current)note('')},1500)
@@ -144,7 +160,7 @@ export default function Studio({path}:{path:string}){
  <div className="ss-cluster">{metro&&<button type="button" className={track.playing?'tap-action':'ss-primary'} aria-pressed={track.playing} disabled={!ok} onClick={()=>track.playing?track.stop():track.start(settings(v))}>{track.playing?'Stop':'Start'}</button>}
  {metro&&<button type="button" className="tap-action" onClick={tap}>Tap BPM</button>}
  {swing&&<button type="button" className="ss-primary swing-play-btn" aria-pressed={groove.playing} onClick={()=>groove.playing?groove.stop():!error&&groove.start({bpm,ratio,part:+v.part})}>{groove.playing?'■ Stop':'▶ Hear Swing'}</button>}
- {name&&<button type="button" className="tap-action" onClick={()=>update({...defaults,tempo:'',sample:'',key:'',ratio:''},true)}>Clear</button>}<button type="button" className="tap-action" onClick={()=>update(defaults,true)}>Reset</button></div>
+ {name&&<button type="button" className="tap-action" onClick={()=>update({...defaults,tempo:'',sample:'',key:'',ratio:''},true)}>Clear</button>}<button type="button" className="tap-action" onClick={()=>update(defaults,true)}>Reset</button><PrintButton disabled={!!error}/></div>
  </div>
  <div className="musicResult ss-stack" data-clarity-mask="true" aria-live={metro?'off':'polite'}>
  {error?<p role="alert">{error}</p>:metro?<>{track.error?<p role="alert">{track.error}</p>:<><strong>{track.playing?'Playing':'Stopped'} · {bpm} BPM</strong>
@@ -173,9 +189,9 @@ export default function Studio({path}:{path:string}){
   </g>
  </svg>
  <div className="studio-swing-stats">
-  <div><small>First</small><strong>{fmt(total*ratio)} ms</strong></div>
-  <div><small>Second</small><strong>{fmt(total*(1-ratio))} ms</strong></div>
-  <div><small>Delay</small><strong>{delayMs>0.0005?`+${fmt(delayMs)} ms`:`${fmt(Math.max(0,delayMs))} ms`}</strong></div>
- </div></>:<><span>Choose a pulse · {fmt(ms*4)} ms window</span>{['Half-time','Original','Double-time'].map((label,i)=>{const factor=2**(i-1),count=4*factor;return <button type="button" className="studio-pulse-card" key={label} aria-pressed={v.focus===i} onClick={()=>update({focus:i})}>{label} · {fmt(bpm*factor)} BPM<br/>{fmt(ms/factor)} ms per beat<svg viewBox="0 0 160 12" aria-label={`${count} pulses`} role="img">{Array.from({length:count},(_,j)=><circle key={j} cx={6+j*160/count} cy="6" r={j===0?4.5:4} fill="currentColor"/>)}</svg></button>})}</>}
- </div></div>
+  {swingStats.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}
+ </div></>:<><span>Choose a pulse · {fmt(ms*4)} ms window</span>{pulses.map(({label,count,tempo,beat},i)=>{return <button type="button" className="studio-pulse-card" key={label} aria-pressed={v.focus===i} onClick={()=>update({focus:i})}>{label} · {tempo}<br/>{beat}<svg viewBox="0 0 160 12" aria-label={`${count} pulses`} role="img">{Array.from({length:count},(_,j)=><circle key={j} cx={6+j*160/count} cy="6" r={j===0?4.5:4} fill="currentColor"/>)}</svg></button>})}</>}
+ </div>
+ <StudioSheet title={title} fields={report}>{error&&<p>{error}</p>}</StudioSheet>
+ </div>
 }

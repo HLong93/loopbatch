@@ -4,6 +4,7 @@ import {BatchPro} from './ProOffer'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
+import {PrintButton, TrackSheet} from './StudioSheet'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
@@ -287,11 +288,15 @@ export default function BatchTool(){
  {!!rows.length&&<div className="ss-cluster">
  <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
  <button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>
+ <PrintButton disabled={busy||!tracks.length}/>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
  {!rows.length&&<RenameExample/>}
  {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)}/>}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
+ <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
+   original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
+ }))}/>
  </div>
 }
 

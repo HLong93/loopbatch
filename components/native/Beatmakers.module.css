@@ -1,0 +1,271 @@
+.page {
+  padding-block: clamp(2rem, 5vw, 4.25rem);
+  row-gap: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.page > section {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+.page :is(h1, h2, h3) {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  letter-spacing: -0.025em;
+}
+
+.page h2 {
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  line-height: 1.12;
+}
+
+.page a:not(:global(.ss-primary)):not(:global(.ss-secondary)) {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.lead,
+.steps {
+  display: grid;
+  gap: var(--ss-group);
+}
+
+.lead {
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.lead > * {
+  min-width: 0;
+}
+
+.lead p {
+  max-width: 52ch;
+  margin-block: 1.1rem 1.6rem;
+  font-size: var(--step-1);
+  color: #c7cdd8;
+}
+
+.lead small {
+  display: block;
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions :is(:global(.ss-primary), :global(.ss-secondary)) {
+  min-height: 46px;
+  padding-inline: 20px;
+}
+
+.actions :global(.ss-secondary) {
+  background: linear-gradient(180deg, #181c26, #11141c);
+  border-color: #2e3444;
+  color: #eef0f4;
+  box-shadow: inset 0 1px #ffffff12, 0 2px 0 #050608;
+}
+
+.actions :global(.ss-secondary):hover {
+  border-color: var(--accent-ink);
+  color: #fff;
+}
+
+/* Brushed hardware Pro export OLED specimen */
+.example {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.2rem, 2.6vw, 1.75rem);
+  background:
+    repeating-linear-gradient(90deg, #ffffff04 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #00000026 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #181c26, #0f1118);
+  border: 1px solid #ffffff1c;
+  border-radius: var(--radius, 14px);
+  box-shadow: inset 0 1px #ffffff20, 0 16px 36px #00000080;
+  overflow-wrap: anywhere;
+}
+
+.example::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 4%, #ff5a1f 32%, #fbbf24 52%, #ff5a1f 74%, transparent 96%);
+}
+
+.example figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 0.95rem/1.3 'Bricolage Grotesque Variable', var(--ps);
+  color: var(--text);
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.exampleTag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #0d221c;
+  border: 1px solid #22654f;
+  color: var(--ok-ink);
+  font: 700 0.7rem/1.35 var(--pm);
+}
+
+.oledScreen {
+  padding: 12px 14px;
+  background: linear-gradient(168deg, #ffffff09 0%, transparent 32%) #050608;
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 10px #000e, 0 1px #ffffff14;
+}
+
+.example svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: 0.65rem;
+  fill: var(--accent);
+}
+
+.source {
+  font: 600 0.85rem/1.4 var(--pm);
+  color: var(--text-muted);
+}
+
+.filename {
+  margin-top: 0.85rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #0b0e15;
+  border: 1px solid #252b39;
+  font: 700 clamp(0.86rem, 1.3vw, 1.05rem)/1.45 var(--pm);
+  color: #f3f4f6;
+}
+
+.filename b {
+  color: var(--amber);
+}
+
+.example dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+.example dl > div {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0a0c12;
+  border: 1px solid #202532;
+}
+
+.example dt {
+  font: 700 0.7rem/1.2 var(--pm);
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.example dd {
+  font: 800 clamp(0.95rem, 1.4vw, 1.15rem)/1.2 var(--pm);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.example dl > div:first-child dd {
+  color: var(--amber);
+}
+
+.example dl > div:nth-child(2) dd {
+  color: var(--accent-ink);
+}
+
+/* Workflow steps rack cards */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin-block: 1.65rem;
+  gap: 16px;
+}
+
+.steps li {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #151822, #0e1017);
+  border: 1px solid #232836;
+  box-shadow: inset 0 1px #ffffff12;
+}
+
+.steps h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  margin-bottom: 0.65rem;
+  color: var(--text);
+}
+
+.steps span {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 90, 31, 0.16);
+  border: 1px solid rgba(255, 90, 31, 0.35);
+  color: var(--accent-ink);
+  font: 800 0.82rem/1 var(--pm);
+  flex: none;
+}
+
+.steps p {
+  color: #aeb5c4;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.dawNote {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #0c0f16;
+  border: 1px solid #242936;
+  color: #cbd5e1;
+  font-size: 0.94rem;
+}
+
+.faq {
+  display: grid;
+  gap: var(--ss-group);
+}
+
+@media (min-width: 55rem) {
+  .lead {
+    grid-template-columns: 1.12fr 1fr;
+  }
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 35rem) {
+  .actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .example dl {
+    grid-template-columns: 1fr;
+  }
+}

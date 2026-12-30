@@ -13,12 +13,14 @@ const groups: [string,[string,string,string][]][] = [
  ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
  ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
- ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],['/batch/','Batch rename','Download renamed loops as a ZIP']]]
+ ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],
+ ['/sample-pack-validator/','Sample pack validator','Check filenames, tags and duplicates'],
+ ['/batch/','Batch rename','Download renamed loops as a ZIP']]]
 ]
 export function CalculatorLinks({current}:{current?:string}) {
  return <Section title={current?'Related music tools':'Music tools'}>
  <div className="calc-hub">{groups.map(([heading,links])=><div className="calc-group" key={heading}><h3>{heading}</h3>{links.map(([path,title,text])=>path!==current&&<a className="calc-item" key={path} href={path}><strong>{title}</strong>{text}</a>)}</div>)}</div>
- {current&&<p><a href="/">Check a loop’s BPM</a></p>}
+ {current?<p><a href="/">Check a loop’s BPM</a></p>:<p><a href="/methodology/">How LoopBatch estimates BPM</a></p>}
  </Section>
 }
 export default function CalculatorPage({config,content,route}:NativeRouteProps) {
@@ -33,6 +35,11 @@ export default function CalculatorPage({config,content,route}:NativeRouteProps) 
  {content.sections.map((s,i)=><div key={s.id} id={s.id}>{studio&&i>0&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}
  {content.faq && <Faq items={content.faq}/>}
  </Section>
+ {route.path === '/bpm-to-ms/' && <Section id="embed" title="Add a delay calculator to your tutorial">
+   <p><a href="/embed/bpm-delay/">Open the tap tempo widget</a>, choose Embed and copy the HTML into your article. Preview at 320 pixels wide and 360 pixels high. The credit link is optional.</p>
+   <p>Loading the frame makes one request to audiobpmcalculator.com. Our network provider processes connection information, and some browsers may send existing site cookies with that request. The widget does not read or set cookies, use a microphone or send tap times.</p>
+   <p>If your site requires consent, wait for it before loading the frame. If your editor blocks frames, use a plain example instead: at 120 BPM, a quarter note is 500 ms.</p>
+ </Section>}
  <CalculatorLinks current={route.path}/>
  </main><SiteFooter config={config}/></>
 }

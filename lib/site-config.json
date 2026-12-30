@@ -4,7 +4,89 @@
   "brandName": "LoopBatch",
   "domain": "audiobpmcalculator.com",
   "language": "en",
-  "locales": [],
+  "locales": [
+    {
+      "code": "es",
+      "label": "Español",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "home-es",
+          "title": "Calculadora de BPM para MP3, WAV y M4A sin subir archivos",
+          "description": "Averigua el tempo de un loop en el navegador. Comprueba el pulso de oído y mira cómo quedaría el nombre del archivo con los BPM.",
+          "index": true,
+          "navLabel": "Calculadora de BPM",
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "de",
+      "label": "Deutsch",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "home-de",
+          "title": "BPM ermitteln ohne Upload – MP3, WAV und M4A",
+          "description": "Bestimme das Tempo eines Loops direkt im Browser. Prüfe den Wert nach Gehör und sieh dir den Dateinamen mit BPM-Angabe an.",
+          "index": true,
+          "navLabel": "BPM-Rechner",
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "fr/home",
+          "title": "Détecteur de BPM et de tonalité pour boucles | LoopBatch",
+          "description": "Analysez vos boucles WAV et MP3 dans votre navigateur, sans envoyer vos fichiers. Mesurez le BPM par lot et vérifiez la tonalité et le code Camelot sans abonnement.",
+          "navLabel": "BPM et tonalité",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "ja",
+      "label": "日本語",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "ja/home",
+          "title": "ループ素材のBPM・キー検出と一括リネーム | LoopBatch",
+          "description": "WAVやMP3のループ素材をブラウザ内で解析。音声をアップロードせずにBPMを一括検出し、キーとCamelotコードも確認できます。サブスクは不要です。",
+          "navLabel": "BPM・キー検出",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "pt",
+      "label": "Português",
+      "ogLocale": "pt_BR",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "pt/home",
+          "title": "Detector de BPM e tonalidade para loops | LoopBatch",
+          "description": "Analise loops WAV e MP3 no navegador sem enviar o áudio. Detecte o BPM em lote e confira a tonalidade e o código Camelot sem precisar de assinatura.",
+          "navLabel": "BPM e tonalidade",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    }
+  ],
   "routes": [
     {
       "path": "/",
@@ -210,7 +292,7 @@
       ],
       "copyContractRef": "copy:2e7cffca1312647b56c6740d815ca49594c8e7256858d387e8a5d560c705d8ca",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-20"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/refund/",
@@ -380,6 +462,20 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/sample-pack-validator/",
+      "contentKey": "sample-pack-validator",
+      "title": "Sample Pack Validator: Check BPM & Key Tags | LoopBatch",
+      "description": "Check up to 500 sample filenames for missing BPM and key tags, duplicate names and unsafe characters. Preview renames locally without uploading audio.",
+      "index": true,
+      "canonical": "/sample-pack-validator/",
+      "navLabel": "Sample Pack Validator",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "coverageMode": "inherited_template",
+      "lastModified": "2026-12-30"
+    },
+    {
       "path": "/sample-name-generator/",
       "contentKey": "sample-name-generator",
       "title": "Audio Sample Name Generator | LoopBatch",
@@ -416,6 +512,20 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "How LoopBatch Estimates BPM and Checks Half-Time | LoopBatch",
+      "description": "Follow a loop from local browser decoding to a tempo estimate, then use its length and a click to check half-time and double-time choices.",
+      "index": true,
+      "canonical": "/methodology/",
+      "navLabel": "Methodology",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
       "path": "/guides/ableton-original-clip-bpm/",
       "contentKey": "ableton-original-clip-bpm",
       "title": "Ableton: Find Original BPM of Any Clip | LoopBatch",
@@ -433,6 +543,62 @@
         "ableton clip original tempo"
       ],
       "lastModified": "2026-12-25"
+    },
+    {
+      "path": "/vs-mixed-in-key/",
+      "contentKey": "vs-mixed-in-key",
+      "title": "LoopBatch vs Mixed In Key: Loop Renaming or DJ Prep?",
+      "description": "Compare local batch BPM renaming in your browser with desktop DJ prep, energy levels and cue points. Try 3 loops free or use Pro for up to 50 per batch.",
+      "index": true,
+      "canonical": "/vs-mixed-in-key/",
+      "navLabel": "LoopBatch vs Mixed In Key",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/help/",
+      "contentKey": "help",
+      "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
+      "description": "Search answers about audio formats, tempo and key detection, batch limits, ZIP and CSV exports, Pro access, refunds and privacy.",
+      "index": true,
+      "canonical": "/help/",
+      "navLabel": "Help Center",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/for-beatmakers/",
+      "contentKey": "for-beatmakers",
+      "title": "Tag Drum Loops and Sample Packs by BPM & Key | LoopBatch",
+      "description": "Organize 500+ loops in smaller batches. Preview filenames, export a Pro CSV and prepare samples for FL Studio, Rekordbox or Serato.",
+      "index": true,
+      "canonical": "/for-beatmakers/",
+      "navLabel": "For beatmakers",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/invoice/",
+      "contentKey": "invoice",
+      "title": "Studio Expense Sheet for Reimbursement | LoopBatch",
+      "description": "Prepare a LoopBatch Pro expense sheet in your browser. Print it on A4 or save a PDF to attach to your original payment receipt.",
+      "index": true,
+      "canonical": "/invoice/",
+      "navLabel": "Studio expense sheet",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
     }
   ],
   "nav": [
@@ -1043,6 +1209,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "For beatmakers",
+          "href": "/for-beatmakers/"
         }
       ]
     },
@@ -1087,14 +1257,38 @@
           "href": "/sample-name-generator/"
         },
         {
+          "label": "Sample Pack Validator",
+          "href": "/sample-pack-validator/"
+        },
+        {
+          "label": "Embed a delay calculator",
+          "href": "/embed/bpm-delay/"
+        },
+        {
           "label": "Ableton Clip BPM Guide",
           "href": "/guides/ableton-original-clip-bpm/"
+        },
+        {
+          "label": "LoopBatch vs Mixed In Key",
+          "href": "/vs-mixed-in-key/"
         }
       ]
     },
     {
       "title": "Support",
       "links": [
+        {
+          "label": "Help Center",
+          "href": "/help/"
+        },
+        {
+          "label": "Studio expense sheet",
+          "href": "/invoice/"
+        },
+        {
+          "label": "Methodology",
+          "href": "/methodology/"
+        },
         {
           "label": "Contact",
           "href": "/contact/"

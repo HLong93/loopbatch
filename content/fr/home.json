@@ -1,0 +1,29 @@
+{
+  "h1": "Trouvez le BPM et la tonalité de vos boucles",
+  "heroText": "Mesurez le BPM de plusieurs boucles à la fois, sans abonnement. Votre navigateur décode vos WAV et MP3 sur place, sans envoyer l’audio à un serveur.",
+  "ctas": [
+    { "label": "Mesurer le BPM", "href": "/#tool", "primary": true },
+    { "label": "Analyser un lot", "href": "/batch/" }
+  ],
+  "sections": [
+    {
+      "id": "workflow",
+      "title": "Classez vos boucles en trois étapes",
+      "body": "LoopBatch Pro détecte le BPM, la tonalité et le code Camelot par lots de 50 boucles maximum. Vous ne payez qu’une fois. [Comparer les formules](/pricing/).",
+      "steps": [
+        {
+          "title": "Choisissez vos boucles",
+          "body": "Ouvrez l’analyseur pour un seul fichier, ou glissez jusqu’à trois boucles dans l’outil de traitement par lot pour mesurer gratuitement leur BPM."
+        },
+        {
+          "title": "Écoutez la pulsation",
+          "body": "Si l’analyse indique 70 BPM alors que votre projet est à 140 BPM, doublez la valeur avant de valider. Vérifiez aussi [la tonalité et le code Camelot](/bpm-key-detector/) gratuitement, une boucle à la fois."
+        },
+        {
+          "title": "Vérifiez les noms",
+          "body": "Repérez le BPM dans chaque nom de fichier, puis téléchargez le lot au format ZIP. Les copies sont renommées sans modifier les originaux."
+        }
+      ]
+    }
+  ]
+}

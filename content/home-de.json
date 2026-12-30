@@ -1,0 +1,60 @@
+{
+  "h1": "Welches Tempo hat dein Loop?",
+  "heroText": "Zieh eine Aufnahme ins Fenster. Hör noch einmal auf die Eins und entscheide dann, welcher BPM-Wert in den Dateinamen gehört.",
+  "ctas": [
+    { "label": "Audiodatei auswählen", "href": "#tool", "primary": true },
+    { "label": "Tempo mittippen", "href": "/tap-tempo/" },
+    { "label": "Stapelverarbeitung öffnen", "href": "/batch/" }
+  ],
+  "sections": [
+    {
+      "id": "features",
+      "title": "Funktionen im Überblick",
+      "body": "",
+      "items": [
+        { "title": "Wenn die Snare den Takt vorgibt", "body": "Zeigt die Messung 80 statt 160 BPM? Zähl einen Takt mit und prüfe, bei welchem Tempo die Eins wieder sitzt." },
+        { "title": "Das Tempo einer Schallplatte bestimmen", "body": "Tippe bei laufender Platte den Puls mit der Leertaste mit. Für Tap Tempo brauchst du keine Datei." },
+        { "title": "Ordnung im Sample-Ordner", "body": "Die Vorschau setzt die BPM vor die Dateiendung. So erkennst du schon beim Durchsehen, welcher Take zum Projekt passt." },
+        { "title": "Kopien für die nächste Session", "body": "Benenne bis zu drei Loops kostenlos nach Tempo um und lade die Kopien zusammen als ZIP herunter." }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "So geht’s",
+      "body": "",
+      "steps": [
+        { "title": "", "body": "Wähle eine WAV-, MP3- oder M4A-Datei aus." },
+        { "title": "", "body": "Vergleiche den Messwert mit dem Klick in deiner Musiksoftware." },
+        { "title": "", "body": "Bestätige das Tempo und prüfe den Namensvorschlag." }
+      ]
+    },
+    {
+      "id": "pro",
+      "title": "Preis und Zugang",
+      "body": "Kehre nach der Zahlung über Waffo in diesen Browser zurück. Ein Cookie speichert den Zugang. Hebe den Beleg auf.",
+      "items": [
+        { "title": "Ein ganzes Sample-Pack umbenennen", "body": "Pro kostet einmalig 4,99 USD. Kein Abo. Bis zu 50 Loops pro Durchgang." }
+      ]
+    },
+    { "id": "faq", "title": "Häufige Fragen", "body": "" }
+  ],
+  "faq": [
+    { "question": "Wird mein unveröffentlichter Track hochgeladen?", "answer": "Nein. Die Audioanalyse läuft im Browser auf deinem Gerät. Die Audiodatei wird dafür nicht an einen Server geschickt." },
+    { "question": "Was bedeutet BPM bei einem Loop?", "answer": "BPM steht für Schläge pro Minute. Bei 120 BPM dauert ein Schlag eine halbe Sekunde, unabhängig von der Länge des Loops." },
+    { "question": "Warum wird das doppelte Tempo erkannt?", "answer": "Ein gleichmäßiger Hi-Hat-Lauf kann stärker hervortreten als der Grundschlag. Prüfe, ob der halbe Wert besser zum Takt passt." },
+    { "question": "Wie messe ich ein Stück mit Tempowechseln?", "answer": "Schneide in deiner Musiksoftware je einen Ausschnitt vor und nach dem Wechsel aus. Miss beide einzeln." },
+    { "question": "Kann ich ohne Datei das Tempo bestimmen?", "answer": "Ja. Öffne Tap Tempo und drücke einige Takte lang auf jedem Schlag die Leertaste." },
+    { "question": "Ändert die Bestätigung meine Datei?", "answer": "Nein. Der Rechner zeigt den neuen Namen nur an. Die Stapelfunktion erstellt umbenannte Kopien." },
+    { "question": "Ist die Tonarterkennung kostenlos?", "answer": "Für einen einzelnen Loop ja. Verwende dafür den BPM- und Tonartdetektor. Tonarten im Stapel sind Teil von Pro." },
+    { "question": "Wann lohnt sich Pro für ein Sample-Pack?", "answer": "Wenn du bis zu 50 Loops pro Durchgang mit Tonart und Camelot-Code benennen möchtest. Die CSV im ZIP ordnet alte und neue Namen einander zu." }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LoopBatch",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "de",
+    "offers": { "@type": "Offer", "name": "BPM-Rechner", "price": "0", "priceCurrency": "USD" }
+  }
+}

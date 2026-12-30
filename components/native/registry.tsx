@@ -1,7 +1,10 @@
 import AbletonClipBpmPage from "./AbletonClipBpmPage";
+import MixedInKeyComparison from "./MixedInKeyComparison";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
+import PackValidatorPage from "./PackValidatorPage";
+import MethodologyPage from "./MethodologyPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -9,6 +12,11 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import HelpPage from "./HelpPage";
+import BeatmakersPage from "./BeatmakersPage";
+import InvoicePage from "./InvoicePage";
+import LocalizedHomePage from "./LocalizedHomePage";
+import ProducerPage from "./ProducerPage";
 import BatchPage from "./BatchPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
@@ -29,6 +37,11 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/es/": LocalizedHomePage,
+  "/de/": LocalizedHomePage,
+  "/fr/": ProducerPage,
+  "/ja/": ProducerPage,
+  "/pt/": ProducerPage,
   "/loop-length-calculator/": CalculatorPage,
   "/bpm-to-ms/": CalculatorPage,
   "/tempo-change-calculator/": CalculatorPage,
@@ -36,11 +49,17 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/swing-calculator/": CalculatorPage,
   "/half-time-double-time/": CalculatorPage,
   "/sample-name-generator/": CalculatorPage,
+  "/sample-pack-validator/": PackValidatorPage,
   "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
   "/bpm-key-detector/": KeyBpmDetectorPage,
   "/guides/ableton-original-clip-bpm/": AbletonClipBpmPage,
+  "/vs-mixed-in-key/": MixedInKeyComparison,
   "/tap-tempo/": TapTempoPage,
+  "/help/": HelpPage,
+  "/for-beatmakers/": BeatmakersPage,
+  "/invoice/": InvoicePage,
+  "/methodology/": MethodologyPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,

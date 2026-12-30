@@ -1,4 +1,4 @@
-import rawSiteConfig from "./site-config.json";
+import rawSiteConfig from "./site-config.json" with { type: "json" };
 
 export type Route = {
   path: string;
@@ -369,30 +369,19 @@ export function languageLabel(code: string): string {
 
 export type LocaleSwitchLink = { code: string; label: string; href: string; current: boolean };
 
-/** Footer language switcher: each language links the current page's own
- * translation when one exists and that language's homepage when it does not.
- * Empty on single-language sites so nothing renders. */
+/** Only offer real translations of this page. Never fall back to a different task. */
 export function languageSwitcherLinks(path: string): LocaleSwitchLink[] {
-  const locales = siteLocales();
-  if (!locales.length) return [];
-  const { locale: current, basePath } = splitLocalePath(path);
-  const primaryPath = primaryPathOf(path);
-  const primary = primaryPath ? findRoute(primaryPath) : undefined;
-  const primaryCode = siteConfig.language || "en";
-  return [
-    { code: primaryCode, label: languageLabel(primaryCode), href: primary ? (primary.canonical || primary.path) : "/", current: !current },
-    ...locales.map((entry) => {
-      const isCurrent = current?.code === entry.code;
-      const paired = primaryPath ? pairedLocaleRoute(entry, primaryPath) : undefined;
+  return hreflangAlternates(path)
+    .filter(({ hrefLang }) => hrefLang !== "x-default")
+    .map(({ hrefLang: code, href }) => {
+      const pathname = new URL(href).pathname;
       return {
-        code: entry.code,
-        label: entry.label || languageLabel(entry.code),
-        // The current locale links the page itself, a locale-only page included.
-        href: isCurrent ? localePublicPath(entry.code, basePath) : localePublicPath(entry.code, paired ? paired.path : "/"),
-        current: isCurrent,
+        code,
+        label: siteLocales().find((locale) => locale.code === code)?.label || languageLabel(code),
+        href: pathname,
+        current: normalizeRoutePath(pathname) === normalizeRoutePath(path),
       };
-    }),
-  ];
+    });
 }
 
 /** Project a nav list into a locale: items whose target the locale

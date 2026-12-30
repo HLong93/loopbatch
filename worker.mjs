@@ -177,6 +177,19 @@ export function publicHostRedirect(request, env) {
   return url.href;
 }
 
+// Only the registered spelling of a translated home is public. Cloudflare
+// otherwise redirects /es, /es/index.html, etc. to /es/. Preserve its normal
+// English redirects and the static Next payloads under each locale.
+async function pageAsset(request, env, ctx) {
+  const asset = await env.ASSETS.fetch(request);
+  const location = asset.headers.get("Location");
+  if (location && asset.status >= 300 && asset.status < 400 && /^\/(es|de|fr|ja|pt)\/$/.test(new URL(location, request.url).pathname)) {
+    const missing = await env.ASSETS.fetch(new URL("/404/", request.url));
+    return new Response(request.method === "HEAD" ? null : missing.body, { status: 404, headers: missing.headers });
+  }
+  return retainedStyle(request, asset, env, ctx);
+}
+
 // Keep only public content-addressed styles at the edge. Never substitute a
 // different version for a replay, or cache the HTML of a missing asset.
 async function retainedStyle(request, response, env, ctx) {
@@ -222,6 +235,48 @@ export default {
   }
 };
 
+const widgetPath = '/embed/bpm-delay/';
+
+// Only this static document may be framed by other sites. Fetch an anonymous
+// asset (no query, credentials, Range or referrer), never the site shell/API.
+async function serveWidget(request, env) {
+  // Only the unframeable, top-level installer gets a real origin for a
+  // user-initiated clipboard write. Unknown destinations stay sandboxed.
+  const installer = request.headers.get('Sec-Fetch-Dest') === 'document';
+  const headers = new Headers({
+    'Vary': 'Sec-Fetch-Dest',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+    'Permissions-Policy': `camera=(), microphone=(), geolocation=(), payment=(), clipboard-read=(), clipboard-write=(${installer ? 'self' : ''})`,
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+  });
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    headers.set('Allow', 'GET, HEAD');
+    return new Response(null, { status: 405, headers });
+  }
+  const [asset, manifest] = await Promise.all([
+    env.ASSETS.fetch(new URL(widgetPath, request.url)), loadCspManifest(env, request.url),
+  ]);
+  const key = cspRouteKey(widgetPath);
+  const scripts = manifest?.routes?.[key];
+  const styles = manifest?.styles?.[key];
+  if (asset.status !== 200 || !/^text\/html\b/i.test(asset.headers.get('Content-Type')) ||
+      scripts?.length !== 1 || styles?.length !== 1) {
+    return new Response(null, { status: asset.status === 404 ? 404 : 503, headers });
+  }
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  if (!installer) headers.set('Cache-Control', 'public, max-age=300');
+  headers.set('Content-Security-Policy', [
+    "default-src 'none'", "base-uri 'none'", "form-action 'none'", "connect-src 'none'", 'img-src data:',
+    `script-src '${scripts[0]}'`, `style-src '${styles[0]}'`,
+    installer ? "frame-ancestors 'none'" : 'frame-ancestors *; sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  ].join('; '));
+  return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
+}
+
 async function serve(request, env, ctx) {
     const incoming = new URL(request.url);
     if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
@@ -236,10 +291,11 @@ async function serve(request, env, ctx) {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
 
     if (incoming.pathname === '/_funnel') return api(request, env);
+    if (incoming.pathname === widgetPath) return serveWidget(request, env);
     if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
       return googleGateway(request);
     }
-    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
+    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await pageAsset(request, env, ctx);
     if (incoming.pathname.startsWith("/api/pay/") && response.headers.has("Content-Security-Policy")) return response;
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

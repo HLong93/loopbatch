@@ -1,0 +1,35 @@
+/* Keep both skip links and the analyzer deep link below the sticky header. */
+.language-bar + main, .language-bar + main > #tool { scroll-margin-block-start: 65px; }
+.language-bar {
+  position: relative;
+  color: var(--text-muted);
+  font: 500 .875rem/1.3 var(--ps);
+}
+.language-bar summary, .language-bar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.language-bar summary { display: flex; width: fit-content; margin-left: auto; list-style: none; }
+.language-bar summary::-webkit-details-marker { display: none; }
+.language-bar[open] summary { position: absolute; inset: 0 0 auto auto; font-size: 1.35rem; }
+.language-bar[open] .language-show, .language-bar:not([open]) .language-hide { display: none; }
+.language-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  column-gap: clamp(8px, 2vw, 24px);
+  padding-right: 48px;
+}
+.language-bar a { color: inherit; text-decoration: none; }
+.language-bar a[aria-current] { color: var(--accent-ink); text-decoration: underline; text-underline-offset: .3em; }
+.language-bar :is(a, summary):hover { color: var(--text); }
+.language-bar :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+@media (max-width: 35rem) {
+  .language-bar nav { justify-content: space-between; }
+}
