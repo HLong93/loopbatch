@@ -2,7 +2,7 @@
   "title": "LoopBatch Pro Pricing | Free vs Pro",
   "description": "Compare free batch renaming for three loops with LoopBatch Pro for up to 50 loops per batch. Pay $4.99 once.",
   "h1": "LoopBatch Pro Pricing",
-  "heroText": "[Batch rename up to 3 files for free](/batch/) or compare plans for larger packs.",
+  "heroText": "Rename up to 3 loops by BPM for free, or unlock 50-loop batches with Key, Camelot tags, and a CSV manifest for $4.99 once.",
   "ctas": [
     {
       "label": "Try free batch rename",
@@ -78,6 +78,20 @@
               "CSV manifest",
               "No",
               "Original, Exported, BPM, Key, Camelot"
+            ]
+          },
+          {
+            "cells": [
+              "Audio privacy",
+              "100% browser-local (zero upload)",
+              "100% browser-local (zero upload)"
+            ]
+          },
+          {
+            "cells": [
+              "Price and billing",
+              "$0 forever, no account",
+              "$4.99 once, no subscription"
             ]
           }
         ]
