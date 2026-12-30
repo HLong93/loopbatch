@@ -798,6 +798,84 @@ text.swing-step-active{fill:#ff8c5a;stroke:none}
 .calc-echo-led{width:7px;height:7px;border-radius:50%;background:#4b5563}
 .calc-echo-toggle[aria-pressed=true] .calc-echo-led{background:#34d399}
 .calc-echo-hint{font-size:.76rem;color:#9ca3af}
+
+/* Tempo change hardware console & studio handoff */
+.calc-copy-wrap{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.musicResult-col{display:grid;align-content:start;gap:10px;min-width:0}
+.calc-context-link{margin:0;padding:8px 12px;border-radius:10px;background:#0b0d13;border:1px solid #222633;font-size:.86rem;line-height:1.45;color:var(--text-muted)}
+.calc-context-link a{color:var(--accent-ink);font-weight:600;text-underline-offset:3px}
+
+.tempoCalc{display:grid;gap:16px}
+.tempoCalc-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.tempoCalc-controls{display:grid;gap:14px;min-width:0}
+.tempoCalc-bpm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tempoCalc-field{display:grid;gap:4px;min-width:0}
+.tempoCalc-field label{display:grid;gap:6px;font-size:.86rem;color:#cbd5e1;font-weight:650}
+.tempoCalc-field input{width:100%;min-width:0;min-height:48px;padding:8px 12px;background:linear-gradient(168deg,#ffffff08 0%,transparent 30%) #06070a;border:1px solid #343a49;border-radius:var(--radius-control);box-shadow:inset 0 2px 6px #000a;font:700 1.2rem/1.15 var(--pm);color:var(--amber)}
+.tempoCalc-field input:hover{border-color:rgba(255,140,90,.55)}
+.tempoCalc-field input[aria-invalid=true]{border-color:var(--bad);color:#fca5a5;box-shadow:inset 0 2px 6px #000a,0 0 0 1px rgba(248,113,113,.35)}
+.tempoCalc-error{margin:0;padding:5px 9px;border-radius:6px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);font-size:.78rem;line-height:1.35;color:var(--bad);font-weight:600}
+
+.tempoCalc-group{border:0;margin:0;padding:0;display:grid;gap:7px;min-width:0}
+.tempoCalc-group legend{padding:0;font:700 .74rem/1.2 var(--pm);text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)}
+.tempo-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:10px;background:#090b10;border:1px solid #262c3a;box-shadow:inset 0 2px 6px #0009}
+.tempo-seg-btn{min-height:42px;padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#cbd5e1;font:650 .86rem/1.2 var(--ps);box-shadow:none;text-align:center}
+.tempo-seg-btn:hover{background:#161a24;border-color:#343a49;color:#fff}
+.tempo-seg-btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent-ink);color:var(--on-accent);font-weight:800;box-shadow:inset 0 1px #ffffff4a,0 2px 0 #9a2e07}
+.tempoCalc-actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:2px}
+.tempoCalc-actions button{min-height:44px}
+
+.tempoCalc-oled{position:relative;overflow:hidden;display:grid;gap:12px;padding:16px 18px;border-radius:12px;border-color:rgba(255,90,31,.3)}
+.tempoCalc-oled::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent 4%,#ff5a1f 32%,#fbbf24 52%,#ff5a1f 74%,transparent 96%)}
+.tempoCalc-oled-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid #1e2330}
+.tempoCalc-oled-route{font:700 .8rem/1.2 var(--pm);color:#cbd5e1;letter-spacing:.03em}
+.tempoCalc-mode-pill{padding:3px 9px;border-radius:99px;background:#111520;border:1px solid #2a3040;color:#9ca3af;font:700 .7rem/1.2 var(--pm);text-transform:uppercase;letter-spacing:.05em}
+.tempoCalc-mode-pill.is-varispeed{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4);color:var(--amber)}
+
+.tempoCalc-rows{margin:0;display:grid;gap:8px}
+.tempoCalc-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;border-radius:9px;background:#0b0d13;border:1px solid #1e2330;transition:border-color .14s,background-color .14s}
+.tempoCalc-row dt{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#cbd5e1;font-weight:600;font-size:.94rem}
+.tempoCalc-row dd{margin:0}
+.tempoCalc-row-values{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-inline-start:auto}
+.tempoCalc-row .calc-copy-btn{min-width:0;min-height:38px;padding:5px 11px;background:#131722;border:1px solid #2b3140;border-radius:7px;font:700 1.02rem/1.15 var(--pm);color:var(--amber)}
+.tempoCalc-row .calc-copy-btn:hover{border-color:var(--accent-ink);background:#1b202e}
+.tempoCalc-row .calc-copy-btn.calc-copy-secondary{background:#0f121a;border-color:#262c3a;font-size:.86rem;color:#d1d5db}
+.tempoCalc-row .calc-copy-btn.calc-copy-secondary strong{color:#d1d5db;font-weight:650}
+
+.tempoCalc-row[data-highlighted=true]{position:relative;padding:12px 14px;background:linear-gradient(180deg,rgba(255,90,31,.2),rgba(255,90,31,.07)) #0b0d13;border:1.5px solid var(--accent);box-shadow:inset 0 1px rgba(255,190,140,.22),0 0 0 1px rgba(255,90,31,.25),0 6px 16px rgba(255,90,31,.14)}
+.tempoCalc-row[data-highlighted=true] dt{color:#fff;font-weight:750}
+.tempoCalc-row[data-highlighted=true] .tempoCalc-row-label::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);vertical-align:middle}
+.tempoCalc-enter-badge{padding:2px 8px;border-radius:99px;background:rgba(255,90,31,.18);border:1px solid rgba(255,90,31,.45);color:#ff9a70;font:700 .66rem/1.25 var(--pm);text-transform:uppercase;letter-spacing:.05em}
+.tempoCalc-row[data-highlighted=true] .calc-copy-btn:not(.calc-copy-secondary){background:#090b10;border-color:rgba(251,191,36,.48);font-size:1.35rem;padding:6px 13px;text-shadow:0 0 14px rgba(251,191,36,.24)}
+.tempoCalc-row[data-highlighted=true] .calc-copy-btn.calc-copy-secondary{border-color:rgba(255,140,90,.42);color:#fde68a}
+.tempoCalc-row[data-highlighted=true] .calc-copy-btn.calc-copy-secondary strong{color:#fde68a}
+.tempoCalc-oled-foot{margin:0;font-size:.76rem;color:var(--text-muted)}
+
+.tempoCalc-invalid-state{display:grid;gap:6px;padding:24px 12px;text-align:center}
+.tempoCalc-invalid-state strong{color:var(--bad);font:700 1.05rem/1.2 var(--pm);text-align:center}
+.tempoCalc-invalid-state p{margin:0;font-size:.88rem;color:var(--text-muted)}
+
+.tempo-handoff{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.tempo-handoff-detect{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;padding:9px 14px;border-radius:9px;background:#0b0d13;border:1px solid #222633;font-size:.88rem;color:#cbd5e1}
+.tempo-handoff-detect a{color:var(--accent-ink);font-weight:700;text-underline-offset:3px}
+.tempo-handoff-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px;padding:14px 16px;border-radius:11px;background:linear-gradient(180deg,#181c26,#10131b);border:1px solid rgba(255,90,31,.4);box-shadow:inset 0 1px #ffffff1a}
+.tempo-handoff-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent 4%,#ff5a1f 32%,#fbbf24 52%,#ff5a1f 74%,transparent 96%)}
+.tempo-handoff-copy{margin:0;flex:1 1 20rem;font-size:.88rem;line-height:1.5;color:#e5e7eb}
+.tempo-handoff-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.tempo-handoff-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:var(--radius-control);background:var(--accent);border:1px solid var(--accent-ink);box-shadow:inset 0 1px #ffffff52,0 3px 0 #9a2e07;color:var(--on-accent);font-weight:800;font-size:.92rem;text-decoration:none;white-space:nowrap}
+.tempo-handoff-cta:hover{background:#ff743d;color:var(--on-accent)}
+.tempo-handoff-cta:active{background:#e84b13;box-shadow:inset 0 2px 4px #0006}
+.tempo-handoff-pricing{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-ink);font-size:.88rem;font-weight:700;text-underline-offset:3px}
+
+@media(max-width:860px){
+ .tempoCalc-deck{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ .tempoCalc-bpm-pair{gap:8px}
+ .tempo-seg-btn{padding:6px 6px;font-size:.8rem}
+ .tempo-handoff-actions,.tempo-handoff-cta{width:100%}
+ .tempo-handoff-pricing{justify-content:center;width:100%}
+}
 .calc-echo-live{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:6px;background:#0d221c;border:1px solid #22654f;color:#34d399;font-size:.7rem}
 .musicCalc .calc-echo-stop{padding:3px 8px;background:#112f27;border:1px solid #22654f;color:#e5e7eb;font-size:.68rem}
 .musicCalc .calc-copy-btn.is-echoing{border-color:#ff5a1f;background:#ff5a1f2e}
