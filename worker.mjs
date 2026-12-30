@@ -235,6 +235,7 @@ async function serve(request, env, ctx) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
 
+    if (incoming.pathname === '/_funnel') return api(request, env);
     if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
       return googleGateway(request);
     }

@@ -1,5 +1,6 @@
 'use client'
-import {useBilling,checkout,checkPayment} from '@/lib/billing'
+import {useBilling,checkPayment} from '@/lib/billing'
+import {BatchPro} from './ProOffer'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
@@ -52,13 +53,6 @@ export default function BatchTool(){
  const [busy,setBusy]=useState(false)
  const [drawer,setDrawer]=useState(false)
  const [exported,setExported]=useState(false)
- const [requestedPro,setRequestedPro]=useState(false)
- useEffect(()=>{
-  const readHash=()=>setRequestedPro(location.hash==='#pro')
-  readHash()
-  window.addEventListener('hashchange',readHash)
-  return ()=>window.removeEventListener('hashchange',readHash)
- },[])
  const [message,setMessage]=useState('')
  const nextRowIdRef=useRef(0)
  const audioCtxRef=useRef<AudioContext|null>(null)
@@ -132,7 +126,7 @@ export default function BatchTool(){
   if(!files.length||busy)return
   setDrawer(!demo && files.length+rows.length>limit)
   if(files.length+rows.length>limit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
-  setBusy(true);setExported(false);setRequestedPro(false)
+  setBusy(true);setExported(false)
   if(!rows.length)countedConfirmation.current=false
   if(demo)count('demo_start','batch_sample')
   else {
@@ -191,6 +185,13 @@ export default function BatchTool(){
   finally{setBusy(false)}
  }
  const [over,setOver]=useState(false)
+ const [proTarget,setProTarget]=useState(false)
+ useEffect(()=>{
+  const sync=()=>setProTarget(location.hash==='#pro')
+  sync()
+  window.addEventListener('hashchange',sync)
+  return ()=>window.removeEventListener('hashchange',sync)
+ },[])
  const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
  function confirmAll(){
   if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
@@ -199,14 +200,14 @@ export default function BatchTool(){
   }
   setRows(rows.map(r=>pending.some(row=>row.id===r.id)?{...r,confirmed:true}:r));setMessage('')
  }
- const paywallMoment=drawer?'limit':exported?'export':requestedPro?'page':null
+ const paywallMoment=drawer?'limit':exported?'export':null
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
- return <div data-clarity-mask="true" className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
+ return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
  {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV · MP3 · M4A · 8 MB &amp; 30s per file · stays on this device</div></>}
  <div className="ss-cluster batch-toolbar">
- {rows.length<limit&&<button type="button" className={rows.length||requestedPro?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
@@ -289,34 +290,9 @@ export default function BatchTool(){
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
  {!rows.length&&<RenameExample/>}
- {!pro&&!billing.returning&&(!rows.length||drawer||exported)&&<div id="pro">
-  {!paywallMoment ? <button type="button" className="batch-more" onClick={()=>setRequestedPro(true)}><span><span className="batch-more-badge">Pro</span>Need up to 50 loops? See Pro · $4.99 once</span><span className="batch-more-cue" aria-hidden="true">+</span></button>
-   : <BatchOffer moment={paywallMoment} available={billing.products.includes('pro')}/>}
- </div>}
+ {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)}/>}
+ {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
  </div>
-}
-
-function BatchOffer({moment,available}:{moment:'page'|'limit'|'export',available:boolean}){
- if(!available)return moment==='page'
-  ? <span role="status">Pro checkout is unavailable right now. You can still rename 3 loops for free. <button type="button" className="ss-secondary" onClick={()=>checkPayment()}>Check again</button></span>
-  : <ProCard moment={moment}/>
- return <aside className="batch-upgrade" data-shipsite-paywall="" data-shipsite-moment={moment} data-shipsite-offer="pro" data-shipsite-variant="default">
-   <div className="batch-upgrade-head">
-    <div className="batch-upgrade-copy">
-     <strong>LoopBatch Pro · ZIP + CSV manifest</strong>
-     <div className="batch-upgrade-specs">
-      <span className="batch-upgrade-spec">Up to 50 loops / batch</span>
-      <span className="batch-upgrade-spec">BPM + Key / Camelot</span>
-      <span className="batch-upgrade-spec">One-time · No subscription</span>
-     </div>
-    </div>
-    <button type="button" className="ss-primary batch-upgrade-cta" data-shipsite-cta="" data-shipsite-checkout="" data-product="pro" onClick={()=>void checkout('pro')}>Unlock 50 loops · $4.99 once</button>
-   </div>
-   <div className="batch-upgrade-foot">
-    <span>Sign in with Google to pay via Waffo or <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">restore purchases</a>.</span>
-    <span>100% local processing</span>
-   </div>
- </aside>
 }
 
 function RenameExample(){
