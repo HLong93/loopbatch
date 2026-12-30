@@ -114,7 +114,7 @@ export default function PackValidator() {
           if (event.target.files) readNames(event.target.files)
           event.target.value = ''
         }} />
-        <button type="button" className="ss-primary" onClick={() => picker.current?.click()}>{text ? 'Replace with files' : 'Choose files'}</button>
+        <button type="button" className={rows.length > 0 ? 'ss-secondary' : 'ss-primary'} onClick={() => picker.current?.click()}>{text ? 'Replace with files' : 'Choose files'}</button>
         <span>WAV, MP3, M4A · No upload</span>
       </div>
     </div>
@@ -124,7 +124,13 @@ export default function PackValidator() {
     </div>
     {(error || importError) && <p role="alert">{error || importError}</p>}
     <div role="status" className="pack-status">
-      {counts && rows.length > 0 && `${rows.length} checked · ${counts.error} ${counts.error === 1 ? 'error' : 'errors'} · ${counts.warn} to review · ${counts.pass} passed · ${counts.collisionGroups} collision ${counts.collisionGroups === 1 ? 'group' : 'groups'}`}
+      {counts && rows.length > 0 && <div className="pack-status-strip">
+        <span className="pack-stat">{rows.length} checked</span>
+        <span className="pack-stat is-error">{counts.error} {counts.error === 1 ? 'error' : 'errors'}</span>
+        <span className="pack-stat is-warn">{counts.warn} to review</span>
+        <span className="pack-stat is-pass">{counts.pass} passed</span>
+        <span className="pack-stat is-muted">{counts.collisionGroups} collision {counts.collisionGroups === 1 ? 'group' : 'groups'}</span>
+      </div>}
     </div>
     {counts && rows.length > 0 && <>
       <div className="pack-bar">
@@ -139,7 +145,7 @@ export default function PackValidator() {
       </div>
       <div className="pack-results">
         {!visible.length && <p>No names match this filter.</p>}
-        {visible.slice(0, limit).map(row => <details key={row.row} className="pack-row">
+        {visible.slice(0, limit).map(row => <details key={row.row} className="pack-row" data-state={severity(row)}>
           <summary>
             <span className={'pack-state pack-' + severity(row)}>{row.row} · {labels[severity(row)]}</span>
             <bdi>{row.original}</bdi>
@@ -172,7 +178,7 @@ export default function PackValidator() {
         {usable > 50 && <p>Split this pack into batches of 50 or fewer before continuing.</p>}
         <p>Choose your audio files again in Batch to measure tempo and download renamed copies. Nothing carries over from this list.</p>
         <p>Rename up to 3 loops for free with BPM-only names. Pro is $4.99 once for up to 50 loops per batch, optional key tags, a ZIP and a CSV manifest.</p>
-        <a href="/batch/" onClick={() => count('batch_open', 'sample_pack_validator', { reason: intent })}>Rename and export in Batch →</a>
+        <a href="/batch/" className="pack-next-link" onClick={() => count('batch_open', 'sample_pack_validator', { reason: intent })}>Rename and export in Batch</a>
       </div>}
     </>}
   </div>
