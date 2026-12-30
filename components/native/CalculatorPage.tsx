@@ -13,7 +13,9 @@ const groups: [string,[string,string,string][]][] = [
  ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
  ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
- ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],['/batch/','Batch rename','Download renamed loops as a ZIP']]]
+ ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],
+ ['/sample-pack-validator/','Sample pack validator','Check filenames, tags and duplicates'],
+ ['/batch/','Batch rename','Download renamed loops as a ZIP']]]
 ]
 export function CalculatorLinks({current}:{current?:string}) {
  return <Section title={current?'Related music tools':'Music tools'}>

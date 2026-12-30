@@ -8,5 +8,15 @@ export const dynamic = "force-static";
 // (BPM Finder, 2026-12-10).
 export default function robots(): MetadataRoute.Robots {
   const origin = siteOrigin();
-  return { rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: `${origin}/sitemap.xml`, host: origin };
+  // A named bot group does not inherit '*' restrictions. Keep search bots
+  // and the default policy together so none can follow checkout links.
+  return {
+    rules: {
+      userAgent: ["*", "OAI-SearchBot", "PerplexityBot"],
+      allow: "/",
+      disallow: ["/api/", "/uploads/", "/downloads/", "/*?file=", "/*?*&file=", "/*?download=", "/*?*&download="],
+    },
+    sitemap: `${origin}/sitemap.xml`,
+    host: origin,
+  };
 }
