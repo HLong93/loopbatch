@@ -183,7 +183,7 @@ export function publicHostRedirect(request, env) {
 async function pageAsset(request, env, ctx) {
   const asset = await env.ASSETS.fetch(request);
   const location = asset.headers.get("Location");
-  if (location && asset.status >= 300 && asset.status < 400 && /^\/(es|de)\/$/.test(new URL(location, request.url).pathname)) {
+  if (location && asset.status >= 300 && asset.status < 400 && /^\/(es|de|fr|ja|pt)\/$/.test(new URL(location, request.url).pathname)) {
     const missing = await env.ASSETS.fetch(new URL("/404/", request.url));
     return new Response(request.method === "HEAD" ? null : missing.body, { status: 404, headers: missing.headers });
   }

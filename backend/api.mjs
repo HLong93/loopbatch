@@ -3,6 +3,14 @@ import {proFunnel} from './pro-funnel.mjs'
 import {previewApi} from "./preview.mjs"
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
 const error=(error,status=400)=>json({error},status)
+const VERSION_ID_RE=/^ver_[a-zA-Z0-9_.-]{1,124}$/
+function fallbackVersionId(env){
+ const explicit=typeof env?.SHIPSITE_VERSION_ID==='string'?env.SHIPSITE_VERSION_ID.trim():''
+ if(VERSION_ID_RE.test(explicit)&&explicit.length<=120)return explicit
+ const cfId=typeof env?.CF_VERSION_METADATA?.id==='string'?env.CF_VERSION_METADATA.id.replace(/[^a-zA-Z0-9]/g,'').slice(0,12):''
+ if(cfId){const derived=`ver_${cfId}`;if(VERSION_ID_RE.test(derived))return derived}
+ return undefined
+}
 const rates=new Map()
 function over(key,limit,ms){const now=Date.now(),times=(rates.get(key)||[]).filter(t=>t>now-ms);if(times.length>=limit)return true; times.push(now);if(rates.size>5000)rates.delete(rates.keys().next().value);rates.set(key,times);return false}
 async function digest(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('')}
@@ -35,6 +43,11 @@ export async function api(req,env){
  const {name,path}=b
  if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund','first_paid_use','checkout_redirect','purchase_confirmed','pro_funnel_daily','paywall_impression','paywall_cta_click','buy_cta_click','nav_pricing_click'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
  const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(ref|plan_id|offer_id|order_id|provider|sample|demo|attempt_id|site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
+ if(typeof props.site_version_id!=='string'||!VERSION_ID_RE.test(props.site_version_id)){
+  delete props.site_version_id
+  const fallback=fallbackVersionId(env)
+  if(fallback)props.site_version_id=fallback
+ }
  if(!['wait','limit','result','export','return','page'].includes(props.moment))delete props.moment
  if(name==="page_view"&&b.props?.entrance===true)props.entrance=true
  if(h.has('x-shipsite-qa-visit')||h.get('x-shipsite-probe')==='1')props.probe=1

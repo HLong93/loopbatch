@@ -8,6 +8,9 @@ const labels = {
   en: ["Language", "Close", "Would you prefer this page in English?", "Switch to English"],
   es: ["Idioma", "Cerrar", "¿Prefieres ver esta página en español?", "Cambiar a español"],
   de: ["Sprache", "Schließen", "Möchtest du diese Seite auf Deutsch lesen?", "Zu Deutsch wechseln"],
+  fr: ["Langue", "Fermer", "Préférez-vous cette page en français ?", "Passer en français"],
+  ja: ["言語", "閉じる", "このページを日本語で表示しますか？", "日本語に切り替える"],
+  pt: ["Idioma", "Fechar", "Prefere ver esta página em português?", "Mudar para português"],
 } as const;
 
 type Props = { links: LocaleSwitchLink[] };

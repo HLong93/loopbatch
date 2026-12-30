@@ -42,8 +42,8 @@ for (const [label, from, to, reason] of [
 })
 
 test('sitemap must be well formed and match the indexable route set exactly', () => {
-  const wrapper = body => `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`
-  const loc = `<url><loc>${url}</loc></url>`
+  const wrapper = body => `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${body}</urlset>`
+  const loc = `<url><loc>${url}</loc><xhtml:link rel="alternate" hreflang="en" href="${url}"/></url>`
   const expected = new Set([url])
   checkSitemap(wrapper(loc), expected)
   assert.throws(() => checkSitemap(wrapper(loc + loc), expected), /duplicate/)

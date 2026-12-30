@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs'
 const port = Number(process.argv[2] ?? 8787)
 const { domain } = JSON.parse(readFileSync('lib/site-config.json', 'utf8'))
 const site = `https://${domain}`
-const homes = { en: '/', fr: '/fr/', ja: '/ja/', pt: '/pt/' }
+const homes = { en: '/', es: '/es/', de: '/de/', fr: '/fr/', ja: '/ja/', pt: '/pt/' }
+const producerLocales = new Set(['fr', 'ja', 'pt'])
+const fullToolLocales = new Set(['es', 'de'])
 const expected = Object.entries({ ...homes, 'x-default': '/' }).map(([lang, path]) => `${lang}:${site}${path}`).sort()
 
 async function get(path, lang = 'en', status = 200) {
@@ -26,7 +28,10 @@ for (const [lang, path] of Object.entries({ ...homes, batch: '/batch/', pricing:
   // Preview deliberately injects noindex. Check indexability on the unmodified export.
   const exported = readFileSync(`dist${path}index.html`, 'utf8')
   assert.ok(!/<meta\b[^>]*noindex/i.test(exported), `noindex in export: ${path}`)
-  for (const preference of ['en-US', 'fr-FR', 'ja-JP', 'pt-BR']) {
+  if (lang === 'de') {
+    assert.doesNotMatch(exported, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, 'external Google Fonts on /de/')
+  }
+  for (const preference of ['en-US', 'es-ES', 'de-DE', 'fr-FR', 'ja-JP', 'pt-BR']) {
     const html = await get(path, preference)
     assert.equal(attr(html.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang'), home ? lang : 'en', path)
     assert.equal(html.match(/<h1\b/gi)?.length, 1, path)
@@ -36,12 +41,16 @@ for (const [lang, path] of Object.entries({ ...homes, batch: '/batch/', pricing:
     assert.deepEqual(byRel('canonical').map(tag => attr(tag, 'href')), [site + path], path)
     const alternates = byRel('alternate').filter(tag => attr(tag, 'hreflang'))
     assert.deepEqual(alternates.map(tag => `${attr(tag, 'hreflang')}:${attr(tag, 'href')}`).sort(), home ? expected : [], path)
-    if (lang === 'en') assert.match(html, /id="tool"/)
-    if (home && lang !== 'en') {
+    if (lang === 'en' || fullToolLocales.has(lang)) assert.match(html, /id="tool"/)
+    if (producerLocales.has(lang)) {
       const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
       assert.match(main, /href="\/#tool"/)
       assert.match(main, /href="\/batch\/"/)
       assert.equal(main.match(/<li\b/g)?.length, 3, path)
+    }
+    if (fullToolLocales.has(lang)) {
+      const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1] ?? ''
+      assert.match(main, /href="\/batch\/"/)
     }
   }
   if (home) {

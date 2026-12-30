@@ -102,7 +102,10 @@ export function checkSitemap(xml, expected) {
       assert(name === 'url', 'expected sitemap url')
       loc = undefined
     } else {
-      assert(stack.length === 2 && ['loc', 'lastmod', 'priority', 'changefreq'].includes(name), `unexpected sitemap element ${name}`)
+      assert(stack.length === 2 && ['loc', 'lastmod', 'priority', 'changefreq', 'xhtml:link'].includes(name), `unexpected sitemap element ${name}`)
+      if (name === 'xhtml:link') {
+        assert(attributes.rel === 'alternate' && attributes.hreflang && attributes.href, 'invalid xhtml:link alternate in sitemap')
+      }
       if (name === 'loc') {
         assert(loc === undefined, 'multiple loc elements')
         loc = ''
@@ -127,11 +130,19 @@ export function checkSitemap(xml, expected) {
 }
 
 async function run() {
-  const { routes } = JSON.parse(readFileSync(new URL('../lib/site-config.json', import.meta.url), 'utf8'))
-  const paths = new Set(routes.map(r => r.path))
-  const indexed = new Set(routes.filter(r => r.index !== false).map(r => origin + r.path))
-  assert(paths.size === routes.length, 'duplicate route')
-  for (const path of ['/', '/batch/', '/pricing/', '/bpm-key-detector/', '/sample-pack-validator/']) {
+  const { routes, locales = [] } = JSON.parse(readFileSync(new URL('../lib/site-config.json', import.meta.url), 'utf8'))
+  const localeRoutes = locales.flatMap(locale =>
+    (locale.routes ?? []).map(route => ({
+      ...route,
+      path: route.path === '/' ? `/${locale.code}/` : `/${locale.code}${route.path}`,
+    })),
+  )
+  const allRoutes = [...routes, ...localeRoutes]
+  const paths = new Set([...allRoutes.map(r => r.path), '/embed/bpm-delay/'])
+  const primaryIndexed = new Set(routes.filter(r => r.index !== false).map(r => origin + r.path))
+  const indexed = new Set(allRoutes.filter(r => r.index !== false).map(r => origin + r.path))
+  assert(new Set(allRoutes.map(r => r.path)).size === allRoutes.length, 'duplicate route')
+  for (const path of ['/', '/batch/', '/pricing/', '/bpm-key-detector/', '/sample-pack-validator/', '/bpm-to-ms/', '/vs-mixed-in-key/', '/help/', '/for-beatmakers/', '/invoice/', '/methodology/', '/es/', '/de/', '/fr/', '/ja/', '/pt/']) {
     assert(indexed.has(origin + path), `missing required indexable route ${path}`)
   }
   const { unstable_dev } = await import('wrangler')
@@ -168,7 +179,7 @@ async function run() {
       }
     }
     const llms = await plain('/llms.txt')
-    for (const url of indexed) assert(llms.includes(`](${url})`), `missing llms.txt entry: ${url}`)
+    for (const url of primaryIndexed) assert(llms.includes(`](${url})`), `missing llms.txt entry: ${url}`)
     assert(/^[A-Za-z0-9-]{8,128}$/.test((await plain('/indexnow-key.txt')).trim()), 'invalid IndexNow key file')
     for (const suffix of ['', '/', '/nested']) await (await get(`/seo-probe-${crypto.randomUUID()}${suffix}`, 404)).body?.cancel()
     // No payment bindings: the local account route must fail closed, not cache a response.
@@ -179,7 +190,7 @@ async function run() {
       await res.body?.cancel()
     }
     const headings = new Map()
-    for (const route of routes) {
+    for (const route of allRoutes) {
       try {
         const html = await (await get(route.path, 200, 'text/html')).text()
         const { h1, links } = inspectPage(html, route)
@@ -188,7 +199,7 @@ async function run() {
         for (const path of links) assert(paths.has(path), `unregistered internal link ${path}`)
       } catch (error) { throw Error(`${route.path}: ${error.message}`) }
     }
-    console.log(`SEO gate passed: ${routes.length} HTML routes, ${indexed.size} sitemap URLs, llms.txt, robots, IndexNow, 404 and private API probes`)
+    console.log(`SEO gate passed: ${allRoutes.length} HTML routes, ${indexed.size} sitemap URLs, llms.txt, robots, IndexNow, 404 and private API probes`)
   } finally {
     await worker.stop()
   }
