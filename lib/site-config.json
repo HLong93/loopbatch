@@ -447,6 +447,48 @@
       "indexPolicy": "index",
       "publicExposure": true,
       "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/help/",
+      "contentKey": "help",
+      "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
+      "description": "Search answers about audio formats, tempo and key detection, batch limits, ZIP and CSV exports, Pro access, refunds and privacy.",
+      "index": true,
+      "canonical": "/help/",
+      "navLabel": "Help Center",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/for-beatmakers/",
+      "contentKey": "for-beatmakers",
+      "title": "Tag Drum Loops and Sample Packs by BPM & Key | LoopBatch",
+      "description": "Organize 500+ loops in smaller batches. Preview filenames, export a Pro CSV and prepare samples for FL Studio, Rekordbox or Serato.",
+      "index": true,
+      "canonical": "/for-beatmakers/",
+      "navLabel": "For beatmakers",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/invoice/",
+      "contentKey": "invoice",
+      "title": "Studio Expense Sheet for Reimbursement | LoopBatch",
+      "description": "Prepare a LoopBatch Pro expense sheet in your browser. Print it on A4 or save a PDF to attach to your original payment receipt.",
+      "index": true,
+      "canonical": "/invoice/",
+      "navLabel": "Studio expense sheet",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-30"
     }
   ],
   "nav": [
@@ -1057,6 +1099,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "For beatmakers",
+          "href": "/for-beatmakers/"
         }
       ]
     },
@@ -1113,6 +1159,14 @@
     {
       "title": "Support",
       "links": [
+        {
+          "label": "Help Center",
+          "href": "/help/"
+        },
+        {
+          "label": "Studio expense sheet",
+          "href": "/invoice/"
+        },
         {
           "label": "Contact",
           "href": "/contact/"
