@@ -8,7 +8,7 @@ import AudioWaveform from "./AudioWaveform";
 
 const copy = {
   es: {
-    engine: "Análisis en el navegador", idle: "En espera", drop: "Arrastra un loop aquí", change: "Cambiar archivo",
+    engine: "Análisis en el navegador", zeroUpload: "100% LOCAL", idle: "En espera", drop: "Arrastra un loop aquí", change: "Cambiar archivo",
     working: "Analizando el pulso…", many: "Elige un solo archivo de audio.",
     error: "No se ha podido leer el audio. Prueba con otro WAV, MP3 o M4A.",
     empty: "El archivo está vacío. Elige una grabación con audio.",
@@ -19,7 +19,7 @@ const copy = {
     noJS: "Activa JavaScript para analizar el audio en tu navegador.",
   },
   de: {
-    engine: "Analyse im Browser", idle: "Bereit", drop: "Loop hier ablegen", change: "Datei wechseln",
+    engine: "Analyse im Browser", zeroUpload: "100% LOKAL", idle: "Bereit", drop: "Loop hier ablegen", change: "Datei wechseln",
     working: "Tempo wird ermittelt…", many: "Wähle nur eine Audiodatei aus.",
     error: "Die Audiodatei lässt sich nicht lesen. Versuche es mit einer anderen WAV-, MP3- oder M4A-Datei.",
     empty: "Die Datei ist leer. Wähle eine Aufnahme mit Ton aus.",
@@ -62,7 +62,7 @@ export default function LocalizedAnalyzer({ lang, choose }: { lang: keyof typeof
       <ToolFrame label={t.engine} state={state.stage} error={code} className="locale-console">
         <div className="tool-bar">
           <div className="tool-bar-specs"><span className="tool-dot" />{t.engine}</div>
-          <div className="tool-bar-specs">{["WAV", "MP3", "M4A"].map(format => <span className="spec-chip" key={format}>{format}</span>)}</div>
+          <div className="tool-bar-specs">{["WAV", "MP3", "M4A"].map(format => <span className="spec-chip" key={format}>{format}</span>)}<span className="spec-chip hw-chip-zero">{t.zeroUpload}</span></div>
         </div>
         <div className="tool-stage">
           {state.stage !== "result" && (

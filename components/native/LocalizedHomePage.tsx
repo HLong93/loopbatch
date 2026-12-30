@@ -9,12 +9,14 @@ const copy = {
   es: {
     skip: "Saltar al contenido", menu: "Menú", english: "En inglés", tools: "Herramientas", support: "Ayuda",
     badges: ["Sin subir el audio", "Sin registro para medir", "El original queda intacto"],
+    priceNote: "Pago único · 50 loops",
     upcoming: "Pro estará disponible próximamente. Mientras tanto, puedes probar hasta tres loops gratis por lote.",
     key: "Detectar tonalidad y BPM", pricing: "Precios", legal: ["Contacto", "Privacidad", "Condiciones", "Cookies", "Reembolsos"],
   },
   de: {
     skip: "Zum Inhalt", menu: "Menü", english: "Auf Englisch", tools: "Werkzeuge", support: "Hilfe",
     badges: ["Audio bleibt auf dem Gerät", "Messung ohne Anmeldung", "Original bleibt unverändert"],
+    priceNote: "Einmalig · 50 Loops",
     upcoming: "Pro ist bald verfügbar. Bis dahin kannst du bis zu drei Loops pro Durchgang kostenlos testen.",
     key: "Tonart und BPM erkennen", pricing: "Preise", legal: ["Kontakt", "Datenschutz", "Nutzungsbedingungen", "Cookies", "Rückerstattung"],
   },
@@ -56,13 +58,18 @@ export default function LocalizedHomePage({ route, content, config }: NativeRout
         <Points ordered items={steps.steps!.map(step => ({ text: step.body }))} />
       </Section>
       <Section id={pro.id} title={pro.title}>
-        <div className="tiers"><article className="tier-pro" data-shipsite-paywall="" data-shipsite-offer="pro" data-shipsite-moment="page" data-shipsite-variant="default">
-          <h3>{offer.title}</h3>
-          <p><strong>{offer.body}</strong></p>
-          <p>{salesReady ? pro.body : t.upcoming}</p>
-          <a className="ss-primary" href={batch.href} hrefLang="en" data-product="pro" data-shipsite-cta="" data-shipsite-offer="pro" data-shipsite-moment="page" data-shipsite-variant="default">
-            {batch.label} ({t.english})
-          </a>
+        <div className="tiers"><article className="tier-pro locale-pro-card" data-shipsite-paywall="" data-shipsite-offer="pro" data-shipsite-moment="page" data-shipsite-variant="default">
+          <div className="locale-pro-copy">
+            <h3>{offer.title}</h3>
+            <p className="locale-pro-terms"><strong>{offer.body}</strong></p>
+            <p className="locale-pro-note">{salesReady ? pro.body : t.upcoming}</p>
+          </div>
+          <div className="locale-pro-action">
+            <div className="locale-pro-price"><span>$4.99</span><small>{t.priceNote}</small></div>
+            <a className="ss-primary" href={batch.href} hrefLang="en" data-product="pro" data-shipsite-cta="" data-shipsite-offer="pro" data-shipsite-moment="page" data-shipsite-variant="default">
+              {batch.label} ({t.english})
+            </a>
+          </div>
         </article></div>
       </Section>
       <Section id={faq.id} title={faq.title}>
