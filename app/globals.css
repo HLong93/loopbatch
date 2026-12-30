@@ -482,7 +482,7 @@ input[type=range]::-moz-range-thumb{background-color:#ff5a1f}
 .batch-play-btn{width:30px;height:30px;min-height:0;display:inline-grid;place-items:center;padding:0;flex:none;background:#171b24;border:1px solid var(--line-control);color:#f3f4f6}
 .batch-play-btn svg{width:12px;height:12px}
 .batch-play-btn[aria-pressed=true]{background:#ff5a1f;color:#090a0d}
-.batch-out{display:inline-block;gap:0;white-space:nowrap;max-width:100%;overflow-x:auto;padding:2px 8px;border-radius:6px;background:#050608;border:1px solid #ffffff12;font:700 .82rem ui-monospace,monospace;color:#e5e7eb}
+.batch-out{display:inline-block;gap:0;white-space:normal;overflow-wrap:anywhere;max-width:100%;overflow-x:auto;padding:2px 8px;border-radius:6px;background:#050608;border:1px solid #ffffff12;font:700 .82rem ui-monospace,monospace;color:#e5e7eb}
 .batch-btn.is-confirmed,.batch-btn.is-confirmed[aria-pressed=true],.batch-strip.is-confirmed .batch-btn[aria-pressed=true]{background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok-ink)}
 .batch-stepper{gap:0;max-inline-size:9.4rem;flex:none;margin:0;height:38px;flex-wrap:nowrap}
 .batch-stepper>button{flex-basis:26px;min-width:26px;height:100%;min-height:0}
@@ -766,7 +766,7 @@ g.piano-key text{font-size:8.5px;fill:var(--kt)}
  .batch-strip-head{display:grid;grid-template-columns:30px 112px minmax(115px,max-content) minmax(145px,1fr) auto auto auto;align-items:center;gap:10px}
  .batch-strip-head>.batch-play-btn{grid-area:1/1}
  .batch-strip-head>.batch-mini-wf{grid-area:1/2}
- .batch-strip-head>.batch-file{grid-area:1/3;white-space:nowrap}
+ .batch-strip-head>.batch-file{grid-area:1/3;max-width:22ch;white-space:normal}
  .batch-strip-head>.batch-out{grid-area:1/4;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .batch-strip-head>.batch-badges{grid-area:1/5}
  .batch-strip-head>span:has(.batch-led){grid-area:1/6;display:inline-flex;align-items:center;white-space:nowrap}

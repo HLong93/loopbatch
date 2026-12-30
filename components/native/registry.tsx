@@ -1,4 +1,5 @@
 import AbletonClipBpmPage from "./AbletonClipBpmPage";
+import MixedInKeyComparison from "./MixedInKeyComparison";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
@@ -40,6 +41,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/batch/": BatchPage,
   "/bpm-key-detector/": KeyBpmDetectorPage,
   "/guides/ableton-original-clip-bpm/": AbletonClipBpmPage,
+  "/vs-mixed-in-key/": MixedInKeyComparison,
   "/tap-tempo/": TapTempoPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,

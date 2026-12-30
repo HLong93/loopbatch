@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {readPlan} from '@/lib/billing'
+import {PrintButton, TrackSheet} from './StudioSheet'
 import {readAudio,issue} from '@/lib/decode'
 import {tempo} from '@/lib/tempo'
 import {detectKey,keys} from '@/lib/key'
@@ -114,6 +115,7 @@ async function analyze(file:File):Promise<Take>{
 }
 export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
  const [rows,update]=useState<Take[]>([]),[pattern,edit]=useState(tagged)
+ const [example,setExample]=useState(false)
  const [confirmed,confirm]=useState(false),[busy,wait]=useState(false),[message,say]=useState('')
  const picker=useRef<HTMLInputElement>(null)
  function change(next:Take[]){update(next);confirm(false);say('')}
@@ -123,6 +125,7 @@ export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
    const files=typeof input==='number'?await samples(input):input
    try{checkPack(files,false)}catch(e){say((e as Error).message);return}
    const next:Take[]=files.map(file=>({file,note:'Waiting',bpm:'',ready:false}))
+   setExample(typeof input==='number')
    change(next.slice())
    for(const [i,item] of next.entries()){
     say(`Checking ${i+1} of ${files.length}…`)
@@ -158,6 +161,10 @@ export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
   finally{wait(false)}
  }
  const paths=names(rows,pattern)
+ const tracks=paidAccess?rows.flatMap((r,i)=>valid(r)?[{
+  original:r.file.name,filename:paths[i],bpm:+r.bpm,confirmed,demo:example,
+  key:[r.key,r.camelot].filter(Boolean).join(' · ')
+ }]:[]):[]
  return <div data-clarity-mask="true" className="ss-flow"><h3>{qa?'QA':'Verified Pro'} · Local export</h3>
  <p>Replace the set with up to 50 WAV, MP3 or M4A loops · 30 seconds and 8 MB each · 64 MB total. Audio stays here.</p>
  <input data-clarity-mask="true" hidden ref={picker} type="file" multiple accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Pro files" onChange={e=>{const list=Array.from(e.target.files||[]);e.target.value='';if(list.length)void load(list)}}/>
@@ -178,6 +185,8 @@ export function Pack({qa,paidAccess=false}:{qa:boolean,paidAccess?:boolean}){
  <button className="ss-secondary" disabled={busy} onClick={()=>retry(i)}>Retry</button>}</td>
  <td data-clarity-mask="true">{valid(r)?paths[i]:'—'}</td><td data-clarity-mask="true"><button className="ss-secondary" disabled={busy} onClick={()=>change(rows.filter((_,j)=>j!==i))}>Remove</button></td></tr>)}</tbody></table></div>
  <label><input data-clarity-mask="true" type="checkbox" disabled={busy||!rows.every(valid)} checked={confirmed} onChange={e=>confirm(e.target.checked)}/> Confirm all {rows.length} tempos, keys and filenames</label>
- <button className="ss-primary" disabled={busy||!confirmed} onClick={save}>Download ZIP with CSV</button></>}
+ <button className="ss-primary" disabled={busy||!confirmed} onClick={save}>Download ZIP with CSV</button>
+ {paidAccess&&<PrintButton disabled={busy||!tracks.length}/>}</>}
+ {paidAccess&&<TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks}/>}
  </div>
 }
