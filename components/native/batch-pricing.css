@@ -1207,24 +1207,68 @@ main#main.Batch table.bp-diff-ledger code {
 
   .bp-bay {
     padding: 14px 15px;
-    gap: 10px;
+    gap: 9px;
   }
 
   main#main.Pricing > .ss-section:first-child {
     padding-block: 0.5rem 0.45rem;
   }
 
+  main#main.Pricing > .ss-section:first-child > .ss-container {
+    gap: 5px;
+  }
+
+  main#main.Pricing > .ss-section:first-child h1 {
+    font-size: 1.7rem;
+  }
+
+  main#main.Pricing > .ss-section:first-child p {
+    font-size: 0.9rem;
+    line-height: 1.42;
+  }
+
   main#main.Pricing > #plans {
     padding-block: 0.55rem 1.4rem;
   }
 
+  main#main.Pricing > #plans > .ss-container {
+    gap: 6px;
+  }
+
+  main#main.Pricing > #plans .ss-head h2 {
+    font-size: 1.18rem;
+  }
+
   main#main.Pricing > #plans .ss-flow > p:first-child {
-    font-size: 0.85rem;
+    margin-block: 0;
+    font-size: 0.84rem;
     line-height: 1.35;
   }
 
+  .bp-bay .bp-price-row {
+    gap: 4px 8px;
+  }
+
   .bp-bay .bp-price-num {
-    font-size: 2.05rem;
+    font-size: 1.95rem;
+  }
+
+  .bp-bay .bp-price-terms {
+    font-size: 0.84rem;
+  }
+
+  .bp-bay-meter {
+    padding-block: 6px;
+    gap: 5px;
+  }
+
+  .bp-bay-meter-count strong {
+    font-size: 1.3rem;
+  }
+
+  .bp-specimen {
+    padding: 7px 10px;
+    gap: 3px;
   }
 
   .bp-bay .bp-features {
@@ -1234,6 +1278,11 @@ main#main.Batch table.bp-diff-ledger code {
   .bp-bay .bp-features li {
     font-size: 0.86rem;
     line-height: 1.32;
+  }
+
+  .bp-bay .bp-bay-action {
+    padding-top: 2px;
+    gap: 6px;
   }
 
   .bp-batch-pro-compare,

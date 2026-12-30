@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react'
 import {checkout, useBilling} from '@/lib/billing'
 import {mayReport} from '@/lib/shipsite-events'
 import {makeProTracker, watchProOffer, type Surface} from '@/lib/pro-funnel'
+import {describeBatchProOffer, type BatchLimitAssessment} from '@/lib/batch-offer'
 import config from '@/lib/site-config.json'
 import './batch-pricing.css'
 
@@ -122,7 +123,7 @@ export function PricingPro({title}: {title: string; body?: string}) {
   </article>
 }
 
-export function BatchPro({billing, demo, limitAttempted = 0, exported = false}: {billing: Billing; demo: boolean; limitAttempted?: number; exported?: boolean}) {
+export function BatchPro({billing, demo, limitAttempt = null, exported = false}: {billing: Billing; demo: boolean; limitAttempt?: BatchLimitAssessment | null; exported?: boolean}) {
   const available = forSale(billing)
   // Sample rows do not qualify as customer activity. Keep the CTA functional.
   const {card, tags, click} = useOffer('panel', available && !demo)
@@ -146,17 +147,12 @@ export function BatchPro({billing, demo, limitAttempted = 0, exported = false}: 
   }, [])
   if (!billing.loaded) return null
   if (!available) return <aside className="bp-batch-unavailable" id="pro" tabIndex={-1} ref={card} role="status">LoopBatch Pro ($4.99 once for 50-loop batches, Key/Camelot tags, and CSV export) is unavailable right now. You can still rename up to 3 loops free.</aside>
-  const highlighted = limitAttempted > 0 || exported
-  const heading = limitAttempted > 3
-    ? `Tag all ${limitAttempted} loops in one batch with Pro`
-    : exported
-      ? 'ZIP downloaded. Ready for 50-loop packs with Key & CSV?'
-      : 'Need full sample packs? Step up from 3 to 50 loops'
-  return <aside className={`bp-batch-pro${highlighted ? ' is-limit-hit' : ''}`} id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
+  const offer = describeBatchProOffer(limitAttempt, exported)
+  return <aside className={`bp-batch-pro${offer.highlighted ? ' is-limit-hit' : ''}`} id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
     <div className="bp-batch-pro-compare">
       <div className="bp-batch-pro-head">
-        <h2>{heading}</h2>
-        <p>Keep your existing audio bytes untouched while adding Key, Camelot codes, and a CSV reference sheet.</p>
+        <h2>{offer.heading}</h2>
+        <p>{offer.body}</p>
       </div>
       <CapacityMeter compact />
       <table className="bp-diff-ledger" aria-label="Free versus Pro batch differences">
@@ -167,7 +163,7 @@ export function BatchPro({billing, demo, limitAttempted = 0, exported = false}: 
           <tr>
             <th scope="row">Batch size</th>
             <td>3 loops</td>
-            <td>50 loops per batch</td>
+            <td>Up to 50 loops · 64 MB total</td>
           </tr>
           <tr>
             <th scope="row">Filename</th>
