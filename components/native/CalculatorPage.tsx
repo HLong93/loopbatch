@@ -3,13 +3,14 @@ import {Section,Faq} from '../Layout'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
 import type {NativeRouteProps} from './registry'
 import MusicCalculator from './MusicCalculator'
+import DelayStudio from './DelayStudio'
 import Studio from './Studio'
 
 const groups: [string,[string,string,string][]][] = [
  ['Practice rhythm',[
  ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
  ['Convert recording time',[
- ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to milliseconds','120 BPM → 500 ms per beat'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
+ ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
  ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
  ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],['/batch/','Batch rename','Download renamed loops as a ZIP']]]
@@ -24,7 +25,9 @@ export default function CalculatorPage({config,content,route}:NativeRouteProps) 
  const studio=['/metronome/','/swing-calculator/','/half-time-double-time/','/sample-name-generator/'].includes(route.path)
  return <><SiteHeader config={config} route={route}/><main id="main" className="inside">
  <Section title={content.h1} level={1} band>
- <div className="tool-workbench">{studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}</div><p><Copy text={content.heroText||''}/></p>
+ {route.path==='/bpm-to-ms/' ? <DelayStudio/> :
+   <div className="tool-workbench">{studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}</div>}
+ <p><Copy text={content.heroText||''}/></p>
  </Section>
  <Section title={content.sections[0].title}>
  {content.sections.map((s,i)=><div key={s.id} id={s.id}>{studio&&i>0&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}

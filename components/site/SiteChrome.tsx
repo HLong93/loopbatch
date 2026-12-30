@@ -11,7 +11,7 @@ type Props=Pick<NativeRouteProps,'config' > & {route?: NativeRouteProps["route"]
 function measureNavigation(event:MouseEvent){
  if(!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element))return
  const link=event.target.closest('a')
- if(!link || link.origin!==location.origin)return
+ if(!link || link.origin!==location.origin || link.hasAttribute('data-pro-action'))return
  const placement=link.closest('header')?'header':link.closest('footer')?'footer':'body'
  const page=location.pathname
  if(link.pathname==='/batch/' && (page==='/' || page==='/pricing/'))

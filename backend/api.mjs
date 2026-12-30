@@ -1,4 +1,5 @@
 import {purchaseAuth} from './purchase-auth.mjs'
+import {proFunnel} from './pro-funnel.mjs'
 import {previewApi} from "./preview.mjs"
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
 const error=(error,status=400)=>json({error},status)
@@ -7,6 +8,7 @@ function over(key,limit,ms){const now=Date.now(),times=(rates.get(key)||[]).filt
 async function digest(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('')}
 export async function api(req,env){
  const {pathname:p,origin}=new URL(req.url),h=req.headers,db=env.DB
+ if(p==='/_funnel')return proFunnel(req,env,over)
  if(p.startsWith("/api/preview/"))return previewApi(req,env)
  if(req.method==='POST'&&h.get('origin')&&h.get('origin')!==origin)return error('invalid_origin',403)
  if(p.startsWith('/api/auth/'))return purchaseAuth(req,env)
@@ -31,7 +33,7 @@ export async function api(req,env){
  }
  if(over('events'+(h.get('x-shipsite-qa-visit')||ip),180,60000))return error('rate_limited',429)
  const {name,path}=b
- if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund','first_paid_use'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
+ if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_started','checkout_completed','refund','first_paid_use','checkout_redirect','purchase_confirmed','pro_funnel_daily','paywall_impression','paywall_cta_click','buy_cta_click','nav_pricing_click'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
  const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(ref|plan_id|offer_id|order_id|provider|sample|demo|attempt_id|site_version_id|probe|retry|operation|capability|tool|reason|error|source|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
  if(!['wait','limit','result','export','return','page'].includes(props.moment))delete props.moment
  if(name==="page_view"&&b.props?.entrance===true)props.entrance=true

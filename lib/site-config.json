@@ -47,8 +47,8 @@
     {
       "path": "/batch/",
       "contentKey": "batch",
-      "title": "Batch Rename Audio Files by BPM | LoopBatch",
-      "description": "Batch rename audio files by BPM for free. Check up to 3 WAV or MP3 loops locally, confirm tempos and download renamed originals in one ZIP.",
+      "title": "Batch Rename Audio Files by BPM – Free ZIP | LoopBatch",
+      "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
       "index": true,
       "canonical": "/batch/",
       "navLabel": "Batch Rename",
@@ -278,19 +278,21 @@
     {
       "path": "/bpm-to-ms/",
       "contentKey": "bpm-to-ms",
-      "title": "BPM to ms Delay Calculator | LoopBatch",
-      "description": "At 120 BPM, a dotted eighth note lasts 375 ms. Enter your BPM to get straight, dotted and triplet delay times for your DAW or guitar pedal.",
+      "title": "BPM to ms Calculator: Delay & Reverb Times | LoopBatch",
+      "description": "Convert BPM to ms for straight, dotted and triplet notes from 1/1 to 1/64. Copy delay times, LFO rates in Hz, reverb pre-delay and decay settings for your DAW.",
       "index": true,
       "canonical": "/bpm-to-ms/",
-      "navLabel": "BPM to Milliseconds: Delay Time Calculator",
+      "navLabel": "BPM to ms: Delay & Reverb",
       "role": "feature",
       "routeArchetype": "tool",
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
-        "BPM to Milliseconds: Delay Time Calculator"
+        "BPM to ms calculator",
+        "Delay and reverb calculator",
+        "LFO rate in Hz"
       ],
-      "lastModified": "2026-12-24"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/tempo-change-calculator/",
@@ -1052,7 +1054,7 @@
           "href": "/loop-length-calculator/"
         },
         {
-          "label": "Delay time",
+          "label": "Delay & reverb",
           "href": "/bpm-to-ms/"
         },
         {

@@ -1,5 +1,6 @@
 'use client'
-import {useBilling,checkout,checkPayment} from '@/lib/billing'
+import {useBilling,checkPayment} from '@/lib/billing'
+import {BatchPro} from './ProOffer'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
@@ -51,6 +52,7 @@ export default function BatchTool(){
  const [rows,setRows]=useState<Row[]>([])
  const [busy,setBusy]=useState(false)
  const [drawer,setDrawer]=useState(false)
+ const [exported,setExported]=useState(false)
  const [message,setMessage]=useState('')
  const nextRowIdRef=useRef(0)
  const audioCtxRef=useRef<AudioContext|null>(null)
@@ -122,9 +124,9 @@ export default function BatchTool(){
  }
  async function add(files:File[],demo=false){
   if(!files.length||busy)return
-  setDrawer(!demo && files.length>=4)
-  if(files.length+rows.length>limit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage(`Choose up to ${limit} files in total. Remove a row or reset to make room.`);return}
-  setBusy(true)
+  setDrawer(!demo && files.length+rows.length>limit)
+  if(files.length+rows.length>limit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
+  setBusy(true);setExported(false)
   if(!rows.length)countedConfirmation.current=false
   if(demo)count('demo_start','batch_sample')
   else {
@@ -177,11 +179,19 @@ export default function BatchTool(){
   const example=entries.some(row=>row.demo)
   try{
    await download(entries,example)
+   setExported(true)
    setMessage('ZIP ready. Check your browser downloads.')}
   catch{if(!example)count('export_error','batch',{format:'zip',reason:'download'});setMessage('Could not start the ZIP download. Check your download permissions and try again.')}
   finally{setBusy(false)}
  }
  const [over,setOver]=useState(false)
+ const [proTarget,setProTarget]=useState(false)
+ useEffect(()=>{
+  const sync=()=>setProTarget(location.hash==='#pro')
+  sync()
+  window.addEventListener('hashchange',sync)
+  return ()=>window.removeEventListener('hashchange',sync)
+ },[])
  const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
  function confirmAll(){
   if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
@@ -190,20 +200,20 @@ export default function BatchTool(){
   }
   setRows(rows.map(r=>pending.some(row=>row.id===r.id)?{...r,confirmed:true}:r));setMessage('')
  }
- const paywallMoment=rows.length===limit?'limit':entries.length?'export':null
+ const paywallMoment=drawer?'limit':exported?'export':null
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
- return <div data-clarity-mask="true" className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
+ return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
- {!rows.length&&<div>Drop up to {limit} WAV, MP3 or M4A loops here</div>}
+ {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV · MP3 · M4A · 8 MB &amp; 30s per file · stays on this device</div></>}
  <div className="ss-cluster batch-toolbar">
  {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(124,'Break_124.wav'),testLoop(124,'break_124.wav'),testLoop(140,'Loop_140.wav')],true)}>Try 3 test loops</button>:<>
+ {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
  </div>
  <button type="button" className="batch-btn batch-confirm-all" disabled={busy||!pending.length} onClick={confirmAll}>Confirm all ({pending.length})</button>
- <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setMessage('')}}>Reset</button></>}
+ <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setExported(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
  {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace · <a href="/api/pay/account">Google account</a></strong> : billing.returning ? <div className="ss-flow">
@@ -214,8 +224,8 @@ export default function BatchTool(){
    <a href="/contact/">Get help with a payment</a>
    {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
   </div>
- </div> : billing.products.includes('pro') ? <><p>Sign in with Google to pay or restore your purchase. <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true" style={{color:"inherit",textDecoration:"underline"}}>Google account · Restore purchases</a></p><button type="button" className="ss-primary" onClick={()=>void checkout('pro')}>Unlock 50 loops per batch · $4.99 once via Waffo</button></> : null}
- {drawer&&!billing.ready&&!billing.returning&&<LaunchNotice close={()=>{setDrawer(false);picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ </div> : null}
+ {drawer&&<LaunchNotice close={()=>{setDrawer(false);setMessage('');picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -270,21 +280,37 @@ export default function BatchTool(){
      patch(id,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
    </>}
    {ready&&<button type="button" className="batch-btn" disabled={busy} onClick={()=>{patch(id,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
-   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);setRows(old=>old.filter(r=>r.id!==id));setMessage('')}}>Remove</button>
+   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);setRows(old=>old.filter(r=>r.id!==id));setExported(false);setDrawer(false);setMessage('')}}>Remove</button>
    </div>
   </div>
  })}
- <div className="ss-cluster">
+ {!!rows.length&&<div className="ss-cluster">
  <button type="button" className={entries.length?'ss-primary':'ss-secondary'} disabled={busy||!entries.length} onClick={save}>Download ZIP{entries.length?` (${entries.length})`:''}</button>
- {!!rows.length&&<button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>}
+ <button type="button" className="ss-secondary batch-copy-list" disabled={busy||!tracks.length} onClick={copyList}>{copied?'✓ Tracklist copied':'Copy Tracklist'}</button>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
- </div>{!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}</div>
+ </div>}
+ {!rows.length&&<RenameExample/>}
+ {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)}/>}
+ {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
+ </div>
+}
+
+function RenameExample(){
+ return <figure className="batch-example">
+  <figcaption><span>Example · Same name, two takes</span><span className="batch-example-tag">Collision-safe ZIP</span></figcaption>
+  <div className="batch-names">
+   <span className="batch-names-head">Original</span><span className="batch-names-head" aria-hidden="true"/><span className="batch-names-head">Renamed in ZIP</span>
+   <code>Break.wav</code><span className="batch-names-arrow" aria-hidden="true">→</span><code>Break<span>_120BPM</span>.wav</code>
+   <code>break.wav</code><span className="batch-names-arrow" aria-hidden="true">→</span><code>break<span>_120BPM</span><b>_2</b>.wav</code>
+  </div>
+  <div className="batch-example-note">The ZIP keeps both takes. Pro adds <code>mapping.csv</code> with original names, new names, BPM, key and Camelot.</div>
+ </figure>
 }
 
 function LaunchNotice({close}:{close:()=>void}){
- return <aside className="ss-flow batch-row" aria-label="Batch limits">
+ return <aside className="ss-flow batch-row" aria-label="Batch limits" role="status">
   <strong>Free · 3 loops per batch</strong>
-  <p>Choose up to 3 files at a time for free or unlock Pro for up to 50 loops per batch.</p>
+  <p>Choose up to 3 files in total. Remove a row or reset to make room.</p>
   <button type="button" className="ss-secondary" onClick={close}>Dismiss</button>
  </aside>
 }
