@@ -1,3 +1,4 @@
+import {validTarget} from './checkout-target.mjs'
 import {account,identity} from './account.mjs'
 import { Buffer } from 'node:buffer'
 import {WaffoPancake, verifyWebhook} from '@waffo/pancake-ts'
@@ -124,7 +125,7 @@ export async function payment(req,env){
     successUrl:url.origin+landing+'?waffo=return',allowPromotionCodes:false,
     orderMerchantExternalId:ref,metadata:{site,sku,product}})
   const target=new URL(response.checkoutUrl)
-  if(target.origin!=='https://pancake.waffo.ai'||target.username||target.password)return error('invalid_checkout',502)
+  if(!validTarget(target))return error('invalid_checkout',502)
   return reply({redirect:target.href,ref})
  }catch{return error('temporarily_unavailable',503)}
 }

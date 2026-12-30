@@ -581,7 +581,10 @@ async function start(){
       countCheckoutStart()
       const {redirect,ref}=await call('checkout',{sku,confirmation:p.account.confirmation})
       const target=new URL(redirect)
-      if(target.origin!=='https://pancake.waffo.ai'||target.username||target.password||!/^[a-f0-9-]{36}$/.test(ref))throw Error()
+      if(target.protocol !== 'https:' || target.port || target.username || target.password ||
+         !['waffo.ai', 'waffo.com'].some(domain =>
+           target.hostname === domain || target.hostname.endsWith('.' + domain)) ||
+         !/^[a-f0-9-]{36}$/.test(ref))throw Error()
       if((await call('plan',null,{'X-Checkout-Ref':ref})).receiptStatus!=='pending')throw Error()
       sessionStorage.setItem('loopbatch.waffo.ref.v1',ref)
       location.assign(target.href)
