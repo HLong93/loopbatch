@@ -1,0 +1,29 @@
+{
+  "h1": "Descubra o BPM e a tonalidade dos seus loops",
+  "heroText": "Meça o BPM de vários loops de uma vez, sem assinatura. O navegador decodifica os arquivos WAV e MP3 no seu dispositivo, sem enviar o áudio a um servidor.",
+  "ctas": [
+    { "label": "Medir o BPM", "href": "/#tool", "primary": true },
+    { "label": "Analisar em lote", "href": "/batch/" }
+  ],
+  "sections": [
+    {
+      "id": "workflow",
+      "title": "Organize seus loops em três passos",
+      "body": "O LoopBatch Pro inclui a detecção de BPM, tonalidade e código Camelot em lotes de até 50 loops. Pagamento único, sem assinatura. [Compare os planos](/pricing/).",
+      "steps": [
+        {
+          "title": "Escolha os arquivos",
+          "body": "Abra o medidor de BPM para conferir um loop. Para analisar vários de uma vez, arraste até três arquivos para a ferramenta em lote e confira o BPM de graça."
+        },
+        {
+          "title": "Confira a batida",
+          "body": "O detector marcou 70 BPM, mas a batida encaixa no projeto a 140 BPM? Dobre o valor antes de confirmar. Você também pode conferir [a tonalidade e o código Camelot](/bpm-key-detector/) de graça, um loop por vez."
+        },
+        {
+          "title": "Revise os nomes",
+          "body": "Veja como o BPM aparece no nome de cada arquivo e baixe o lote em ZIP. Só as cópias são renomeadas. Os originais ficam intactos."
+        }
+      ]
+    }
+  ]
+}

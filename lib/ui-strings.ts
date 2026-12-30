@@ -17,8 +17,10 @@
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  languages: 'Languages', hideLanguages: 'Hide languages',
+  skip: 'Skip to content', menu: 'Menu', key: 'Key and BPM', batch: 'Batch analysis', plans: 'Pricing',
+  note: 'The tools are in English.', example: 'Pro example', minor: 'A minor',
+  privacy: 'Privacy', terms: 'Terms', cookies: 'Cookies', contact: 'Contact', refunds: 'Refunds',
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
@@ -29,6 +31,24 @@ export type UiStrings = Record<UiStringKey, string>;
  * genres are the ones its visitors know. A key left out shows the primary
  * text, which QA reports on that locale's pages. */
 const translations: Record<string, Partial<UiStrings>> = {
+  fr: {
+    languages: 'Langues', hideLanguages: 'Masquer les langues',
+    skip: 'Aller au contenu', menu: 'Menu', key: 'Tonalité et BPM', batch: 'Traitement par lot', plans: 'Tarifs',
+    note: 'Les outils sont en anglais.', example: 'Exemple avec Pro', minor: 'La mineur',
+    privacy: 'Confidentialité', terms: 'Conditions d’utilisation', cookies: 'Cookies', contact: 'Contact', refunds: 'Remboursements',
+  },
+  ja: {
+    languages: '言語', hideLanguages: '言語メニューを閉じる',
+    skip: '本文へ移動', menu: 'メニュー', key: 'キーとBPM', batch: '一括解析', plans: '料金',
+    note: '解析ツールの表示言語は英語です。', example: 'Proでの出力例', minor: 'イ短調',
+    privacy: 'プライバシー', terms: '利用規約', cookies: 'Cookieポリシー', contact: 'お問い合わせ', refunds: '返金について',
+  },
+  pt: {
+    languages: 'Idiomas', hideLanguages: 'Ocultar idiomas',
+    skip: 'Ir para o conteúdo', menu: 'Menu', key: 'Tonalidade e BPM', batch: 'Análise em lote', plans: 'Preços',
+    note: 'As ferramentas estão em inglês.', example: 'Exemplo com o Pro', minor: 'Lá menor',
+    privacy: 'Privacidade', terms: 'Termos de uso', cookies: 'Cookies', contact: 'Contato', refunds: 'Reembolsos',
+  },
 };
 
 /** The strings of one language, the primary text filling any key it lacks. */

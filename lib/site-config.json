@@ -36,6 +36,55 @@
           "sourceHash": "769e4218e8aa5eaf"
         }
       ]
+    },
+    {
+      "code": "fr",
+      "label": "Français",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "fr/home",
+          "title": "Détecteur de BPM et de tonalité pour boucles | LoopBatch",
+          "description": "Analysez vos boucles WAV et MP3 dans votre navigateur, sans envoyer vos fichiers. Mesurez le BPM par lot et vérifiez la tonalité et le code Camelot sans abonnement.",
+          "navLabel": "BPM et tonalité",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "ja",
+      "label": "日本語",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "ja/home",
+          "title": "ループ素材のBPM・キー検出と一括リネーム | LoopBatch",
+          "description": "WAVやMP3のループ素材をブラウザ内で解析。音声をアップロードせずにBPMを一括検出し、キーとCamelotコードも確認できます。サブスクは不要です。",
+          "navLabel": "BPM・キー検出",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
+    },
+    {
+      "code": "pt",
+      "label": "Português",
+      "ogLocale": "pt_BR",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "pt/home",
+          "title": "Detector de BPM e tonalidade para loops | LoopBatch",
+          "description": "Analise loops WAV e MP3 no navegador sem enviar o áudio. Detecte o BPM em lote e confira a tonalidade e o código Camelot sem precisar de assinatura.",
+          "navLabel": "BPM e tonalidade",
+          "index": true,
+          "lastModified": "2026-12-30",
+          "sourceHash": "769e4218e8aa5eaf"
+        }
+      ]
     }
   ],
   "routes": [
@@ -243,7 +292,7 @@
       ],
       "copyContractRef": "copy:2e7cffca1312647b56c6740d815ca49594c8e7256858d387e8a5d560c705d8ca",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-20"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/refund/",
