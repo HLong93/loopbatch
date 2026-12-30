@@ -15,6 +15,7 @@ import HomePage from "./HomePage";
 import HelpPage from "./HelpPage";
 import BeatmakersPage from "./BeatmakersPage";
 import InvoicePage from "./InvoicePage";
+import LocalizedHomePage from "./LocalizedHomePage";
 import BatchPage from "./BatchPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
@@ -35,6 +36,8 @@ export type NativeRouteProps = {
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
+  "/es/": LocalizedHomePage,
+  "/de/": LocalizedHomePage,
   "/loop-length-calculator/": CalculatorPage,
   "/bpm-to-ms/": CalculatorPage,
   "/tempo-change-calculator/": CalculatorPage,

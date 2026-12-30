@@ -1,0 +1,60 @@
+{
+  "h1": "¿A cuántos BPM va este loop?",
+  "heroText": "Elige una toma, contrasta el tempo con lo que oyes y ponle un nombre que reconozcas cuando vuelvas a abrir el proyecto.",
+  "ctas": [
+    { "label": "Elegir archivo de audio", "href": "#tool", "primary": true },
+    { "label": "Marcar el pulso a mano", "href": "/tap-tempo/" },
+    { "label": "Abrir la herramienta por lotes", "href": "/batch/" }
+  ],
+  "sections": [
+    {
+      "id": "features",
+      "title": "Qué puedes hacer",
+      "body": "",
+      "items": [
+        { "title": "Un bombo, dos lecturas", "body": "Si te salen 70 BPM y produces a 140, prueba a contar también los golpes intermedios antes de guardar la cifra." },
+        { "title": "El oído manda", "body": "¿El ritmo entra después de la intro? Abre Tap Tempo y marca el pulso cuando empiece la batería." },
+        { "title": "Un nombre que te sitúa", "body": "Comprueba dónde aparecerá el tempo antes de la extensión. Al volver a la sesión, sabrás qué loop probar primero." },
+        { "title": "Una carpeta lista para pasar", "body": "Revisa hasta tres loops gratis y descarga las copias con los BPM en un ZIP para compartirlas con tu grupo." }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "Cómo funciona",
+      "body": "",
+      "steps": [
+        { "title": "", "body": "Elige un WAV, MP3 o M4A con un ritmo claro." },
+        { "title": "", "body": "Compara la lectura con el primer golpe de cada compás." },
+        { "title": "", "body": "Confirma los BPM y revisa el nombre sugerido." }
+      ]
+    },
+    {
+      "id": "pro",
+      "title": "Precio y acceso",
+      "body": "Paga con Waffo y vuelve a este navegador. El acceso depende de una cookie. Guarda el recibo.",
+      "items": [
+        { "title": "¿Más de tres loops?", "body": "Pro: 4,99 USD en un solo pago, sin suscripción. Hasta 50 loops por lote." }
+      ]
+    },
+    { "id": "faq", "title": "Preguntas frecuentes", "body": "" }
+  ],
+  "faq": [
+    { "question": "¿Puedo calcular los BPM de un MP3 sin subirlo?", "answer": "Sí. El navegador analiza el audio en tu dispositivo. Puedes probar con una maqueta sin enviar la grabación." },
+    { "question": "¿Por qué me salen 85 BPM en vez de 170?", "answer": "El detector puede contar un golpe de cada dos. Comprueba con la claqueta qué cifra encaja con el compás de tu proyecto." },
+    { "question": "¿Una confianza alta significa que el tempo es correcto?", "answer": "Indica que el patrón se repite con regularidad. Un charles a corcheas también puede dar una lectura muy estable." },
+    { "question": "¿Cómo mido una canción que cambia de tempo?", "answer": "Recorta por separado los pasajes en tu editor y mide cada uno. Una sola cifra no describe bien un cambio de ritmo." },
+    { "question": "¿Y si solo puedo escuchar el tema?", "answer": "En Tap Tempo, pulsa la barra espaciadora al ritmo de la música durante varios compases." },
+    { "question": "¿Confirmar los BPM cambia el nombre del original?", "answer": "No. En la calculadora se muestra una propuesta. Para obtener copias con nombres nuevos, usa la herramienta por lotes." },
+    { "question": "¿Puedo saber la tonalidad gratis?", "answer": "Sí, para un loop en el detector de tonalidad y BPM. Incluir la tonalidad en los nombres de todo un lote requiere Pro." },
+    { "question": "¿Qué incluye Pro para un paquete de samples?", "answer": "Hasta 50 loops por lote, tonalidad editable, código Camelot y un ZIP con un CSV que relaciona cada original con su copia." }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LoopBatch",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "es",
+    "offers": { "@type": "Offer", "name": "Calculadora de BPM", "price": "0", "priceCurrency": "USD" }
+  }
+}

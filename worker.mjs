@@ -177,6 +177,19 @@ export function publicHostRedirect(request, env) {
   return url.href;
 }
 
+// Only the registered spelling of a translated home is public. Cloudflare
+// otherwise redirects /es, /es/index.html, etc. to /es/. Preserve its normal
+// English redirects and the static Next payloads under each locale.
+async function pageAsset(request, env, ctx) {
+  const asset = await env.ASSETS.fetch(request);
+  const location = asset.headers.get("Location");
+  if (location && asset.status >= 300 && asset.status < 400 && /^\/(es|de)\/$/.test(new URL(location, request.url).pathname)) {
+    const missing = await env.ASSETS.fetch(new URL("/404/", request.url));
+    return new Response(request.method === "HEAD" ? null : missing.body, { status: 404, headers: missing.headers });
+  }
+  return retainedStyle(request, asset, env, ctx);
+}
+
 // Keep only public content-addressed styles at the edge. Never substitute a
 // different version for a replay, or cache the HTML of a missing asset.
 async function retainedStyle(request, response, env, ctx) {
@@ -282,7 +295,7 @@ async function serve(request, env, ctx) {
     if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
       return googleGateway(request);
     }
-    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
+    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await pageAsset(request, env, ctx);
     if (incoming.pathname.startsWith("/api/pay/") && response.headers.has("Content-Security-Policy")) return response;
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
