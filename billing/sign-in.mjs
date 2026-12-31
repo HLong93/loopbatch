@@ -557,7 +557,7 @@ async function start(){
     script.onerror=()=>say('Google could not load. Check your connection and reload.')
     script.onload=()=>{
       google.accounts.id.initialize({client_id:'${client}',nonce:'${challengeHash}',auto_select:false,callback:async ({credential})=>{
-        try{await call('login',{credential});if(!(await call('plan')).account)throw Error();location.reload()}
+        try{await call('login',{credential,challenge:'${challengeHash}'});if(!(await call('plan')).account)throw Error();location.reload()}
         catch{say('Sign-in failed. Allow cookies and reload to try again.')}
       }})
       google.accounts.id.renderButton(el('google'),{theme:'outline',size:'large',text:'continue_with'})
