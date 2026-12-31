@@ -1,8 +1,15 @@
 'use client'
+import './analyzer-handoff.css'
 import {testLoop} from '@/lib/batch'
 import AudioWaveform,{type WaveformBuffer} from './AudioWaveform'
 import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
+import {
+ CONFIRM_BATCH_HREF,
+ CONFIRM_BATCH_LINK_TEXT,
+ CONFIRM_BATCH_NOTE_TEXT,
+ isEligibleForConfirmBatchHandoff,
+} from '@/lib/confirm-batch-handoff'
 
 import {useState,useRef,useEffect} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
@@ -89,11 +96,18 @@ export default function Analyzer(){
   const enter=()=>setHoverPad({bpm,label}),leave=()=>setHoverPad(null)
   return {onPointerEnter:enter,onFocus:enter,onPointerLeave:leave,onBlur:leave}
  }
- const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{audioBuffer:WaveformBuffer|null,file:File,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
+ const [file,setFile]=useState<File>(),[over,drag]=useState(false),[stage,set]=useState(0),[error,fail]=useState(''),[result,show]=useState<{audioBuffer:WaveformBuffer|null,file:File,isSample:boolean,bpm:number,strong:boolean}>(),[text,edit]=useState(''),[beats,B]=useState(''),[seconds,S]=useState('')
  const [reason,setReason]=useState('')
  const [sample,setSample]=useState(false)
  const [confirmed,confirm]=useState(false)
  const input=useRef<HTMLInputElement>(null),job=useRef(0)
+ const copyBtnRef=useRef<HTMLButtonElement>(null)
+ const downloadRef=useRef<HTMLAnchorElement>(null)
+ const confirmActionsRef=useRef<HTMLDivElement>(null)
+ const confirmViaKeyboard=useRef(false)
+ const focusZoneRef=useRef<'download'|'handoff'|null>(null)
+ const wasConfirmed=useRef(false)
+ const wasHandoff=useRef(false)
  async function analyze(f=file,demo=sample){
  if(!f){input.current?.focus();return}
  setSample(demo);if(demo)count('demo_start','home_sample')
@@ -102,7 +116,7 @@ export default function Analyzer(){
  await new Promise(r=>setTimeout(r,40))
  const data=await readAudio(f);if(id!==job.current)return
  set(2);await new Promise(r=>setTimeout(r,40));if(id!==job.current)return
- const reading=tempo(data);confirm(false);show({audioBuffer:data,file:f,...reading});edit(reading.bpm?String(reading.bpm):'');set(3);if(demo)count('demo_complete','home_sample')
+ const reading=tempo(data);confirm(false);show({audioBuffer:data,file:f,isSample:demo,...reading});edit(reading.bpm?String(reading.bpm):'');set(3);if(demo)count('demo_complete','home_sample')
  }catch(err){if(id===job.current){const problem=issue(err);setReason(problem.code);set(0);fail(problem.message)}}
  }
  function pick(files:FileList|null){if(files?.length===1)void analyze(files[0],false);else if(files?.length){job.current++;show(undefined);setFile(undefined);confirm(false);set(0);setReason('multiple_files');fail(t.many)}}
@@ -118,6 +132,34 @@ export default function Analyzer(){
   bracket:['',`[${n}]`,' '+stem+ext]
  }[tpl]
  const filename=before+token+after
+ const showBatchHandoff=isEligibleForConfirmBatchHandoff({
+  confirmed,
+  isSample:sample||Boolean(result?.isSample),
+  hasResult:Boolean(result),
+  working,
+  hasError:Boolean(error),
+  bpm:n,
+  fileName:result?.file?.name,
+  fileSizeBytes:result?.file?.size,
+  durationSeconds:result?.audioBuffer?.duration,
+ })
+ useEffect(()=>{
+  if(confirmed&&url&&confirmViaKeyboard.current){
+   confirmViaKeyboard.current=false
+   downloadRef.current?.focus({preventScroll:true})
+  }else if(!confirmed){
+   confirmViaKeyboard.current=false
+  }
+  if((wasConfirmed.current&&!confirmed)||(wasHandoff.current&&!showBatchHandoff)){
+   if(focusZoneRef.current&&(document.activeElement===document.body||!document.activeElement)){
+    const fallback=confirmActionsRef.current?.querySelector<HTMLElement>('.ss-primary')??copyBtnRef.current??input.current
+    fallback?.focus({preventScroll:true})
+   }
+   focusZoneRef.current=null
+  }
+  wasConfirmed.current=confirmed
+  wasHandoff.current=showBatchHandoff
+ },[confirmed,showBatchHandoff,url])
  useEffect(()=>{
   status('')
   if(!confirmed||!result){setUrl('');return}
@@ -149,18 +191,23 @@ export default function Analyzer(){
  {n>0&&isFinite(n)?<div className="reading-preview">
  <span className="reading-preview-label">{confirmed?t.done:t.preview}</span>
  <output data-name>{before}<span className="preview-bpm">{token}</span>{after}</output>
- <div className="confirm-actions">
+ <div className="confirm-actions" ref={confirmActionsRef}>
  {confirmed&&<span className="confirm-badge">Confirmed</span>}
- <button type="button" className="ss-secondary copy-btn" onClick={copy}>{copied||(confirmed?'Copy filename':'Copy')}</button>
- {confirmed?<a className="ss-primary download-btn" href={url||undefined} download={filename}>Download</a>:<PrimaryAction onClick={()=>confirm(true)}>{t.confirm}</PrimaryAction>}
- </div></div>:<p role="alert">{t.bad}</p>}
+ <button ref={copyBtnRef} type="button" className="ss-secondary copy-btn" onClick={copy}>{copied||(confirmed?'Copy filename':'Copy')}</button>
+ {confirmed?<a ref={downloadRef} className="ss-primary download-btn" href={url||undefined} download={filename} onFocus={()=>{focusZoneRef.current='download'}} onBlur={e=>{if(e.relatedTarget&&focusZoneRef.current==='download')focusZoneRef.current=null}}>Download</a>:<PrimaryAction onClick={e=>{confirmViaKeyboard.current=e.detail===0;confirm(true)}}>{t.confirm}</PrimaryAction>}
+ </div>
+ {showBatchHandoff&&<div className="confirm-batch-handoff" data-confirm-batch-handoff="">
+ <a className="confirm-batch-link" href={CONFIRM_BATCH_HREF} onFocus={()=>{focusZoneRef.current='handoff'}} onBlur={e=>{if(e.relatedTarget&&focusZoneRef.current==='handoff')focusZoneRef.current=null}}>{CONFIRM_BATCH_LINK_TEXT}</a>
+ <p className="confirm-batch-note">{CONFIRM_BATCH_NOTE_TEXT}</p>
+ </div>}
+ </div>:<p role="alert">{t.bad}</p>}
  </div></div>}
  {result&&n>0&&isFinite(n)&&<StudioStrip key={n} n={n} tpl={tpl} select={setTpl}/> }
  <div className="sample">
  <div className="sample-pills">
  <button className={active('House_124_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('House_124_Demo.wav')} {...previewPad(124,'HOUSE · CH 01')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(124,'House_124_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">01</span><strong className="pad-title">124 BPM</strong><small className="pad-sub">House</small><PadCue/></button>{' '}
  <button className={active('Trap_140_Demo.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Trap_140_Demo.wav')} {...previewPad(140,'TRAP · CH 02')} type="button" data-shipsite-sample="" disabled={working} onClick={()=>analyze(testLoop(140,'Trap_140_Demo.wav'),true)}><span className="pad-led"/><span className="pad-num">02</span><strong className="pad-title">140 BPM</strong><small className="pad-sub">Trap</small><PadCue/></button>{' '}
- <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} {...previewPad(101,'FUNKORAMA · CH 03')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
+ <button className={active('Funkorama.wav')?'sample-pad is-active':'sample-pad'} aria-pressed={active('Funkorama.wav')} {...previewPad(101,'FUNKORAMA · CH 03')} data-shipsite-example disabled={working} onClick={async()=>{const id=++job.current;setSample(true);confirm(false);set(1);try{const res=await fetch("/Funkorama.wav");if(!res.ok)throw Error();const blob=await res.blob();if(id===job.current)await analyze(new File([blob],"Funkorama.wav",{type:"audio/wav"}),true)}catch{if(id===job.current){set(0);fail(t.error)}}}}><span className="pad-led"/><span className="pad-num">03</span><strong className="pad-title">Funkorama</strong><small className="pad-sub">16s</small><PadCue/></button></div> <span data-shipsite-example-credit><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">{t.credit}</a> (<a href="https://creativecommons.org/licenses/by/4.0/">{t.license}</a>)</span></div>
  </div></div>
  <details ref={drawer} id="beat-count" data-clarity-mask="true" className="beat-drawer"><summary>{t.options}</summary><div className="beat-grid"><label>{t.beats}<input data-clarity-mask="true" name="beats" data-tool-input="beats" type="number" value={beats} onChange={e=>B(e.target.value)}/></label><label>{t.seconds}<input data-clarity-mask="true" name="seconds" step="any" data-tool-input="seconds" type="number" value={seconds} onChange={e=>S(e.target.value)}/></label></div>{Number.isSafeInteger(+beats)&&+beats>0&&+seconds>0&&Number.isFinite(rate*60)&&rate*60>=0.005&&<output data-clarity-mask="true" data-tool-output="tempo">{+(rate*60).toFixed(2)} {t.unit}, {+rate.toFixed(3)} {t.rate}</output>}</details>
 </ToolFrame>{result && <ProCard moment="result"/>}</div>
