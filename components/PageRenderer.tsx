@@ -403,6 +403,16 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             />
           )
           : null}
+        {!preview && typeof config.analyticsTags?.clarity === "string" && /^[a-z0-9]+$/i.test(config.analyticsTags.clarity)
+          ? (
+            <template
+              id="analytics-clarity-tag"
+              dangerouslySetInnerHTML={{
+                __html: `<script async src="https://www.clarity.ms/tag/${config.analyticsTags.clarity}"></script>`,
+              }}
+            />
+          )
+          : null}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
         <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />

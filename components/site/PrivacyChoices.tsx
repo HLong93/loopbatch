@@ -20,7 +20,22 @@ function live(){
  try{if(sessionStorage.getItem('lb-session-recovery') || sessionStorage.getItem('lb-return'))return false}catch{return false}
  return process.env.NEXT_PUBLIC_BUILD_ENV==='production' && location.origin===process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/,'') && !/\.(shipsite-preview\.dev)$/.test(location.hostname) && window.top===window && !nav.webdriver && !/bot\b|headless|crawler|spider|lighthouse|playwright/i.test(nav.userAgent) && !w.__shipsiteOwner && !w.__shipsiteTest && !privacySignal() && !/^(1|yes)$/i.test(nav.doNotTrack||'')
 }
-function eligible(){return live() && !!window.cookieStore && ['/', '/batch/', '/tap-tempo/', '/pricing/', '/loop-length-calculator/', '/bpm-to-ms/', '/tempo-change-calculator/', '/metronome/', '/swing-calculator/', '/half-time-double-time/', '/sample-name-generator/', '/samples-to-ms/'].includes(location.pathname) && location.href===location.origin+location.pathname && !document.querySelector('form,[data-shipsite-checkout]')}
+const publicPaths=new Set([
+ '/', '/batch/', '/tap-tempo/', '/pricing/', '/loop-length-calculator/', '/bpm-to-ms/',
+ '/tempo-change-calculator/', '/metronome/', '/swing-calculator/', '/half-time-double-time/',
+ '/sample-name-generator/', '/samples-to-ms/', '/bpm-key-detector/', '/sample-pack-validator/',
+ '/guides/ableton-original-clip-bpm/', '/vs-mixed-in-key/', '/help/', '/for-beatmakers/',
+ '/invoice/', '/methodology/', '/es/', '/de/', '/fr/', '/ja/', '/pt/',
+])
+function clarityTagUrl(){
+ try{
+  const tpl=document.getElementById('analytics-clarity-tag') as HTMLTemplateElement|null
+  const src=tpl?.content?.querySelector('script[src]')?.getAttribute('src')
+  if(src && /^https:\/\/www\.clarity\.ms\/tag\/[a-z0-9]+$/i.test(src))return src
+ }catch{}
+ return ids.clarity?'https://www.clarity.ms/tag/'+ids.clarity:''
+}
+function eligible(){return live() && publicPaths.has(location.pathname) && location.href===location.origin+location.pathname && !document.querySelector('form:not([data-email-report]),[data-shipsite-checkout]')}
 function read(p:Provider){
  try{
  const record=JSON.parse(localStorage.getItem(key(p))||'null')
@@ -30,12 +45,21 @@ function read(p:Provider){
 async function clearCookies(p:Provider){
  try{
  const pattern=p==='ga4'?/^(_ga(?:_[\w-]+)?|_gid|_gat(?:_[\w-]+)?)$/:/^_cl(ck|sk)$/
- for(const item of await window.cookieStore.getAll()){
- if(!item.name || !pattern.test(item.name) || running[p])continue
  const host=location.hostname
- for(const domain of [null,host,host.replace(/^www\./,'')]){
- await window.cookieStore.delete({name:item.name,domain,path:'/'})
+ if(window.cookieStore){
+  for(const item of await window.cookieStore.getAll()){
+  if(!item.name || !pattern.test(item.name) || running[p])continue
+  for(const domain of [null,host,host.replace(/^www\./,'')]){
+  await window.cookieStore.delete({name:item.name,domain,path:'/'})
+  }
+  }
  }
+ for(const part of document.cookie.split(';')){
+  const name=part.split('=')[0]?.trim()
+  if(!name || !pattern.test(name) || running[p])continue
+  const expire=`${name}=; Max-Age=0; Path=/; Secure; SameSite=Lax`
+  document.cookie=expire
+  document.cookie=`${expire}; Domain=${host}`
  }
  }catch{/* Browser policy may block storage entirely. */}
 }
@@ -82,8 +106,9 @@ function setProvider(p:Provider,allow:boolean){
  const queue:Queue=function(){(queue.q ||= []).push(arguments)};w.clarity=queue
  }
  w.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'})
+ const src=clarityTagUrl()
  if(resume)w.clarity?.('start')
- else loaded.clarity=script('https://www.clarity.ms/tag/'+ids.clarity)
+ else if(src)loaded.clarity=script(src)
  }else{
  // A consent denial restarts Clarity cookieless. Only stop, then hide the SDK's replacement queue.
  const previous=w.clarity
