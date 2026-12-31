@@ -128,43 +128,99 @@ test('POST /api/pay/checkout writes server checkout_started only after verified 
     body:JSON.stringify({sku:'pro',confirmation:'conf-1'}),
   }),env,deps)
 
+  // CheckoutSessionResult from @waffo/pancake-ts 0.30.0 (version is optional).
+  const valid={
+    sessionId:'cs_fixture',
+    checkoutUrl:'https://pancake.waffo.ai/store/demo/checkout/cs_fixture?lang=en#token=mock%2Fvalue',
+    expiresAt:new Date(Date.now()+3600000).toISOString(),
+  }
+  const session=(overrides={})=>({createSession:async()=>({...valid,...overrides})})
+  const started=()=>sql.prepare("SELECT * FROM shipsite_events WHERE name='checkout_started'").all()
+
   // 1. Waffo failure -> 503, zero checkout_started rows
   const errRes=await postCheckout({},{createSession:async()=>{throw Error('waffo_down')}})
   assert.equal(errRes.status,503)
-  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM shipsite_events WHERE name='checkout_started'").get().n,0)
+  assert.equal(started().length,0)
 
-  // 2. Invalid redirect domain -> 502, zero checkout_started rows
-  const badRes=await postCheckout({},{createSession:async()=>({checkoutUrl:'https://evil.example.org/pay'})})
-  assert.equal(badRes.status,502)
-  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM shipsite_events WHERE name='checkout_started'").get().n,0)
+  // 2. Reject each bad field independently, before returning a redirect or recording a start.
+  for (const [name,overrides] of [
+    ['expired',{expiresAt:'2020-01-01T00:00:00.000Z'}],
+    ['expires now',{expiresAt:new Date().toISOString()}],
+    ['missing expiry',{expiresAt:undefined}],
+    ['numeric expiry',{expiresAt:Date.now()+3600000}],
+    ['invalid expiry',{expiresAt:'not-a-date'}],
+    ['non-UTC date only',{expiresAt:'2099-01-01'}],
+    ['impossible date',{expiresAt:'2099-02-30T12:00:00Z'}],
+    ['missing ID',{sessionId:undefined}],
+    ['empty ID',{sessionId:''}],
+    ['blank ID',{sessionId:' \t\n'}],
+    ['non-string ID',{sessionId:123}],
+    ['untrusted host',{checkoutUrl:'https://evil.example.org/pay'}],
+    ['root',{checkoutUrl:'https://waffo.ai/'}],
+    ['normalized root',{checkoutUrl:'https://checkout.waffo.com/pay/../?lang=en#mock'}],
+    ['slashes only',{checkoutUrl:'https://waffo.ai///'}],
+    ['URL only',{sessionId:undefined,expiresAt:undefined}],
+    ['unknown version',{checkoutVersion:'invalid'}],
+  ]) {
+    const bad=await postCheckout({},session(overrides))
+    assert.equal(bad.status,502,name)
+    assert.deepEqual(await bad.json(),{error:'invalid_checkout'},name)
+    assert.equal(started().length,0,name)
+  }
+  for (const checkoutUrl of [undefined,'','not a URL',[valid.checkoutUrl]]) {
+    const bad=await postCheckout({},session({checkoutUrl}))
+    assert.equal(bad.status,503)
+    assert.deepEqual(await bad.json(),{error:'temporarily_unavailable'})
+    assert.equal(started().length,0)
+  }
 
   // 3. DNT / GPC -> checkout still succeeds (200), zero checkout_started rows written
-  for (const privacy of [{dnt:'1'},{'sec-gpc':'1'}]) {
-    const okDnt=await postCheckout(privacy,{createSession:async()=>({checkoutUrl:'https://checkout.waffo.ai/session/dnt'})})
+  for (const privacy of [{dnt:'1'},{dnt:'yes'},{'sec-gpc':'1'}]) {
+    const okDnt=await postCheckout(privacy,session({checkoutVersion:'v1'}))
     assert.equal(okDnt.status,200)
+    assert.equal((await okDnt.json()).redirect,valid.checkoutUrl)
   }
-  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM shipsite_events WHERE name='checkout_started'").get().n,0)
+  assert.equal(started().length,0)
 
   // 4. Verified Waffo session creation -> 200 and exactly 1 server checkout_started row with no PII
-  const okRes=await postCheckout({},{createSession:async()=>({checkoutUrl:'https://checkout.waffo.ai/session/ok'})})
+  const okRes=await postCheckout({},session())
   assert.equal(okRes.status,200)
   const body=await okRes.json()
-  assert.equal(body.redirect,'https://checkout.waffo.ai/session/ok')
-  const rows=sql.prepare("SELECT * FROM shipsite_events WHERE name='checkout_started'").all()
+  assert.deepEqual(body,{redirect:valid.checkoutUrl,ref:body.ref})
+  const rows=started()
   assert.equal(rows.length,1)
   const props=JSON.parse(rows[0].props)
   assert.deepEqual(props,{
     provider:'waffo',mode:'prod',plan_id:'pro',offer_id:'pro',order_id:body.ref,
     surface:'account_checkout',moment:'page',variant:'lb_pro_anchor_v1',site_version_id:'ver_lb_hlo680'
   })
-  assert.ok(!JSON.stringify(rows[0]).includes('owner-secret'))
-  assert.ok(!JSON.stringify(rows[0]).includes('M***@example.org'))
-  assert.ok(!JSON.stringify(rows[0]).includes('checkout.waffo.ai'))
+  assert.equal(rows[0].sid,'')
+  for (const secret of ['owner-secret','M***@example.org',token,'conf-1','waffo.ai',valid.sessionId,'mock%2Fvalue']) {
+    assert.ok(!JSON.stringify(rows[0]).includes(secret))
+  }
 
-  // 5. Probe header marks probe:1 without blocking checkout
-  const probeRes=await postCheckout({'x-shipsite-probe':'1'},{createSession:async()=>({checkoutUrl:'https://checkout.waffo.ai/session/probe'})})
-  assert.equal(probeRes.status,200)
-  const probeRow=sql.prepare("SELECT * FROM shipsite_events WHERE name='checkout_started' ORDER BY rowid DESC LIMIT 1").get()
-  assert.equal(JSON.parse(probeRow.props).probe,1)
+  // 5. Different hosted paths are allowed; QA and probe requests stay marked.
+  const v2=session({
+    checkoutVersion:'v2',checkoutUrl:'https://checkout.waffo.com/pay?session=cs_fixture',
+    expiresAt:valid.expiresAt.slice(0,19)+'+00:00',
+  })
+  for (const headers of [{'x-shipsite-probe':'1'},{'x-shipsite-qa-visit':'test'}]) {
+    const before=started().length
+    const probeRes=await postCheckout(headers,v2)
+    assert.equal(probeRes.status,200)
+    const {ref}=await probeRes.json()
+    assert.equal(started().length,before+1)
+    assert.ok(started().some(row=>{
+      const event=JSON.parse(row.props)
+      return event.order_id===ref && event.probe===1
+    }))
+  }
+
+  // 6. An analytics outage must not prevent a valid checkout.
+  sql.exec("CREATE TRIGGER reject_events BEFORE INSERT ON shipsite_events BEGIN SELECT RAISE(FAIL,'fixture'); END;")
+  const outage=await postCheckout({},session())
+  assert.equal(outage.status,200)
+  assert.equal((await outage.json()).redirect,valid.checkoutUrl)
+  assert.equal(started().length,3)
   sql.close()
 })

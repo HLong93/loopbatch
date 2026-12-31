@@ -72,6 +72,17 @@ export function purchaseSetup(url,env){
   return {db,config,installed}
 }
 
+// CheckoutSessionResult (pancake-ts 0.30.0) specifies UTC expiry, not a fixed cashier route.
+function validCheckoutSession({sessionId,expiresAt,checkoutVersion},target){
+  if(!validTarget(target) || !/[^/]/.test(target.pathname))return false
+  if(typeof sessionId!=='string' || !sessionId.trim())return false
+  if(checkoutVersion!==undefined && !['v1','v2'].includes(checkoutVersion))return false
+  if(typeof expiresAt!=='string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/.test(expiresAt))return false
+  const expiry=Date.parse(expiresAt)
+  // Date.parse can normalize impossible calendar dates (e.g. February 30).
+  return expiry>Date.now() && new Date(expiry).toISOString().slice(0,19)===expiresAt.slice(0,19)
+}
+
 export async function payment(req,env,deps={}){
  try{
   const url=new URL(req.url), route=url.pathname.replace(/\/+$/,'').split('/').pop()
@@ -139,8 +150,9 @@ export async function payment(req,env,deps={}){
   const response=typeof deps.createSession==='function'
     ? await deps.createSession(createParams,{merchantId:config.merchant,environment:config.mode})
     : await new WaffoPancake({merchantId:config.merchant,privateKey:env.WAFFO_PRIVATE_KEY,environment:config.mode}).checkout.createSession(createParams)
+  if(typeof response?.checkoutUrl!=='string')return error('temporarily_unavailable',503)
   const target=new URL(response.checkoutUrl)
-  if(!validTarget(target))return error('invalid_checkout',502)
+  if(!validCheckoutSession(response,target))return error('invalid_checkout',502)
   if(!optOut(req.headers.get('dnt')) && !optOut(req.headers.get('sec-gpc'))){
     await recordCheckoutStarted(db,{
       ref,
