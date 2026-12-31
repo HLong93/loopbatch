@@ -378,6 +378,30 @@
       "lastModified": "2026-12-30"
     },
     {
+      "path": "/bpm-to-ms-delay-calculator/",
+      "canonical": "/bpm-to-ms-delay-calculator/",
+      "contentKey": "bpm-to-ms-delay-calculator",
+      "title": "BPM to ms Delay Calculator & Genre Chart | LoopBatch",
+      "description": "Compare delay taps and reverb pre-delay at your BPM with a printable note grid and genre examples.",
+      "navLabel": "Delay chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/camelot-wheel-key-chart/",
+      "canonical": "/camelot-wheel-key-chart/",
+      "contentKey": "camelot-wheel-key-chart",
+      "title": "Camelot Wheel Key Chart for Harmonic Mixing | LoopBatch",
+      "description": "Choose any major or minor key to find neighboring wheel codes, relative keys and parallel changes.",
+      "navLabel": "Camelot chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+    },
+    {
+      "path": "/daw-bpm-batch-rename-guide/",
+      "canonical": "/daw-bpm-batch-rename-guide/",
+      "contentKey": "daw-bpm-batch-rename-guide",
+      "title": "Batch Rename Samples by BPM: Live, FL Studio & Logic Pro",
+      "description": "Preview three BPM filename conventions and organize loops for Ableton Live, FL Studio and Logic Pro without breaking project links.",
+      "navLabel": "DAW naming guide", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+    },
+    {
       "path": "/tempo-change-calculator/",
       "contentKey": "tempo-change-calculator",
       "title": "Tempo Change Calculator: BPM to Speed % & Duration",

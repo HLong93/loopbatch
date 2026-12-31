@@ -1,0 +1,14 @@
+{
+  "title":"Batch Rename Samples by BPM: Live, FL Studio & Logic Pro",
+  "description":"Preview BPM filenames for Ableton Live, FL Studio and Logic Pro. Check loop tempo, rename copies and index a new sample folder without losing project links.",
+  "h1":"Batch rename samples by BPM for your DAW",
+  "heroText":"These are suggested naming conventions, not DAW requirements or automatic import settings. The preview edits text only. It replaces reserved punctuation with underscores and keeps the file extension.",
+  "ctas":[],
+  "sections":[
+    {"id":"prepare","title":"Test four loops before renaming a library","body":"Copy four unused loops to a staging folder. Leave originals and project media in place. Check their tempos in Batch and audition half-time guesses: a four-bar 4/4 loop lasting eight seconds is 16 beats × 60 ÷ 8 = 120 BPM. Leave one-shots out. Review duplicate names and existing tempo tags before extracting renamed copies into a new folder."},
+    {"id":"live","title":"Ableton Live: sort by tempo first","body":"Try 124BPM_Glass Hats.wav. In Live’s Browser, use Add Folder under Places to index the new folder. Search for 124BPM, drag a loop into an audio track and check the downbeat and Warp markers in Clip View. The prefix describes the source, not the current Set tempo."},
+    {"id":"fl","title":"FL Studio: keep related sounds together","body":"Try Glass Hats_124BPM.wav. Open Options → File settings and add the extracted directory to Browser extra search folders. Expand it in the Browser and drag a loop to the Playlist. Check the end against the bar grid before using Fit to tempo. A suffix keeps variants together when sorted by name."},
+    {"id":"logic","title":"Logic Pro: distinguish originals from edits","body":"Try Glass Hats - 124 BPM.wav. Locate the new folder in the All Files browser, then drag a copy to an audio track. Check Smart Tempo behavior and listen with the metronome before enabling Flex. A filename does not turn a WAV into an Apple Loop. Reopen an older project to verify its original references before scaling up."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DAW BPM Filename Preview","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}}
+}
