@@ -113,26 +113,104 @@ export type LoopLengthResult = {
   batchEligible: boolean
 }
 
+export const LOOP_FIELD_LIMITS: Record<
+  LoopNumericField,
+  { min: number; max: number; integer: boolean; unit: string }
+> = {
+  bars: { min: 1, max: 100000, integer: true, unit: 'bars' },
+  bpm: { min: 0.001, max: 1000, integer: false, unit: 'BPM' },
+  seconds: { min: 0.001, max: 86400, integer: false, unit: 's' },
+}
+
+export type LoopModeCarryOverNotice = {
+  field: 'seconds' | 'bpm'
+  value: string
+  valueText: string
+  bound: 'below' | 'above'
+  min: number
+  max: number
+  headline: string
+  shortError: string
+  message: string
+}
+
+export type LoopModeTransition = {
+  nextInput: LoopLengthInput
+  carryOverNotice: LoopModeCarryOverNotice | null
+}
+
 const INT_RE = /^\d+$/
 const DECIMAL_RE = /^(?:\d+(?:\.\d*)?|\.\d+)$/
-const FLOAT_EPSILON = 1e-9
 
 export function getLoopMeter(meter: LoopMeterKey): LoopMeterOption {
   return loopMeterOptions.find(opt => opt.value === meter) ?? loopMeterOptions[0]
 }
 
+function formatFixedTrimmed(n: number, digits: number): string {
+  if (Object.is(n, -0) || n === 0) return '0'
+  const fixed = n.toFixed(digits)
+  const trimmed = fixed.includes('.')
+    ? fixed.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '')
+    : fixed
+  return trimmed === '-0' || trimmed === '' ? '0' : trimmed
+}
+
+function compareDecimalToInt(raw: string, targetInt: number): -1 | 0 | 1 {
+  const [rawInt = '', rawFrac = ''] = raw.trim().split('.')
+  const intPart = rawInt.replace(/^0+(?=\d)/, '') || '0'
+  const targetStr = String(targetInt)
+  if (intPart.length !== targetStr.length) {
+    return intPart.length < targetStr.length ? -1 : 1
+  }
+  if (intPart !== targetStr) {
+    return intPart < targetStr ? -1 : 1
+  }
+  return /[1-9]/.test(rawFrac) ? 1 : 0
+}
+
+function formatBoundarySafeValue(
+  value: number,
+  thresholdInt: number,
+  expectedRelation: -1 | 0 | 1,
+  targetField: 'bpm' | 'seconds',
+  beats: number,
+  minDigits = 6,
+  maxDigits = 15,
+): string {
+  if (expectedRelation === 0) {
+    return String(thresholdInt)
+  }
+  for (let digits = minDigits; digits <= maxDigits; digits++) {
+    const candidate = formatFixedTrimmed(value, digits)
+    if (!DECIMAL_RE.test(candidate)) continue
+    if (compareDecimalToInt(candidate, thresholdInt) !== expectedRelation) continue
+    const numeric = Number(candidate)
+    if (!Number.isFinite(numeric) || numeric <= 0) continue
+    if (targetField === 'seconds') {
+      if (expectedRelation > 0 && !(numeric > LOOP_BATCH_MAX_SECONDS)) continue
+      if (expectedRelation < 0 && !(numeric < LOOP_BATCH_MAX_SECONDS)) continue
+    } else {
+      if (expectedRelation < 0 && !(numeric < thresholdInt && (60 * beats) / numeric > LOOP_BATCH_MAX_SECONDS)) {
+        continue
+      }
+      if (expectedRelation > 0 && !(numeric > thresholdInt && (60 * beats) / numeric < LOOP_BATCH_MAX_SECONDS)) {
+        continue
+      }
+    }
+    return candidate
+  }
+  return formatFixedTrimmed(value, maxDigits)
+}
+
 export function formatLoopNumber(n: number, digits = 6): string {
   if (Object.is(n, -0) || n === 0) return '0'
   if (Math.abs(n) < 10 ** -digits) return Number(n.toPrecision(5)).toString()
-  const rounded = Number(n.toFixed(digits))
-  return Object.is(rounded, -0) || rounded === 0 ? '0' : String(rounded)
+  return formatFixedTrimmed(n, digits)
 }
 
 export function validateLoopLengthField(key: LoopNumericField, raw: string): string | undefined {
   const trimmed = raw.trim()
-  const integer = key === 'bars'
-  const min = integer ? 1 : 0.001
-  const max = key === 'bars' ? 100000 : key === 'seconds' ? 86400 : 1000
+  const { min, max, integer } = LOOP_FIELD_LIMITS[key]
   const value = Number(trimmed)
   const pattern = integer ? INT_RE : DECIMAL_RE
   if (!pattern.test(trimmed) || !Number.isFinite(value) || value < min || value > max) {
@@ -142,7 +220,7 @@ export function validateLoopLengthField(key: LoopNumericField, raw: string): str
 }
 
 export function isBatchShortLoop(durationSeconds: number): boolean {
-  return Number.isFinite(durationSeconds) && durationSeconds > 0 && durationSeconds <= LOOP_BATCH_MAX_SECONDS + FLOAT_EPSILON
+  return Number.isFinite(durationSeconds) && durationSeconds > 0 && durationSeconds <= LOOP_BATCH_MAX_SECONDS
 }
 
 export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | null {
@@ -154,23 +232,36 @@ export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | 
   const meter = getLoopMeter(input.meter)
   const bars = Number(input.bars.trim())
   const beats = bars * meter.beatsPerBar
+  const bpmAtCap = 2 * beats
 
   let tempoBpm: number
   let durationSeconds: number
+  let durationRelationToCap: -1 | 0 | 1
   if (input.mode === 'reverse') {
     durationSeconds = Number(input.seconds.trim())
     tempoBpm = (60 * beats) / durationSeconds
+    durationRelationToCap = compareDecimalToInt(input.seconds, LOOP_BATCH_MAX_SECONDS)
   } else {
     tempoBpm = Number(input.bpm.trim())
     durationSeconds = (60 * beats) / tempoBpm
+    const bpmRelationToCap = compareDecimalToInt(input.bpm, bpmAtCap)
+    durationRelationToCap = bpmRelationToCap === 0 ? 0 : bpmRelationToCap > 0 ? -1 : 1
   }
 
   if (!Number.isFinite(tempoBpm) || !Number.isFinite(durationSeconds) || tempoBpm <= 0 || durationSeconds <= 0) {
     return null
   }
 
-  const tempoValue = formatLoopNumber(tempoBpm, 6)
-  const durationValue = formatLoopNumber(durationSeconds, 6)
+  const tempoRelationToCap: -1 | 0 | 1 =
+    durationRelationToCap === 0 ? 0 : durationRelationToCap > 0 ? -1 : 1
+  const tempoValue = formatBoundarySafeValue(tempoBpm, bpmAtCap, tempoRelationToCap, 'bpm', beats)
+  const durationValue = formatBoundarySafeValue(
+    durationSeconds,
+    LOOP_BATCH_MAX_SECONDS,
+    durationRelationToCap,
+    'seconds',
+    beats,
+  )
   const tempoText = `${tempoValue} BPM`
   const durationText = `${durationValue} s`
   const beatUnitWords = meter.value === '2' ? 'dotted-quarter beats' : 'quarter-note beats'
@@ -178,7 +269,7 @@ export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | 
     ? `${beats} ${beatUnitWords} × 60 ÷ ${durationValue} s = ${tempoText}`
     : `${beats} ${beatUnitWords} × 60 ÷ ${tempoValue} BPM = ${durationText}`
 
-  const batchEligible = isBatchShortLoop(durationSeconds)
+  const batchEligible = durationRelationToCap <= 0
 
   return {
     mode: input.mode,
@@ -199,24 +290,65 @@ export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | 
   }
 }
 
-export function switchLoopLengthMode(input: LoopLengthInput, nextMode: LoopLengthMode): LoopLengthInput {
-  if (input.mode === nextMode) return input
+export function transitionLoopLengthMode(
+  input: LoopLengthInput,
+  nextMode: LoopLengthMode,
+): LoopModeTransition {
+  if (input.mode === nextMode) {
+    return { nextInput: input, carryOverNotice: null }
+  }
   const current = calculateLoopLength(input)
   if (!current) {
-    return { ...input, mode: nextMode }
-  }
-  if (nextMode === 'reverse') {
-    const canCarry = !validateLoopLengthField('seconds', current.durationValue)
     return {
-      ...input,
-      mode: 'reverse',
-      seconds: canCarry ? current.durationValue : input.seconds,
+      nextInput: nextMode === 'reverse'
+        ? { ...input, mode: 'reverse', seconds: '' }
+        : { ...input, mode: 'forward', bpm: '' },
+      carryOverNotice: null,
     }
   }
-  const canCarry = !validateLoopLengthField('bpm', current.tempoValue)
-  return {
-    ...input,
-    mode: 'forward',
-    bpm: canCarry ? current.tempoValue : input.bpm,
+
+  const field: 'seconds' | 'bpm' = nextMode === 'reverse' ? 'seconds' : 'bpm'
+  const carriedValue = nextMode === 'reverse' ? current.durationValue : current.tempoValue
+  const carriedNumeric = nextMode === 'reverse' ? current.durationSeconds : current.tempoBpm
+  const nextInput: LoopLengthInput = nextMode === 'reverse'
+    ? { ...input, mode: 'reverse', seconds: carriedValue }
+    : { ...input, mode: 'forward', bpm: carriedValue }
+
+  const validationError = validateLoopLengthField(field, carriedValue)
+  if (!validationError) {
+    return { nextInput, carryOverNotice: null }
   }
+
+  const { min, max, unit } = LOOP_FIELD_LIMITS[field]
+  const bound: 'below' | 'above' = carriedNumeric < min ? 'below' : 'above'
+  const valueText = `${carriedValue} ${unit}`
+  const targetModeLabel = nextMode === 'reverse' ? 'Seconds to BPM' : 'Bars to seconds'
+  const actionHint = nextMode === 'reverse'
+    ? `adjust bars or enter a length from ${min} to ${max} s`
+    : `adjust bars or enter a tempo from ${min} to ${max} BPM`
+  const boundPhrase = bound === 'above'
+    ? `exceeds the ${max} ${unit} maximum`
+    : `is below the ${min} ${unit} minimum`
+  const shortError = bound === 'above'
+    ? `${valueText} exceeds ${max} ${unit} max (${min}–${max}).`
+    : `${valueText} is below ${min} ${unit} min (${min}–${max}).`
+
+  return {
+    nextInput,
+    carryOverNotice: {
+      field,
+      value: carriedValue,
+      valueText,
+      bound,
+      min,
+      max,
+      headline: `Out of range for ${targetModeLabel}`,
+      shortError,
+      message: `${valueText} ${boundPhrase} for ${targetModeLabel}. Previous values were not restored—${actionHint}.`,
+    },
+  }
+}
+
+export function switchLoopLengthMode(input: LoopLengthInput, nextMode: LoopLengthMode): LoopLengthInput {
+  return transitionLoopLengthMode(input, nextMode).nextInput
 }

@@ -15,6 +15,7 @@ import {
   isBatchShortLoop,
   loopLengthDefaults,
   switchLoopLengthMode,
+  transitionLoopLengthMode,
   validateLoopLengthField,
 } from '../lib/loop-length.ts'
 import siteConfig from '../lib/site-config.json' with { type: 'json' }
@@ -75,7 +76,17 @@ test('4/4 42 bars @ 128 BPM equals 78.75 s, reverse recovers 128 BPM, and routes
   const roundTrip = switchLoopLengthMode(switched, 'forward')
   assert.equal(roundTrip.mode, 'forward')
   assert.equal(roundTrip.bpm, '128')
+  assert.equal(roundTrip.bars, '42')
   assert.equal(calculateLoopLength(roundTrip)?.durationText, '78.75 s')
+
+  const editedBpm = { ...roundTrip, bpm: '129' }
+  const editedResult = calculateLoopLength(editedBpm)
+  assert.ok(editedResult)
+  assert.equal(editedResult.bars, 42)
+  assert.equal(editedResult.beats, 168)
+  assert.equal(editedResult.durationText, '78.139535 s')
+  assert.equal(editedResult.batchEligible, false)
+  assert.equal(editedResult.eligibility, 'too_long')
 })
 
 test('6/8 regresses to original dotted-quarter algorithm (2 beats/bar) with explicit beat unit metadata', () => {
@@ -147,7 +158,10 @@ test('3/4 time signature and #four-bar-example reverse calculation match origina
 })
 
 test('30-second batch eligibility boundary treats <=30 s as eligible and >30 s as too_long', () => {
+  assert.equal(isBatchShortLoop(29.999), true)
   assert.equal(isBatchShortLoop(30), true)
+  assert.equal(isBatchShortLoop(30.000000001), false)
+  assert.equal(isBatchShortLoop(30.000001), false)
   assert.equal(isBatchShortLoop(30.001), false)
   assert.equal(isBatchShortLoop(0), false)
   assert.equal(isBatchShortLoop(-1), false)
@@ -183,6 +197,159 @@ test('30-second batch eligibility boundary treats <=30 s as eligible and >30 s a
   })
   assert.ok(reverseJustOver)
   assert.equal(reverseJustOver.batchEligible, false)
+})
+
+test('HLO-742: 30.000001 s stays over limit after switching direction and 29.999/30/30.001 regress cleanly', () => {
+  const cases = [
+    { seconds: '29.999', expectedEligible: true },
+    { seconds: '30', expectedEligible: true },
+    { seconds: '30.000001', expectedEligible: false },
+    { seconds: '30.001', expectedEligible: false },
+  ]
+  const setups = [
+    { meter: '4', bars: '1' },
+    { meter: '3', bars: '1' },
+    { meter: '2', bars: '1' },
+    { meter: '4', bars: '4' },
+    { meter: '4', bars: '15' },
+  ]
+
+  for (const { meter, bars } of setups) {
+    for (const { seconds, expectedEligible } of cases) {
+      const reverseInput = {
+        mode: 'reverse',
+        meter,
+        bars,
+        bpm: '120',
+        seconds,
+      }
+      const reverseResult = calculateLoopLength(reverseInput)
+      assert.ok(reverseResult, `reverse result missing for ${meter} ${bars} bars ${seconds}s`)
+      assert.equal(
+        reverseResult.batchEligible,
+        expectedEligible,
+        `reverse eligibility wrong for meter=${meter} bars=${bars} seconds=${seconds}`,
+      )
+
+      const { nextInput: forwardInput, carryOverNotice } = transitionLoopLengthMode(reverseInput, 'forward')
+      assert.equal(carryOverNotice, null)
+      assert.equal(forwardInput.mode, 'forward')
+      assert.equal(forwardInput.bars, bars)
+
+      const forwardResult = calculateLoopLength(forwardInput)
+      assert.ok(forwardResult, `forward result missing after switch for ${meter} ${bars} bars ${seconds}s`)
+      assert.equal(
+        forwardResult.batchEligible,
+        expectedEligible,
+        `forward eligibility flipped after switch for meter=${meter} bars=${bars} seconds=${seconds} (bpm=${forwardInput.bpm}, dur=${forwardResult.durationValue})`,
+      )
+      assert.equal(forwardResult.eligibility, expectedEligible ? 'eligible' : 'too_long')
+
+      const roundTripReverse = switchLoopLengthMode(forwardInput, 'reverse')
+      const roundTripResult = calculateLoopLength(roundTripReverse)
+      assert.ok(roundTripResult)
+      assert.equal(
+        roundTripResult.batchEligible,
+        expectedEligible,
+        `round-trip reverse eligibility flipped for meter=${meter} bars=${bars} seconds=${seconds}`,
+      )
+    }
+  }
+
+  // Forward just below 2*beats (duration > 30 s even when 6-decimal rounding would say 30 s) stays too_long on switch.
+  const forwardTinyOver = {
+    mode: 'forward',
+    meter: '4',
+    bars: '1',
+    bpm: '7.9999999',
+    seconds: '8',
+  }
+  const tinyOverResult = calculateLoopLength(forwardTinyOver)
+  assert.ok(tinyOverResult)
+  assert.equal(tinyOverResult.batchEligible, false)
+  assert.notEqual(tinyOverResult.durationValue, '30')
+
+  const switchedToReverse = switchLoopLengthMode(forwardTinyOver, 'reverse')
+  const reverseTinyOverResult = calculateLoopLength(switchedToReverse)
+  assert.ok(reverseTinyOverResult)
+  assert.equal(reverseTinyOverResult.batchEligible, false)
+})
+
+test('HLO-742: bidirectional switch carrying out-of-range 96000 s or 1200 BPM reports explicit error without backfilling old values', () => {
+  // Forward 400 bars @ 1 BPM in 4/4 = 96000 s (> 86400 s max in reverse mode).
+  const longForward = {
+    mode: 'forward',
+    meter: '4',
+    bars: '400',
+    bpm: '1',
+    seconds: '8',
+  }
+  const longForwardResult = calculateLoopLength(longForward)
+  assert.ok(longForwardResult)
+  assert.equal(longForwardResult.durationValue, '96000')
+  assert.equal(longForwardResult.batchEligible, false)
+
+  const toReverse = transitionLoopLengthMode(longForward, 'reverse')
+  assert.equal(toReverse.nextInput.mode, 'reverse')
+  assert.equal(toReverse.nextInput.bars, '400')
+  assert.equal(toReverse.nextInput.seconds, '96000')
+  assert.notEqual(toReverse.nextInput.seconds, '8')
+  assert.ok(validateLoopLengthField('seconds', toReverse.nextInput.seconds))
+  assert.equal(calculateLoopLength(toReverse.nextInput), null)
+  assert.ok(toReverse.carryOverNotice)
+  assert.equal(toReverse.carryOverNotice.field, 'seconds')
+  assert.equal(toReverse.carryOverNotice.value, '96000')
+  assert.equal(toReverse.carryOverNotice.bound, 'above')
+  assert.equal(toReverse.carryOverNotice.max, 86400)
+  assert.match(toReverse.carryOverNotice.shortError, /96000 s/)
+  assert.match(toReverse.carryOverNotice.shortError, /86400 s/)
+  assert.match(toReverse.carryOverNotice.message, /96000 s/)
+  assert.match(toReverse.carryOverNotice.message, /86400 s/)
+
+  // Reverse 4 bars in 0.8 s in 4/4 = 1200 BPM (> 1000 BPM max in forward mode).
+  const fastReverse = {
+    mode: 'reverse',
+    meter: '4',
+    bars: '4',
+    bpm: '120',
+    seconds: '0.8',
+  }
+  const fastReverseResult = calculateLoopLength(fastReverse)
+  assert.ok(fastReverseResult)
+  assert.equal(fastReverseResult.tempoValue, '1200')
+  assert.equal(fastReverseResult.batchEligible, true)
+
+  const toForward = transitionLoopLengthMode(fastReverse, 'forward')
+  assert.equal(toForward.nextInput.mode, 'forward')
+  assert.equal(toForward.nextInput.bars, '4')
+  assert.equal(toForward.nextInput.bpm, '1200')
+  assert.notEqual(toForward.nextInput.bpm, '120')
+  assert.ok(validateLoopLengthField('bpm', toForward.nextInput.bpm))
+  assert.equal(calculateLoopLength(toForward.nextInput), null)
+  assert.ok(toForward.carryOverNotice)
+  assert.equal(toForward.carryOverNotice.field, 'bpm')
+  assert.equal(toForward.carryOverNotice.value, '1200')
+  assert.equal(toForward.carryOverNotice.bound, 'above')
+  assert.equal(toForward.carryOverNotice.max, 1000)
+  assert.match(toForward.carryOverNotice.shortError, /1200 BPM/)
+  assert.match(toForward.carryOverNotice.shortError, /1000 BPM/)
+  assert.match(toForward.carryOverNotice.message, /1200 BPM/)
+  assert.match(toForward.carryOverNotice.message, /1000 BPM/)
+
+  // Switching direction from an already-invalid input clears the target field instead of reviving stale defaults.
+  const invalidForward = { mode: 'forward', meter: '4', bars: '42', bpm: 'abc', seconds: '8' }
+  const switchedFromInvalidForward = switchLoopLengthMode(invalidForward, 'reverse')
+  assert.equal(switchedFromInvalidForward.mode, 'reverse')
+  assert.equal(switchedFromInvalidForward.bars, '42')
+  assert.equal(switchedFromInvalidForward.seconds, '')
+  assert.equal(calculateLoopLength(switchedFromInvalidForward), null)
+
+  const invalidReverse = { mode: 'reverse', meter: '4', bars: '42', bpm: '120', seconds: '0' }
+  const switchedFromInvalidReverse = switchLoopLengthMode(invalidReverse, 'forward')
+  assert.equal(switchedFromInvalidReverse.mode, 'forward')
+  assert.equal(switchedFromInvalidReverse.bars, '42')
+  assert.equal(switchedFromInvalidReverse.bpm, '')
+  assert.equal(calculateLoopLength(switchedFromInvalidReverse), null)
 })
 
 test('invalid inputs report errors and return null without offering batch handoff', () => {
@@ -227,6 +394,11 @@ test('HLO-719 metadata, pricing redline, limits, and privacy/tracking invariants
   assert.equal(componentSource.includes('href="/bpm-key-detector/"'), true)
   assert.equal(componentSource.includes('href="/pricing/"'), true)
   assert.equal(componentSource.includes('data-clarity-mask="true"'), true)
+  assert.equal(componentSource.includes('useSyncExternalStore'), true)
+  assert.equal(componentSource.includes('data-calculator-ready={ready ? \'true\' : \'false\'}'), true)
+  assert.equal(componentSource.includes('disabled={!ready}'), true)
+  assert.equal(componentSource.includes('Static example'), true)
+  assert.equal(componentSource.includes('<noscript>'), true)
 
   // No cookies, storage, cross-page query-param linkage, forms, or new tracking calls.
   assert.equal(/document\.cookie|localStorage|sessionStorage|track\(|count\(|<form\b|href="\/batch\/\?|href="\/bpm-key-detector\/\?|href="\/pricing\/\?/i.test(componentSource), false)
