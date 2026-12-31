@@ -178,7 +178,10 @@ async function run() {
         for (const url of indexed) assert(!disallowed.test(new URL(url).pathname), `${bot} blocked: ${url}`)
       }
     }
-    const llms = await plain('/llms.txt')
+    const guide = await get('/llms.txt', 200, 'text/plain')
+    assert.match(guide.headers.get('content-type'), /^text\/plain;\s*charset=utf-8$/i)
+    const llms = await guide.text()
+    assert.equal(llms, readFileSync(new URL('../app/llms.txt/guide.md', import.meta.url), 'utf8'))
     for (const url of primaryIndexed) assert(llms.includes(`](${url})`), `missing llms.txt entry: ${url}`)
     assert(/^[A-Za-z0-9-]{8,128}$/.test((await plain('/indexnow-key.txt')).trim()), 'invalid IndexNow key file')
     for (const [assetPath, mime] of [
@@ -198,10 +201,17 @@ async function run() {
       await res.body?.cancel()
     }
     const headings = new Map()
+    const tools = ['/bpm-to-ms-delay-calculator/', '/camelot-wheel-key-chart/', '/daw-bpm-batch-rename-guide/']
     for (const route of allRoutes) {
       try {
         const html = await (await get(route.path, 200, 'text/html')).text()
         const { h1, links } = inspectPage(html, route)
+        if (route.path === '/') {
+          for (const url of indexed) assert(links.has(new URL(url).pathname), `missing homepage link to ${url}`)
+        }
+        if (tools.includes(route.path)) {
+          for (const path of tools) if (path !== route.path) assert(links.has(path), `missing related tool ${path}`)
+        }
         assert(!headings.has(h1), `repeated H1 from ${headings.get(h1)}`)
         headings.set(h1, route.path)
         for (const path of links) assert(paths.has(path), `unregistered internal link ${path}`)
