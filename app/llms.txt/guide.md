@@ -12,6 +12,9 @@
 
 ## Plan a mix
 
+- [BPM to LFO Hz](https://audiobpmcalculator.com/bpm-to-hz-lfo-calculator/): Sync modulation, pre-delay and reverb decay to note lengths.
+- [Tempo map calculator](https://audiobpmcalculator.com/tempo-map-calculator/): Turn bars, meter and tempo changes into a timed cue sheet.
+- [Vinyl pitch calculator](https://audiobpmcalculator.com/vinyl-pitch-rpm-calculator/): Convert 33⅓ and 45 RPM, fader percentage, BPM and semitones.
 - [DJ transition planner](https://audiobpmcalculator.com/dj-transition-planner/): Match two decks by BPM, check Camelot compatibility with key lock on and plan the tempo change.
 - [Pitch shift to BPM calculator](https://audiobpmcalculator.com/pitch-shift-bpm-calculator/): Convert semitones or cents to tempo, playback speed and duration percentage in either direction.
 - [Half-time and double-time BPM tag checker](https://audiobpmcalculator.com/half-time-double-time-bpm/): Compare tempo candidates with genre ranges and bar lengths.
