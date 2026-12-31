@@ -81,15 +81,21 @@ export function checkPayment(cancelled=false){
   window.dispatchEvent(new Event('loopbatch:check-payment'))
 }
 let pending=false
-export async function checkout(sku:string){
-  if(pending || isReturn())return
+export type CheckoutStartResult='redirecting'|'busy'|'storage_blocked'
+export async function checkout(sku:string, options:{silentAlert?:boolean}={}):Promise<CheckoutStartResult>{
+  if(pending || isReturn())return 'busy'
   pending=true
-  let message='Checkout requires first-party cookies and tab storage. Enable them for this site and try again.'
+  const message='Checkout requires first-party cookies and tab storage. Enable them for this site and try again.'
   try{
     sessionStorage.setItem(receiptKey,'check')
     sessionStorage.removeItem(receiptKey)
     if(!navigator.cookieEnabled)throw Error('cookies')
     window.location.assign('/api/pay/account?sku='+encodeURIComponent(sku))
-  }catch{window.alert(message);checkPayment()}
+    return 'redirecting'
+  }catch{
+    if(!options.silentAlert)window.alert(message)
+    checkPayment()
+    return 'storage_blocked'
+  }
   finally{pending=false}
 }

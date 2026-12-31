@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
-import {makeProTracker, watchProOffer} from '../lib/pro-funnel.ts'
+import {
+  PRO_ANCHOR_VARIANT,
+  makeProAnchorFunnel,
+  makeProTracker,
+  resolveBatchEntrySource,
+  watchProOffer,
+  watchProVisibility,
+} from '../lib/pro-funnel.ts'
 import {api} from '../backend/api.mjs'
 import {render} from '../billing/sign-in.mjs'
 
@@ -16,6 +23,98 @@ afterEach(() => {
   delete globalThis.window
   delete globalThis.document
   delete globalThis.IntersectionObserver
+})
+
+test('resolveBatchEntrySource distinguishes pricing referral, direct #pro anchor, and ordinary /batch/', () => {
+  const origin = 'https://audiobpmcalculator.com'
+  assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, `${origin}/pricing/`), 'pricing_pro')
+  assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, `${origin}/pricing`), 'pricing_pro')
+  assert.equal(resolveBatchEntrySource({origin, hash: ''}, `${origin}/pricing/`), 'pricing_free')
+  assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, ''), 'direct_anchor')
+  assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, `${origin}/`), 'direct_anchor')
+  assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, 'https://other.invalid/pricing/'), 'direct_anchor')
+  assert.equal(resolveBatchEntrySource({origin, hash: ''}, ''), 'direct_batch')
+})
+
+test('Pro anchor funnel separates offer_open, paywall_shown, and cta_click with fast-click backfill and dedupe', () => {
+  globalThis.window = {navigator: {}}
+  const events = []
+  const emit = (name, props) => events.push({name, props})
+
+  const pricing = makeProAnchorFunnel({surface: 'pricing_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(pricing.trackOfferOpen(), true)
+  assert.equal(pricing.trackOfferOpen(), false)
+  assert.equal(pricing.trackPaywallShown(), false)
+  assert.equal(pricing.trackCtaClick(() => true), false)
+
+  // Fast click on a genuinely visible Batch Pro card backfills paywall_shown once before cta_click.
+  const batchVisible = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(batchVisible.trackCtaClick(() => true), true)
+  assert.equal(batchVisible.trackCtaClick(() => true), false)
+  assert.equal(batchVisible.trackPaywallShown(), false)
+
+  // Click when card is NOT visible never fabricates paywall_shown.
+  const batchHidden = makeProAnchorFunnel({surface: 'batch_pro', source: 'direct_anchor', allowed: yes, emit})
+  assert.equal(batchHidden.trackCtaClick(() => false), true)
+  assert.equal(batchHidden.trackCheckoutError('storage_blocked'), true)
+
+  assert.deepEqual(events, [
+    {name: 'offer_open', props: {surface: 'pricing_pro', moment: 'page', offer_id: 'pro', variant: PRO_ANCHOR_VARIANT, source: 'pricing_pro'}},
+    {name: 'paywall_shown', props: {surface: 'batch_pro', moment: 'page', offer_id: 'pro', variant: PRO_ANCHOR_VARIANT, source: 'pricing_pro'}},
+    {name: 'cta_click', props: {surface: 'batch_pro', moment: 'page', offer_id: 'pro', plan_id: 'pro', variant: PRO_ANCHOR_VARIANT, source: 'pricing_pro'}},
+    {name: 'cta_click', props: {surface: 'batch_pro', moment: 'page', offer_id: 'pro', plan_id: 'pro', variant: PRO_ANCHOR_VARIANT, source: 'direct_anchor'}},
+    {name: 'checkout_error', props: {surface: 'batch_pro', moment: 'page', offer_id: 'pro', plan_id: 'pro', variant: PRO_ANCHOR_VARIANT, source: 'direct_anchor', reason: 'storage_blocked'}},
+  ])
+})
+
+test('Pro anchor funnel honors DNT, GPC, and consent withdrawal across all events', () => {
+  const events = []
+  const emit = (name, props) => events.push({name, props})
+  globalThis.window = {navigator: {}}
+  for (const signal of [{globalPrivacyControl: true}, {doNotTrack: '1'}, {doNotTrack: 'yes'}, {msDoNotTrack: '1'}]) {
+    window.navigator = signal
+    const p = makeProAnchorFunnel({surface: 'pricing_pro', source: 'pricing_pro', allowed: yes, emit})
+    const b = makeProAnchorFunnel({surface: 'batch_pro', source: 'direct_anchor', allowed: yes, emit})
+    assert.equal(p.trackOfferOpen(), false)
+    assert.equal(b.trackPaywallShown(), false)
+    assert.equal(b.trackCtaClick(() => true), false)
+    assert.equal(b.trackCheckoutError('storage_blocked'), false)
+  }
+  window.navigator = {}
+  let consent = true
+  const live = makeProAnchorFunnel({surface: 'batch_pro', source: 'direct_anchor', allowed: () => consent, emit})
+  assert.equal(live.trackPaywallShown(), true)
+  consent = false
+  assert.equal(live.trackCtaClick(() => true), false)
+  assert.equal(events.length, 1)
+})
+
+test('watchProVisibility requires 50% visibility of card and button for 1 continuous second', t => {
+  t.mock.timers.enable({apis: ['setTimeout']})
+  const events = []
+  globalThis.window = Object.assign(new EventTarget(), {navigator: {}, setTimeout, clearTimeout, innerWidth: 1440, innerHeight: 900})
+  globalThis.document = Object.assign(new EventTarget(), {visibilityState: 'visible'})
+  let change
+  globalThis.IntersectionObserver = class {
+    constructor(cb, options) { change = cb; assert.equal(options.threshold, 0.5) }
+    observe() {} disconnect() {} takeRecords() { return [] }
+  }
+  const card = {isConnected: true, closest: () => null, getBoundingClientRect: () => ({top: 100, bottom: 400, left: 100, right: 900, width: 800, height: 300})}
+  const button = {...card, matches: () => false}
+  const funnel = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit: (name, props) => events.push({name, props})})
+  const watcher = watchProVisibility(card, button, funnel)
+  change([{target: card, intersectionRatio: 0.6, isIntersecting: true}, {target: button, intersectionRatio: 0.49, isIntersecting: true}])
+  t.mock.timers.tick(1200)
+  assert.equal(events.length, 0)
+  change([{target: button, intersectionRatio: 0.8, isIntersecting: true}])
+  t.mock.timers.tick(999)
+  assert.equal(events.length, 0)
+  t.mock.timers.tick(1)
+  assert.equal(events.length, 1)
+  assert.equal(events[0].name, 'paywall_shown')
+  assert.equal(events[0].props.surface, 'batch_pro')
+  assert.equal(events[0].props.variant, PRO_ANCHOR_VARIANT)
+  watcher.stop()
 })
 
 test('one hit per placement and step; a click cannot synthesize an impression, redirect or purchase', () => {
@@ -126,57 +225,118 @@ test('receiver rejects cross-origin, oversized, sensitive, wrong-intent and clie
     {...nav,event:wall},{...buy,v:2},{...buy,surface:'result'},{...buy,event:'checkout_redirect'},{...buy,event:'purchase_confirmed'}]) {
     assert.equal((await api(request(hit),{})).status,400)
   }
-  for (const name of [wall,click,'checkout_redirect','purchase_confirmed','pro_funnel_daily']) {
+  for (const name of [wall,click,'checkout_start','checkout_started','checkout_redirect','purchase_confirmed','pro_funnel_daily']) {
     assert.equal((await api(request({name,path:'/batch/'},{},'/api/_site/events'),{})).status,400)
   }
   assert.equal((await api(request(buy),{})).status,503)
 })
 
-test('first-party collector accepts checkout_start from sign-in page but rejects client checkout_started', async () => {
+test('first-party collector accepts offer_open, paywall_shown, cta_click, auth_required, checkout_error with surface, skips DNT/GPC, and blocks client checkout creation', async () => {
   const rows = []
   const DB = {prepare: () => ({bind: (...values) => ({run: () => rows.push(values)})})}
-  for (const name of ['checkout_start', 'checkout_started']) {
+  for (const name of ['checkout_start', 'checkout_started', 'purchase', 'refund']) {
     const req = new Request('https://example.test/api/_site/events', {method:'POST', body:JSON.stringify({
       name, path:'/api/pay/account', props:{offer_id:'pro', plan_id:'pro', provider:'waffo', moment:'page', probe:1}
     })})
-    assert.equal((await api(req, {DB})).status, name === 'checkout_started' ? 400 : 200)
+    assert.equal((await api(req, {DB})).status, 400)
   }
-  assert.deepEqual(rows.map(row => row[1]), ['checkout_start'])
+  for (const [name, surface] of [['offer_open','pricing_pro'],['paywall_shown','batch_pro'],['cta_click','batch_pro'],['auth_required','account_checkout'],['checkout_error','account_checkout']]) {
+    const req = new Request('https://example.test/api/_site/events', {method:'POST', body:JSON.stringify({
+      name, path:'/batch/', props:{surface, source:'pricing_pro', offer_id:'pro', variant:PRO_ANCHOR_VARIANT, moment:'page', reason:'sign_in_prompt', filename:'secret.wav', email:'a@b.com'}
+    })})
+    assert.equal((await api(req, {DB})).status, 200)
+  }
+  for (const header of [{dnt:'1'}, {'sec-gpc':'1'}]) {
+    const req = new Request('https://example.test/api/_site/events', {method:'POST', headers:header, body:JSON.stringify({
+      name:'offer_open', path:'/pricing/', props:{surface:'pricing_pro', offer_id:'pro', moment:'page'}
+    })})
+    assert.equal((await api(req, {DB})).status, 200)
+  }
+  assert.equal(rows.length, 5)
+  assert.deepEqual(rows.map(row => row[1]), ['offer_open','paywall_shown','cta_click','auth_required','checkout_error'])
+  assert.deepEqual(rows.map(row => JSON.parse(row[3]).surface), ['pricing_pro','batch_pro','batch_pro','account_checkout','account_checkout'])
+  assert.ok(rows.every(row => !row[3].includes('secret.wav') && !row[3].includes('a@b.com')))
 })
 
 // Exercise the standalone account document without Google, a live order or a real redirect.
-async function submit(privacy={}, blockAnalytics=false) {
+async function runAccountPage({
+  account = {label:'private', confirmation:'private'},
+  checkoutResponse = {ok: true, body: {redirect: 'https://checkout.waffo.ai/pay', ref: '12345678-1234-1234-1234-123456789abc'}},
+  receiptStatus = 'pending',
+  privacy = {},
+  blockAnalytics = false,
+  clickPayCount = 1,
+  clickBack = false,
+} = {}) {
   const html = render({site:'example.test', landing:'/batch/', prices:{pro:499}, client:'local', nonce:'test', route:'account', challengeHash:'test', sku:'pro'})
   const script = html.match(/<script nonce="test">([\s\S]+?)<\/script>/)[1]
-  const elements = {}, events = [], orders = []
-  const plan = {account:{label:'private', confirmation:'private'}, products:['pro'], grants:[]}
+  const elements = {}, events = [], orders = [], redirects = []
+  const plan = {account, products:['pro'], grants:[], receiptStatus}
   const fetch = async (url, options) => {
     if (url === '/api/_site/events') {
       if (blockAnalytics) throw Error('offline')
       events.push(options)
+      return Response.json({ok: true})
     }
-    if (url === '/api/pay/checkout') orders.push(JSON.parse(options.body))
-    return Response.json(url === '/api/pay/plan' ? plan : {})
+    if (url === '/api/pay/checkout') {
+      orders.push(JSON.parse(options.body))
+      return Response.json(checkoutResponse.body, {status: checkoutResponse.ok ? 200 : (checkoutResponse.status ?? 503)})
+    }
+    return Response.json(plan)
   }
-  runInNewContext(script, {window:{}, document:{getElementById:id=>elements[id]??={}}, navigator:{webdriver:true,...privacy},
-    fetch, URL, AbortSignal, sessionStorage:{removeItem(){}}})
+  const head = {append() {}}
+  runInNewContext(script, {
+    window:{},
+    location:{assign: url => redirects.push(url), reload(){}, replace(){}},
+    document:{getElementById:id=>elements[id]??={}, createElement:()=>({}), head},
+    navigator:{webdriver:true,...privacy},
+    fetch, URL, AbortSignal,
+    sessionStorage:{removeItem(){}, setItem(){}},
+  })
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(events.length, 0)
-  await elements.pay.onclick()
-  assert.deepEqual(orders, [{sku:'pro', confirmation:'private'}])
-  return events
+  if (clickBack && elements.back?.onclick) elements.back.onclick()
+  if (elements.pay?.onclick) {
+    for (let i = 0; i < clickPayCount; i++) await elements.pay.onclick()
+  }
+  return {events, orders, redirects, elements}
 }
 
-test('only the final Waffo attempt reports checkout_start, without account or order data', async () => {
-  const events = await submit()
-  assert.equal(events.length, 1)
-  assert.equal(events[0].credentials, 'omit')
-  assert.equal(events[0].referrerPolicy, 'no-referrer')
-  assert.deepEqual(JSON.parse(events[0].body), {name:'checkout_start', path:'/api/pay/account',
-    props:{offer_id:'pro', plan_id:'pro', provider:'waffo', moment:'page', probe:1}})
+test('sign-in page never forges client checkout_started on success and guards double-clicks', async () => {
+  const {events, orders, redirects} = await runAccountPage({clickPayCount: 2})
+  assert.equal(orders.length, 1)
+  assert.deepEqual(orders, [{sku:'pro', confirmation:'private'}])
+  assert.deepEqual(redirects, ['https://checkout.waffo.ai/pay'])
+  assert.deepEqual(events, [])
 })
 
-test('DNT, GPC and blocked measurement never interrupt checkout', async () => {
-  for (const privacy of [{doNotTrack:'1'}, {doNotTrack:'yes'}, {globalPrivacyControl:true}]) assert.deepEqual(await submit(privacy), [])
-  assert.deepEqual(await submit({}, true), [])
+test('sign-in page emits auth_required for unauthenticated prompt and cancel, honoring DNT/GPC', async () => {
+  const {events} = await runAccountPage({account: null, clickPayCount: 0, clickBack: true})
+  assert.equal(events.length, 2)
+  assert.deepEqual(events.map(e => JSON.parse(e.body)), [
+    {name:'auth_required', path:'/api/pay/account', props:{surface:'account_checkout', moment:'page', offer_id:'pro', plan_id:'pro', variant:PRO_ANCHOR_VARIANT, reason:'sign_in_prompt', probe:1}},
+    {name:'auth_required', path:'/api/pay/account', props:{surface:'account_checkout', moment:'page', offer_id:'pro', plan_id:'pro', variant:PRO_ANCHOR_VARIANT, reason:'sign_in_cancelled', probe:1}},
+  ])
+  for (const privacy of [{doNotTrack:'1'}, {doNotTrack:'yes'}, {globalPrivacyControl:true}]) {
+    const res = await runAccountPage({account: null, clickPayCount: 0, clickBack: true, privacy})
+    assert.deepEqual(res.events, [])
+  }
+})
+
+test('sign-in page emits checkout_error reason enum on checkout failure and never blocks on analytics outage', async () => {
+  const failed = await runAccountPage({checkoutResponse: {ok: false, status: 503, body: {error: 'temporarily_unavailable'}}})
+  assert.equal(failed.redirects.length, 0)
+  assert.equal(failed.events.length, 1)
+  assert.equal(failed.events[0].credentials, 'omit')
+  assert.equal(failed.events[0].referrerPolicy, 'no-referrer')
+  assert.deepEqual(JSON.parse(failed.events[0].body), {
+    name:'checkout_error', path:'/api/pay/account',
+    props:{surface:'account_checkout', moment:'page', offer_id:'pro', plan_id:'pro', variant:PRO_ANCHOR_VARIANT, reason:'temporarily_unavailable', probe:1},
+  })
+
+  const expired = await runAccountPage({checkoutResponse: {ok: false, status: 401, body: {error: 'sign_in_required'}}})
+  assert.equal(JSON.parse(expired.events[0].body).name, 'auth_required')
+  assert.equal(JSON.parse(expired.events[0].body).props.reason, 'session_expired')
+
+  const blockedAnalytics = await runAccountPage({blockAnalytics: true})
+  assert.deepEqual(blockedAnalytics.redirects, ['https://checkout.waffo.ai/pay'])
 })

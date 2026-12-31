@@ -9,6 +9,7 @@ import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
 import {download,preview,testLoop} from '@/lib/batch'
+import {resolveBatchEntrySource,type ProEntrySource} from '@/lib/pro-funnel'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -187,12 +188,54 @@ export default function BatchTool(){
  }
  const [over,setOver]=useState(false)
  const [proTarget,setProTarget]=useState(false)
+ const [anchorSeq,setAnchorSeq]=useState(0)
+ const [proCollapsed,setProCollapsed]=useState(false)
+ const [entrySource,setEntrySource]=useState<ProEntrySource>('direct_batch')
+ const dropRef=useRef<HTMLDivElement>(null)
+ const chooseBtnRef=useRef<HTMLButtonElement>(null)
  useEffect(()=>{
-  const sync=()=>setProTarget(location.hash==='#pro')
-  sync()
-  window.addEventListener('hashchange',sync)
-  return ()=>window.removeEventListener('hashchange',sync)
+  const initialHash=location.hash==='#pro'
+  setEntrySource(resolveBatchEntrySource(location,document.referrer))
+  if(initialHash){
+   setProTarget(true)
+   setProCollapsed(false)
+   setAnchorSeq(1)
+  }
+  const onHashChange=()=>{
+   if(location.hash==='#pro'){
+    setProTarget(true)
+    setProCollapsed(false)
+    setAnchorSeq(seq=>seq+1)
+   }else{
+    setProTarget(false)
+   }
+  }
+  window.addEventListener('hashchange',onHashChange)
+  return ()=>window.removeEventListener('hashchange',onHashChange)
  },[])
+ function handleDismissFree(){
+  setProCollapsed(true)
+  setProTarget(false)
+  if(location.hash==='#pro'){
+   history.replaceState(history.state,'',location.pathname+location.search)
+  }
+  window.requestAnimationFrame(()=>{
+   dropRef.current?.scrollIntoView({
+    block:'nearest',
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
+   })
+   const focusTarget=chooseBtnRef.current??dropRef.current?.querySelector<HTMLElement>('button:not(:disabled)')
+   focusTarget?.focus({preventScroll:true})
+  })
+ }
+ function handleExpandPro(){
+  setProCollapsed(false)
+  setProTarget(true)
+  setAnchorSeq(seq=>seq+1)
+  if(location.hash!=='#pro'){
+   history.replaceState(history.state,'',location.pathname+location.search+'#pro')
+  }
+ }
  const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
  function confirmAll(){
   if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
@@ -205,10 +248,10 @@ export default function BatchTool(){
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
  return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
- <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
+ <div ref={dropRef} className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
  {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV · MP3 · M4A · 8 MB &amp; 30s per file · stays on this device</div></>}
  <div className="ss-cluster batch-toolbar">
- {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {rows.length<limit&&<button ref={chooseBtnRef} type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
@@ -226,7 +269,7 @@ export default function BatchTool(){
    {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
   </div>
  </div> : null}
- {drawer&&<LaunchNotice close={()=>{setDrawer(false);setMessage('');picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ {drawer&&<LaunchNotice existingCount={rows.length} limit={limit} close={()=>{setDrawer(false);setMessage('');(chooseBtnRef.current??dropRef.current?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -292,7 +335,16 @@ export default function BatchTool(){
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
  {!rows.length&&<RenameExample/>}
- {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)}/>}
+ {!pro && !billing.returning && <BatchPro
+   billing={billing}
+   demo={rows.some(row=>row.demo)}
+   proTarget={proTarget}
+   anchorSeq={anchorSeq}
+   collapsed={proCollapsed}
+   entrySource={entrySource}
+   onDismissFree={handleDismissFree}
+   onExpandPro={handleExpandPro}
+ />}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
  <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
    original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
@@ -312,11 +364,17 @@ function RenameExample(){
  </figure>
 }
 
-function LaunchNotice({close}:{close:()=>void}){
+function LaunchNotice({existingCount,limit,close}:{existingCount:number,limit:number,close:()=>void}){
+ const remaining=Math.max(0,limit-existingCount)
+ const note=existingCount===0
+  ?`No files were added. Choose up to ${limit} loops to rename free, or review Pro ($4.99 once) for up to 50 loops (64 MB total, 8 MB & 30s each).`
+  :remaining>0
+   ?`Your ${existingCount} loaded ${existingCount===1?'loop stays':'loops stay'} in the queue (${remaining} free ${remaining===1?'slot':'slots'} left). Add up to ${remaining} more free, or review Pro below.`
+   :`Your ${existingCount} loaded loops stay in the queue (0 free slots left). Export or reset for another free batch, or review Pro below.`
  return <aside className="ss-flow batch-row" aria-label="Batch limits" role="status">
-  <strong>Free · 3 loops per batch</strong>
-  <p>Choose up to 3 files in total. Remove a row or reset to make room.</p>
-  <button type="button" className="ss-secondary" onClick={close}>Dismiss</button>
+  <strong>Free · {limit} loops per batch</strong>
+  <p>{note}</p>
+  <button type="button" className="ss-secondary" onClick={close}>{existingCount?`Keep my ${existingCount} ${existingCount===1?'loop':'loops'}`:`Choose up to ${limit} instead`}</button>
  </aside>
 }
 

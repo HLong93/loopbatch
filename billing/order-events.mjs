@@ -3,6 +3,35 @@
 // Never copy a buyer, email, browser cookie, checkout URL or raw notice here.
 const recentAttempts = new WeakMap()
 const pageSize = 25
+const VERSION_ID_RE = /^ver_[a-zA-Z0-9_.-]{1,124}$/
+
+export async function recordCheckoutStarted(db, {ref, sku, mode, versionId, probe = false}) {
+  if (!db?.prepare || typeof ref !== 'string' || !/^[a-f0-9-]{36}$/i.test(ref) || typeof sku !== 'string' || !sku) {
+    return false
+  }
+  const id = 'evt_waffo_checkout_started_' + ref.replaceAll('-', '')
+  const props = {
+    provider: 'waffo',
+    mode: mode === 'prod' ? 'prod' : 'test',
+    plan_id: sku,
+    offer_id: sku,
+    order_id: ref,
+    surface: 'account_checkout',
+    moment: 'page',
+    variant: 'lb_pro_anchor_v1',
+  }
+  if (typeof versionId === 'string' && VERSION_ID_RE.test(versionId)) props.site_version_id = versionId
+  if (probe || props.mode !== 'prod') props.probe = 1
+  try {
+    await db.prepare(
+      `INSERT OR IGNORE INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,'checkout_started','/api/pay/checkout',?,?,'')`,
+    ).bind(id, JSON.stringify(props), new Date().toISOString()).run()
+    return true
+  } catch {
+    console.warn('waffo_checkout_event_write_failed')
+    return false
+  }
+}
 
 export async function syncOrderEvents(db,scope,mode,ref) {
   // A delivery retries its own order even if a status refresh recently ran.
