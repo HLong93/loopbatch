@@ -202,6 +202,7 @@ async function run() {
     }
     const headings = new Map()
     const tools = [
+      '/tap-tempo/', '/dj-transition-planner/', '/sample-pack-naming-validator/',
       '/bpm-to-ms-delay-calculator/', '/camelot-wheel-key-chart/', '/daw-bpm-batch-rename-guide/',
       '/pitch-shift-bpm-calculator/', '/half-time-double-time-bpm/', '/loop-length-samples-calculator/',
     ]

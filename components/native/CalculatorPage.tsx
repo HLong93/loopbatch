@@ -7,8 +7,11 @@ import DelayStudio from './DelayStudio'
 import Studio from './Studio'
 import {DelayChart, KeyChart, NamePreview} from './MixTools'
 import {PitchShift, PulseCheck, LoopSamples} from './LoopTools'
+import {TransitionPlanner, NamingValidator} from './DjTools'
 
 const mixTools: Partial<Record<string, typeof DelayChart>> = {
+ '/dj-transition-planner/': TransitionPlanner,
+ '/sample-pack-naming-validator/': NamingValidator,
  '/pitch-shift-bpm-calculator/': PitchShift,
  '/half-time-double-time-bpm/': PulseCheck,
  '/loop-length-samples-calculator/': LoopSamples,
@@ -19,6 +22,7 @@ const mixTools: Partial<Record<string, typeof DelayChart>> = {
 
 const groups: [string,[string,string,string][]][] = [
  ['Practice rhythm',[
+ ['/dj-transition-planner/','DJ transition planner','Match two decks by BPM and Camelot key'],
  ['/half-time-double-time-bpm/','Check a BPM tag','Compare half and double tempo by genre'],
  ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
  ['Convert recording time',[
@@ -31,6 +35,7 @@ const groups: [string,[string,string,string][]][] = [
  ['/daw-bpm-batch-rename-guide/','DAW naming guide','Preview three folder conventions'],
  ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
  ['/sample-name-generator/','Sample name generator','Preview a name with tempo and key'],
+ ['/sample-pack-naming-validator/','Sample pack naming validator','Preview Live, FL Studio and Rekordbox tags'],
  ['/sample-pack-validator/','Sample pack validator','Check filenames, tags and duplicates'],
  ['/batch/','Batch rename','Download renamed loops as a ZIP']]]
 ]

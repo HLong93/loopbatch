@@ -1,6 +1,6 @@
 'use client'
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {advance,emptyRound,estimate} from '../../lib/tap-tempo'
+import {advance,emptyRound,estimate,tempoScales} from '../../lib/tap-tempo'
 import {count} from '../../lib/free-events'
 import {PrintButton, StudioSheet} from './StudioSheet'
 
@@ -108,6 +108,7 @@ export default function TapTempoTool(){
   },[tap])
   function reset(){stopScheduler();clearTimeout(detent.current);setTapping(false);current.current=emptyRound;setRound(emptyRound);setScale(1);clearCopy();pad.current?.focus()}
   const {bpm,stability}=estimate(round.intervals)
+  const references=tempoScales(bpm)
   const effectiveBpm=bpm===null?null:bpm*scale
   const value=effectiveBpm===null?'':String(Math.round(effectiveBpm*10)/10)
   async function copy(text:string,label=''){
@@ -167,10 +168,14 @@ export default function TapTempoTool(){
       </button>
     </div>
     <div className="ss-cluster tap-controls" style={{border:"1px solid var(--line)",borderRadius:"var(--radius-control)",padding:".75rem"}}>
-      <div role="group" aria-label="Tempo scale" className="ss-cluster tap-seg">
+      <div role="group" aria-label="Tempo scale and quarter-note delay" className="tap-seg tap-references">
         {(['Half','As tapped','Double'] as const).map((label,i)=>{
           const factor=[.5,1,2][i]
-          return <button type="button" className="tap-action" key={label} aria-pressed={factor===scale} disabled={!value} onClick={()=>{clearCopy();setScale(factor);if(audio.current&&bpm)startScheduler(bpm*factor,audio.current.currentTime)}}>{label}</button>
+          return <button type="button" className="tap-action" key={label} aria-pressed={factor===scale} disabled={!value} onClick={()=>{clearCopy();setScale(factor);if(audio.current&&bpm)startScheduler(bpm*factor,audio.current.currentTime)}}>
+            {label}
+            <strong>{references ? `${references[i].bpm} BPM` : '— BPM'}</strong>
+            <small>¼ · {references ? references[i].ms : '—'} ms</small>
+          </button>
         })}
       </div>
       <button type="button" className={message==='Copied'?'tap-action is-copied':'tap-action'} disabled={!value} onClick={()=>copy(value)}>{message==='Copied'?'✓ Copied':'Copy BPM'}</button>
@@ -179,6 +184,7 @@ export default function TapTempoTool(){
       <PrintButton disabled={!value}/>
       <span role="status">{message!=='Copied'&&message} {message.endsWith(':')&&<input data-clarity-mask="true" aria-label="Value to copy" readOnly size={6} value={fallback} onFocus={e=>e.target.select()}/>}</span>
     </div>
+    <a href="/batch/">Check BPM for multiple audio files in Batch →</a>
     <div className="tap-subdiv-grid">
       {subdivisions.map(({label,text,unit,display})=>{
         const done=copied===label

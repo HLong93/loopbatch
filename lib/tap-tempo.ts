@@ -8,6 +8,15 @@ export function advance(round: Round, now: number): Round {
   return { count: round.count + 1, last: now, intervals: [...round.intervals.slice(-7), gap] }
 }
 
+// Always scale the original tap estimate, even when a different grid is selected.
+export function tempoScales(bpm: number | null) {
+  if (bpm === null) return null
+  return [0.5, 1, 2].map(factor => ({
+    bpm: Math.round(bpm * factor * 10) / 10,
+    ms: Math.round(60000 / (bpm * factor)),
+  }))
+}
+
 export function estimate(gaps: number[]) {
   if (!gaps.length) return { bpm: null, timing: '', stability: '' }
   const sorted = [...gaps].sort((a,b) => a-b)

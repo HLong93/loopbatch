@@ -493,7 +493,8 @@ input[type=range]::-moz-range-thumb{background-color:#ff5a1f}
 .tap-digits{font:800 clamp(3rem,8vw,5.25rem)/1 'Bricolage Grotesque Variable','DM Sans Variable',sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .wf-time{font-family:'DM Sans Variable',sans-serif;font-variant-numeric:tabular-nums}
 .tempoCounter .tap-controls .tap-action{background:#161a24;border:1px solid #343a49;border-radius:8px;padding:.45rem .85rem;color:#f3f4f6}
-.tempoCounter .tap-controls .tap-seg .tap-action{min-height:32px;padding:4px 12px}
+.tempoCounter .tap-controls .tap-references{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;font-variant-numeric:tabular-nums}
+.tempoCounter .tap-controls .tap-references .tap-action{display:grid;gap:.2rem;width:100%;min-height:44px;padding:.5rem .1rem;font-size:clamp(.78rem,3vw,1rem);overflow-wrap:anywhere}
 .tempoCounter .tap-controls .tap-action:hover:not(:disabled){border-color:#ff5a1f}
 .tempoCounter .tap-controls .tap-action[aria-pressed="true"]{background:#ff5a1f;border-color:#ff8c5a;color:#090a0d;font-weight:700}
 

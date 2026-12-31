@@ -45,6 +45,8 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/loop-length-calculator/": CalculatorPage,
   "/bpm-to-ms/": CalculatorPage,
   "/bpm-to-ms-delay-calculator/": CalculatorPage,
+  "/dj-transition-planner/": CalculatorPage,
+  "/sample-pack-naming-validator/": CalculatorPage,
   "/pitch-shift-bpm-calculator/": CalculatorPage,
   "/half-time-double-time-bpm/": CalculatorPage,
   "/loop-length-samples-calculator/": CalculatorPage,

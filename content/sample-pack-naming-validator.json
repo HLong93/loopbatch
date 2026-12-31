@@ -1,0 +1,13 @@
+{
+  "title":"Sample Pack Naming Validator: BPM & Key Tags | LoopBatch",
+  "description":"Paste sample filenames to check BPM and key tags, catch conflicts and preview naming styles for Ableton Live, FL Studio and Rekordbox. No upload.",
+  "h1":"Sample pack naming validator",
+  "heroText":"Paste WAV, MP3 or M4A filenames, not folder paths. Switch styles to compare the same list. These are suggested library conventions, not import requirements or automatic metadata tags.",
+  "ctas":[],
+  "sections":[
+    {"id":"styles","title":"Which filename fits my library?","body":"For an A minor bass loop, the Ableton Live preview reads Bass_124BPM_Am.wav. The FL Studio option keeps both tags: Bass_124BPM_Am_8A.wav. The Rekordbox option uses the wheel code alone: Bass_124BPM_8A.wav. Pick the form you can spot fastest in your browser."},
+    {"id":"rules","title":"Why did my file get flagged?","body":"Use a name, one explicit tempo such as 124BPM, then the key. Kick_02.wav has a take number, not a tempo. A missing key may be fine for drums. If you supply both a note and a wheel code, they must agree. A minor is 8A, not 8B. Review numbered previews before putting similar names in the same folder."},
+    {"id":"verification","title":"Does a pass mean the BPM is right?","body":"A pass checks the text only. No audio is read here. Open Batch and select the actual loops to estimate their tempo, then listen for half-time or double-time readings. Your pasted names stay on this page."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Sample Pack Naming Validator","url":"https://audiobpmcalculator.com/sample-pack-naming-validator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

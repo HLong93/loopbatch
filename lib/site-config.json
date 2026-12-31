@@ -338,7 +338,23 @@
         "tap tempo BPM counter",
         "bpm calculator button"
       ],
-      "lastModified": "2026-12-22"
+      "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/dj-transition-planner/",
+      "canonical": "/dj-transition-planner/",
+      "contentKey": "dj-transition-planner",
+      "title": "DJ Transition Planner: BPM, Pitch & Camelot Keys | LoopBatch",
+      "description": "Enter two tracks’ BPM and Camelot keys to calculate pitch fader changes, check harmonic compatibility and plan a lift or cooldown in your DJ set.",
+      "navLabel": "DJ transition planner", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/sample-pack-naming-validator/",
+      "canonical": "/sample-pack-naming-validator/",
+      "contentKey": "sample-pack-naming-validator",
+      "title": "Sample Pack Naming Validator: BPM & Key Tags | LoopBatch",
+      "description": "Paste sample filenames to check BPM and key tags, catch conflicts and preview naming styles for Ableton Live, FL Studio and Rekordbox. No upload.",
+      "navLabel": "Sample pack naming validator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
     },
     {
       "path": "/loop-length-calculator/",
