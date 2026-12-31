@@ -1,0 +1,12 @@
+{
+  "title":"Audio File Size Calculator: WAV, AIFF, FLAC & MP3 | LoopBatch",
+  "description":"Convert recording time to MB or GB, or find how much audio fits on a drive. Calculate WAV and AIFF audio bytes and estimate FLAC and MP3 sizes.",
+  "h1":"Audio file size calculator",
+  "heroText":"Planning a recording? Choose Size under Known value and enter the space left on your drive. For an export, start with the duration instead. One MB is 1,000,000 bytes and one GB is 1,000 MB.",
+  "ctas":[],
+  "sections":[
+    {"id":"pcm","title":"How big is a three-minute stereo WAV?","body":"At 48 kHz and 24 bits, each channel uses three bytes per sample. Multiply 48,000 by 3 bytes, 2 channels and 180 seconds to get 51,840,000 bytes, or 51.84 MB. Uncompressed AIFF uses the same amount of audio data. Allow extra space for headers, tags and artwork."},
+    {"id":"compression","title":"Why are FLAC and MP3 sizes estimates?","body":"FLAC stores the same samples more compactly. Encode a short passage and divide its size by the original PCM size to set the percentage. A 60% setting means 60% of the original size, not 60% saved. For MP3, use the total bitrate across both channels. At 320 kbps, three minutes take about 7.2 MB before tags and padding. Use the average bitrate for a variable-rate file."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Audio File Size Calculator","url":"https://audiobpmcalculator.com/audio-file-size-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

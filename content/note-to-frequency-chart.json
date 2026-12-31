@@ -1,0 +1,12 @@
+{
+  "title":"Note to Frequency Chart: C0–B8 & 808 Tuning | LoopBatch",
+  "description":"Find the frequency of any note from C0 to B8 or enter Hz to see the nearest note and cents offset. Tune 808 sub-bass at A4 = 440 Hz or 432 Hz.",
+  "h1":"Note to frequency chart and 808 tuner",
+  "heroText":"Select a note for its frequency, or enter a reading from a spectrum analyzer to find the nearest note. The chart uses scientific pitch notation, with middle C at C4 (MIDI 60).",
+  "ctas":[],
+  "sections":[
+    {"id":"sub","title":"Which frequency should I use to tune an 808?","body":"Read the steady part of the tail after the initial pitch drop. Look for the fundamental, not necessarily the tallest peak. If peaks sit at 55, 110 and 165 Hz, try 55 Hz first. That is A1 at standard tuning. Use the 20–80 Hz filter to compare nearby bass notes, then adjust your sampler by the indicated cents."},
+    {"id":"tuning","title":"What changes when A4 is 432 Hz?","body":"In twelve-tone equal temperament, multiply the A4 reference by 2 raised to the number of semitones from A4 divided by 12. A1 is three octaves lower, so 440 Hz gives 55 Hz and 432 Hz gives 54 Hz. Match the reference used by the other instruments before correcting a sample."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Note to Frequency Chart and 808 Tuner","url":"https://audiobpmcalculator.com/note-to-frequency-chart/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

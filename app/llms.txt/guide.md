@@ -12,6 +12,9 @@
 
 ## Plan a mix
 
+- [Audio file size calculator](https://audiobpmcalculator.com/audio-file-size-calculator/): Convert duration and decimal MB or GB for WAV and AIFF audio, or estimate FLAC and MP3 sizes.
+- [BPM delay chart](https://audiobpmcalculator.com/bpm-delay-chart/): Filter 60–200 BPM for straight, dotted and triplet delay times in milliseconds.
+- [Note to frequency chart](https://audiobpmcalculator.com/note-to-frequency-chart/): Look up C0–B8 in Hz, find the nearest note and tune 808 bass at A4 = 440 or 432 Hz.
 - [BPM to LFO Hz](https://audiobpmcalculator.com/bpm-to-hz-lfo-calculator/): Sync modulation, pre-delay and reverb decay to note lengths.
 - [Tempo map calculator](https://audiobpmcalculator.com/tempo-map-calculator/): Turn bars, meter and tempo changes into a timed cue sheet.
 - [Vinyl pitch calculator](https://audiobpmcalculator.com/vinyl-pitch-rpm-calculator/): Convert 33⅓ and 45 RPM, fader percentage, BPM and semitones.

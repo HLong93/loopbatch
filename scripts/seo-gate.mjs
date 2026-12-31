@@ -202,6 +202,7 @@ async function run() {
     }
     const headings = new Map()
     const tools = [
+      '/audio-file-size-calculator/', '/bpm-delay-chart/', '/note-to-frequency-chart/',
       '/bpm-to-hz-lfo-calculator/', '/tempo-map-calculator/', '/vinyl-pitch-rpm-calculator/',
       '/tap-tempo/', '/dj-transition-planner/', '/sample-pack-naming-validator/',
       '/bpm-to-ms-delay-calculator/', '/camelot-wheel-key-chart/', '/daw-bpm-batch-rename-guide/',
