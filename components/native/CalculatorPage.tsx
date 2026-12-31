@@ -6,8 +6,12 @@ import MusicCalculator from './MusicCalculator'
 import DelayStudio from './DelayStudio'
 import Studio from './Studio'
 import {DelayChart, KeyChart, NamePreview} from './MixTools'
+import {PitchShift, PulseCheck, LoopSamples} from './LoopTools'
 
 const mixTools: Partial<Record<string, typeof DelayChart>> = {
+ '/pitch-shift-bpm-calculator/': PitchShift,
+ '/half-time-double-time-bpm/': PulseCheck,
+ '/loop-length-samples-calculator/': LoopSamples,
  '/bpm-to-ms-delay-calculator/': DelayChart,
  '/camelot-wheel-key-chart/': KeyChart,
  '/daw-bpm-batch-rename-guide/': NamePreview,
@@ -15,8 +19,11 @@ const mixTools: Partial<Record<string, typeof DelayChart>> = {
 
 const groups: [string,[string,string,string][]][] = [
  ['Practice rhythm',[
+ ['/half-time-double-time-bpm/','Check a BPM tag','Compare half and double tempo by genre'],
  ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
  ['Convert recording time',[
+ ['/pitch-shift-bpm-calculator/','Pitch shift to BPM','Convert cents, semitones and stretch'],
+ ['/loop-length-samples-calculator/','Loop length in samples','Find the nearest frame for a bar line'],
  ['/bpm-to-ms-delay-calculator/','Delay chart by genre','Compare note lengths and pre-delay'],
  ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[

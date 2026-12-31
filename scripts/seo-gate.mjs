@@ -201,7 +201,10 @@ async function run() {
       await res.body?.cancel()
     }
     const headings = new Map()
-    const tools = ['/bpm-to-ms-delay-calculator/', '/camelot-wheel-key-chart/', '/daw-bpm-batch-rename-guide/']
+    const tools = [
+      '/bpm-to-ms-delay-calculator/', '/camelot-wheel-key-chart/', '/daw-bpm-batch-rename-guide/',
+      '/pitch-shift-bpm-calculator/', '/half-time-double-time-bpm/', '/loop-length-samples-calculator/',
+    ]
     for (const route of allRoutes) {
       try {
         const html = await (await get(route.path, 200, 'text/html')).text()

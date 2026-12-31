@@ -1,0 +1,13 @@
+{
+  "title":"Pitch Shift to BPM Calculator: Semitones & Cents | LoopBatch",
+  "description":"Convert a pitch shift to BPM, playback speed and time stretch, or enter a target tempo to find the semitones and cents for resampling.",
+  "h1":"Pitch shift to BPM calculator",
+  "heroText":"Use this for a sampler in repitch mode or a deck with key lock off. The calculator works with numbers only. It does not change your audio.",
+  "ctas":[],
+  "sections":[
+    {"id":"repitch","title":"How far does a 120 BPM loop move up two semitones?","body":"Set the original tempo to 120 and enter 2 semitones, or 200 total cents. The new tempo is about 134.70 BPM. A sampler with separate coarse and fine controls adds them: +2 semitones and −15 cents means 185 total cents."},
+    {"id":"ratio","title":"Which percentage does the editor need?","body":"Playback speed is target BPM divided by original BPM, multiplied by 100. Duration uses the inverse ratio. Going from 100 to 125 BPM means 125% speed but 80% length. A two-second slice now lasts 1.6 seconds."},
+    {"id":"lock","title":"When to ignore the pitch result","body":"Each octave doubles the playback rate, so the rate multiplier is 2 raised to the power of semitones divided by 12. To reverse it, multiply the base-2 logarithm of the rate by 12. With pitch preservation enabled, use the duration result and leave the pitch control alone."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Pitch Shift to BPM Calculator","url":"https://audiobpmcalculator.com/pitch-shift-bpm-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

@@ -9,4 +9,9 @@
 .mix-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
 .inside .mix-sheet :is(th,td) { padding:.55rem .35rem; text-align:right; font-size:clamp(.8rem,2vw,1rem); overflow-wrap:anywhere }
 .mix-sheet caption { text-align:left; padding-bottom:.5rem }
+.loop-fields { align-items:end }
+.loop-fields label { min-width:0 }
+.loop-fields label:last-child:nth-child(odd) { grid-column:1/-1 }
+.pulse-options { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media(max-width:560px){.pulse-options,.loop-fields { grid-template-columns:minmax(0,1fr) }}
 @media(max-width:480px){.inside .mix-sheet {padding:.65rem}.mix-sheet button{font-size:.875rem;padding:.35rem}.inside .mix-sheet :is(th,td){padding:.5rem .14rem}}
