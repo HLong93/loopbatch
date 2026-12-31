@@ -6,12 +6,13 @@
 
 - [Audio BPM calculator](https://audiobpmcalculator.com/): Select a loop, check confidence and listen for a half-time or double-time reading before choosing a filename.
 - [BPM and key detector](https://audiobpmcalculator.com/bpm-key-detector/): Estimate tempo and key for one loop for free. Check the result by ear.
-- [Tap tempo](https://audiobpmcalculator.com/tap-tempo/): Tap along when the pulse is clearer to a listener than to the detector.
+- [Tap tempo](https://audiobpmcalculator.com/tap-tempo/): Tap or press Space to compare BPM, stability, half and double tempo, and quarter-note delay times.
 - [BPM to milliseconds](https://audiobpmcalculator.com/bpm-to-ms/): For positive BPM, a quarter note lasts 60,000 / BPM milliseconds. At 120 BPM that is 500 ms; an eighth note is 250 ms and a dotted eighth is 375 ms.
 - [Methodology](https://audiobpmcalculator.com/methodology/): Distinguish signal estimates from timing conversions.
 
 ## Plan a mix
 
+- [DJ transition planner](https://audiobpmcalculator.com/dj-transition-planner/): Match two decks by BPM, check Camelot compatibility with key lock on and plan the tempo change.
 - [Pitch shift to BPM calculator](https://audiobpmcalculator.com/pitch-shift-bpm-calculator/): Convert semitones or cents to tempo, playback speed and duration percentage in either direction.
 - [Half-time and double-time BPM tag checker](https://audiobpmcalculator.com/half-time-double-time-bpm/): Compare tempo candidates with genre ranges and bar lengths.
 - [Loop length in samples calculator](https://audiobpmcalculator.com/loop-length-samples-calculator/): Convert bars, beats, seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz.
@@ -22,6 +23,7 @@
 
 ## Prepare a sample pack
 
+- [Sample pack naming validator](https://audiobpmcalculator.com/sample-pack-naming-validator/): Paste filenames to preview BPM and key tag styles for Ableton Live, FL Studio and Rekordbox without opening audio.
 - [Sample Pack Validator](https://audiobpmcalculator.com/sample-pack-validator/): Check up to 500 filenames for free. This checks names, not the sound or accuracy of a BPM tag.
 - [Batch Rename](https://audiobpmcalculator.com/batch/): Review edits before downloading a ZIP. Free export renames up to three loops per batch with BPM only.
 - [Pricing](https://audiobpmcalculator.com/pricing/): Pro costs US$4.99 once, with no subscription. Each batch supports up to 50 loops and 64 MB total, editable key and Camelot tags, and a mapping.csv manifest.

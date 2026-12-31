@@ -1,0 +1,13 @@
+{
+  "title":"DJ Transition Planner: BPM, Pitch & Camelot Keys | LoopBatch",
+  "description":"Enter two tracks’ BPM and Camelot keys to calculate pitch fader changes, check harmonic compatibility and plan a lift or cooldown in your DJ set.",
+  "h1":"DJ transition planner",
+  "heroText":"Track A is playing. Cue Track B at the suggested pitch, align the downbeats and listen in headphones before opening the channel. The key comparison assumes key lock is on.",
+  "ctas":[],
+  "sections":[
+    {"id":"pitch","title":"How do I mix 120 BPM into 126 BPM?","body":"Keep A at 120 and slow B from 126 to 120. The incoming pitch setting is (120 ÷ 126 − 1) × 100 = −4.76%. Alternatively, speed A up by 5% to meet B at 126. Choose one move, not both."},
+    {"id":"keys","title":"Can I blend 8A with 9A?","body":"They are neighbors on the Camelot wheel. Try the same code, a step either way on the same ring (including 12 to 1), or the same number on the other ring, such as 8A to 8B. These are starting points. If the vocals clash, shorten the overlap. With key lock off, changing speed also changes pitch."},
+    {"id":"energy","title":"Where should the tempo change happen?","body":"For a lift, let the faster track return to its native speed over a phrase after the outgoing bass drops out. For a cooldown, ride the tempo down during a sparse section. The direction comes from the original BPMs; the arrangement and crowd response matter more than the number."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"DJ Transition Planner","url":"https://audiobpmcalculator.com/dj-transition-planner/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

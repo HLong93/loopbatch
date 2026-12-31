@@ -64,7 +64,9 @@ function parseKey(token: string) {
   return { kind: 'note', value: keys.find(key => key.root === root && key.m === minor)!.camelot }
 }
 
-function parse(original: string, row: number, requireKey: boolean): AuditRow {
+export type NamingStyle = 'Live' | 'FL' | 'Rekordbox'
+
+function parse(original: string, row: number, requireKey: boolean, style?: NamingStyle): AuditRow {
   const result: AuditRow = { original, row, bpm: null, key: null, camelot: null, openKey: null, issues: [], suggested: null, group: null }
   function flag(issue: Issue) {
     if (!result.issues.includes(issue)) result.issues.push(issue)
@@ -135,7 +137,10 @@ function parse(original: string, row: number, requireKey: boolean): AuditRow {
     base = '_' + base
     flag('device_escaped')
   }
-  const proposed = [base, `${result.bpm}BPM`, result.camelot, result.key].filter(Boolean).join('_')
+  // Apply the selected tag order before checking length and resolving filename collisions.
+  const tags = style === 'Live' ? [result.key] : style === 'FL' ? [result.key, result.camelot]
+    : style === 'Rekordbox' ? [result.camelot] : [result.camelot, result.key]
+  const proposed = [base, `${result.bpm}BPM`, ...tags].filter(Boolean).join('_')
   if ([...proposed].length > 54) flag('too_long')
   if (severity(result) !== 'error') result.suggested = `${proposed}.${ext}`
   return result
@@ -203,16 +208,23 @@ function resolveCollisions(rows: AuditRow[]) {
   return groups.size
 }
 
-export function audit(names: string[], requireKey = true) {
+export function audit(names: string[], requireKey = true, style?: NamingStyle) {
   const rows: AuditRow[] = []
   for (const [i, original] of names.entries()) {
     if (!original.trim()) continue
     if (rows.length === maxNames) throw new RangeError('batch_size')
-    rows.push(parse(original, i + 1, requireKey))
+    rows.push(parse(original, i + 1, requireKey, style))
   }
   const counts = { pass: 0, warn: 0, error: 0, collisionGroups: resolveCollisions(rows) }
   for (const row of rows) counts[severity(row)]++
   return { rows, counts }
+}
+
+export function previewNames(text: string, style: NamingStyle) {
+  if (text.length > maxInputLength) return null
+  const names = text.split(/\r\n?|\n/)
+  if (names.filter(name => name.trim()).length > maxNames) return null
+  return audit(names, true, style)
 }
 
 export function auditCsv(rows: AuditRow[]) {

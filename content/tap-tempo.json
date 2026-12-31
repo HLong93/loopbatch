@@ -2,7 +2,7 @@
   "title": "Tap Tempo BPM Counter | LoopBatch",
   "description": "Use a free BPM calculator by tapping the beat or pressing Space. Check your timing, switch between half and double time and copy the BPM without a microphone.",
   "h1": "Tap Tempo",
-  "heroText": "Tap along with the beat to find the BPM of a song. Four to eight steady taps give a useful starting point.",
+  "heroText": "Tap along with the beat to find the BPM of a song. After four taps, check stability and compare the half, original and double BPM readings. Each shows the quarter-note delay in milliseconds.",
   "ctas": [],
   "sections": [],
   "faq": [
@@ -21,7 +21,8 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
+    "url": "https://audiobpmcalculator.com/tap-tempo/",
     "name": "Tap Tempo",
     "description": "Use a free BPM calculator by tapping the beat or pressing Space. Check your timing, switch between half and double time and copy the BPM without a microphone.",
     "applicationCategory": "MultimediaApplication",
