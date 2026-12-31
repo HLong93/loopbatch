@@ -393,6 +393,16 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {isHome && typeof config.googleSiteVerification === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(config.googleSiteVerification)
           ? <meta name="google-site-verification" content={config.googleSiteVerification} />
           : null}
+        {!preview && typeof config.analyticsTags?.ga4 === "string" && /^G-[A-Z0-9]+$/.test(config.analyticsTags.ga4)
+          ? (
+            <template
+              id="analytics-google-tag"
+              dangerouslySetInnerHTML={{
+                __html: `<script async src="https://www.googletagmanager.com/gtag/js?id=${config.analyticsTags.ga4}"></script>`,
+              }}
+            />
+          )
+          : null}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
         <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />
