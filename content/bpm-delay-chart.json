@@ -1,0 +1,12 @@
+{
+  "title":"BPM Delay Chart: 60–200 BPM in Milliseconds | LoopBatch",
+  "description":"Look up straight, dotted and triplet delay times in ms for every whole BPM from 60 to 200. Filter by tempo range and choose whole notes through 1/64.",
+  "h1":"BPM delay chart: 60–200 BPM",
+  "heroText":"Set both tempo fields to the same BPM for a single row, or compare a range before choosing a delay pedal setting. Each column gives the time between repeats in milliseconds.",
+  "ctas":[],
+  "sections":[
+    {"id":"beat","title":"How do I set a dotted eighth delay at 120 BPM?","body":"Choose 1/8 and read across the 120 BPM row. A straight eighth takes 250 ms. The dotted repeat lands at 375 ms, halfway between the eighth and the next quarter note. Enter 375 ms with tempo sync off. If your plug-in is already synced, select a dotted eighth instead."},
+    {"id":"formula","title":"How are triplets and other note lengths calculated?","body":"The chart counts a quarter note as one beat. Divide 60,000 by BPM for one beat in milliseconds. Multiply by four for a whole note or divide by four for a sixteenth. A dotted note lasts 1.5 times as long as its straight value. A triplet lasts two thirds as long, so three triplet eighths fit in one beat."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"BPM Delay Chart","url":"https://audiobpmcalculator.com/bpm-delay-chart/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

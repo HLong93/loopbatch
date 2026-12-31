@@ -80,7 +80,8 @@ test('text preview handles mixed line endings, blank lines and oversized lists w
   assert.equal(pack.previewNames('Kick.wav\n'.repeat(500),'Live').rows.length,500)
 })
 
-for (const slug of ['tap-tempo','dj-transition-planner','sample-pack-naming-validator']) {
+for (const slug of ['tap-tempo','dj-transition-planner','sample-pack-naming-validator',
+  'audio-file-size-calculator','bpm-delay-chart','note-to-frequency-chart']) {
   test(`${slug} has one indexed canonical, matching WebApplication and discoverable guide URL`, () => {
     const path = `/${slug}/`
     const routes = config.routes.filter(r => r.path === path)

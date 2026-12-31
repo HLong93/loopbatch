@@ -15,6 +15,11 @@
 .mix-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
 .inside .mix-sheet :is(th,td) { padding:.55rem .35rem; text-align:right; font-size:clamp(.8rem,2vw,1rem); overflow-wrap:anywhere }
 .mix-sheet caption { text-align:left; padding-bottom:.5rem }
+.reference-scroll { max-height:26rem; overflow:auto; scroll-padding-top:3rem }
+.inside .reference-scroll table { overflow:visible; min-width:18rem }
+.reference-scroll thead th { position:sticky; top:0; background:var(--background); border-bottom:1px solid var(--line) }
+.reference-scroll tr[aria-current=true] > * { background:var(--accent-soft); font-weight:700 }
+.inside .reference-scroll th:first-child { text-align:left }
 .loop-fields { align-items:end }
 .loop-fields label { min-width:0 }
 .loop-fields label:last-child:nth-child(odd) { grid-column:1/-1 }

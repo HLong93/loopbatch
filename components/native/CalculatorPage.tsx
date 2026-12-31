@@ -1,4 +1,5 @@
 import {Copy} from './Copy'
+import {BpmChart, FileSize, FrequencyChart} from './ReferenceTools'
 import {LfoGrid, TempoMap, VinylPitch} from './SynthTools'
 import {Section,Faq} from '../Layout'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
@@ -11,6 +12,9 @@ import {PitchShift, PulseCheck, LoopSamples} from './LoopTools'
 import {TransitionPlanner, NamingValidator} from './DjTools'
 
 const mixTools: Partial<Record<string, typeof DelayChart>> = {
+ '/audio-file-size-calculator/': FileSize,
+ '/bpm-delay-chart/': BpmChart,
+ '/note-to-frequency-chart/': FrequencyChart,
  '/bpm-to-hz-lfo-calculator/': LfoGrid,
  '/tempo-map-calculator/': TempoMap,
  '/vinyl-pitch-rpm-calculator/': VinylPitch,
@@ -30,6 +34,8 @@ const groups: [string,[string,string,string][]][] = [
  ['/half-time-double-time-bpm/','Check a BPM tag','Compare half and double tempo by genre'],
  ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
  ['Convert recording time',[
+ ['/bpm-delay-chart/','BPM delay chart','Compare straight, dotted and triplet times at 60–200 BPM'],
+ ['/note-to-frequency-chart/','Note to frequency chart','Tune an 808 or find the nearest note in Hz'],
  ['/bpm-to-hz-lfo-calculator/','BPM to LFO Hz','Sync modulation and reverb tails'],
  ['/tempo-map-calculator/','Tempo map calculator','Build a cue sheet from bars and tempo changes'],
  ['/vinyl-pitch-rpm-calculator/','Vinyl pitch and RPM','Match BPM and semitones on a turntable'],
@@ -38,6 +44,7 @@ const groups: [string,[string,string,string][]][] = [
  ['/bpm-to-ms-delay-calculator/','Delay chart by genre','Compare note lengths and pre-delay'],
  ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
+ ['/audio-file-size-calculator/','Audio file size calculator','Convert recording time to MB or GB and back'],
  ['/camelot-wheel-key-chart/','Camelot key chart','Audition compatible keys'],
  ['/daw-bpm-batch-rename-guide/','DAW naming guide','Preview three folder conventions'],
  ['/bpm-key-detector/','BPM & Key Detector','Check tempo and Camelot code'],
