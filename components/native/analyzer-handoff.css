@@ -1,0 +1,68 @@
+/* Post-confirmation free batch continuation on English homepage Analyzer (HLO-771).
+   Scoped strictly to .confirm-batch-* inside .reading-preview so Copy & Download stay primary. */
+.reading-preview:not(.det-controls .reading-preview) > .confirm-batch-handoff {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  min-width: 0;
+}
+
+.ss-tool .confirm-batch-handoff a.confirm-batch-link {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--accent-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 140, 90, 0.52);
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.ss-tool .confirm-batch-handoff a.confirm-batch-link:hover {
+  color: #ffb08a;
+  text-decoration-color: currentColor;
+}
+
+.ss-tool .confirm-batch-handoff a.confirm-batch-link:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  color: #ffb08a;
+  text-decoration-color: currentColor;
+}
+
+.confirm-batch-note {
+  margin: 0;
+  color: #aeb5c4;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .reading-preview:not(.det-controls .reading-preview) > .confirm-batch-handoff {
+    grid-column: 1;
+    grid-row: 4;
+    gap: 3px;
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+
+  .ss-tool .confirm-batch-handoff a.confirm-batch-link {
+    padding-block: 4px;
+    font-size: 0.85rem;
+  }
+
+  .confirm-batch-note {
+    font-size: 0.78rem;
+  }
+}
