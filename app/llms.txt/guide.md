@@ -1,0 +1,39 @@
+# LoopBatch
+
+> LoopBatch estimates tempo and musical key from WAV, MP3 and M4A loops in the browser. It can rename copies without altering the audio. A detected BPM is an estimate, not a verified beat grid.
+
+## Measure a loop
+
+- [Audio BPM calculator](https://audiobpmcalculator.com/): Select a loop, check confidence and listen for a half-time or double-time reading before choosing a filename.
+- [BPM and key detector](https://audiobpmcalculator.com/bpm-key-detector/): Estimate tempo and key for one loop for free. Check the result by ear.
+- [Tap tempo](https://audiobpmcalculator.com/tap-tempo/): Tap along when the pulse is clearer to a listener than to the detector.
+- [BPM to milliseconds](https://audiobpmcalculator.com/bpm-to-ms/): For positive BPM, a quarter note lasts 60,000 / BPM milliseconds. At 120 BPM that is 500 ms; an eighth note is 250 ms and a dotted eighth is 375 ms.
+- [Methodology](https://audiobpmcalculator.com/methodology/): Distinguish signal estimates from timing conversions.
+
+## Plan a mix
+
+- [BPM to ms delay calculator](https://audiobpmcalculator.com/bpm-to-ms-delay-calculator/): Compare delay times and reverb pre-delay across genre presets.
+- [Camelot wheel key chart](https://audiobpmcalculator.com/camelot-wheel-key-chart/): Find neighboring keys and relative major or minor pairs to audition.
+- [DAW batch rename guide](https://audiobpmcalculator.com/daw-bpm-batch-rename-guide/): Preview filename conventions before renaming loops.
+
+## Prepare a sample pack
+
+- [Sample Pack Validator](https://audiobpmcalculator.com/sample-pack-validator/): Check up to 500 filenames for free. This checks names, not the sound or accuracy of a BPM tag.
+- [Batch Rename](https://audiobpmcalculator.com/batch/): Review edits before downloading a ZIP. Free export renames up to three loops per batch with BPM only.
+- [Pricing](https://audiobpmcalculator.com/pricing/): Pro costs US$4.99 once, with no subscription. Each batch supports up to 50 loops and 64 MB total, editable key and Camelot tags, and a mapping.csv manifest.
+- [Privacy](https://audiobpmcalculator.com/privacy/): Audio analysis and ZIP creation run on the device without uploading recordings. Account, checkout and optional analytics requests are separate from audio processing.
+
+## More tools and guides
+
+- [Loop length calculator](https://audiobpmcalculator.com/loop-length-calculator/): Convert bars to seconds or estimate BPM from duration.
+- [Tempo change calculator](https://audiobpmcalculator.com/tempo-change-calculator/): Compare duration and pitch after a speed change.
+- [Samples to milliseconds](https://audiobpmcalculator.com/samples-to-ms/): Convert sample offsets at a chosen sample rate.
+- [Metronome](https://audiobpmcalculator.com/metronome/): Practice with a click.
+- [Swing calculator](https://audiobpmcalculator.com/swing-calculator/): Calculate offbeat timing.
+- [Half-time and double-time](https://audiobpmcalculator.com/half-time-double-time/): Compare alternate tempo readings.
+- [Sample name generator](https://audiobpmcalculator.com/sample-name-generator/): Preview a filename with tempo and key.
+- [Ableton clip BPM](https://audiobpmcalculator.com/guides/ableton-original-clip-bpm/): Check the original tempo of a clip.
+- [LoopBatch vs Mixed In Key](https://audiobpmcalculator.com/vs-mixed-in-key/): Compare workflows.
+- [Help](https://audiobpmcalculator.com/help/): Troubleshoot analysis and export.
+- [LoopBatch for beatmakers](https://audiobpmcalculator.com/for-beatmakers/): Organize loops for a session.
+- [Invoice help](https://audiobpmcalculator.com/invoice/): Find purchase documentation.
