@@ -1,0 +1,12 @@
+{
+  "title":"Tempo Map Calculator: Bars to Cue Sheet & Duration | LoopBatch",
+  "description":"Enter bars, meter and BPM for each section of a score or song. Calculate total duration and build a cue sheet with start and end times to the millisecond.",
+  "h1":"Tempo map calculator and cue sheet",
+  "heroText":"Add sections in playback order. Use quarter-note BPM and start a new section at each tempo or meter change. The first downbeat is at zero.",
+  "ctas":[],
+  "sections":[
+    {"id":"duration","title":"How long is a song with two tempos?","body":"Multiply bars by beats per bar and by 60, then divide by BPM. Eight bars of 4/4 at 120 BPM take 16 seconds. Sixteen more at 100 BPM add 38.4 seconds, so the next cue starts at 00:54.400."},
+    {"id":"ramps","title":"Can I time a continuous tempo ramp?","body":"Each section holds a fixed tempo until the next downbeat. Approximate a ramp with short sections or use your DAW for a continuous curve. Cue times accumulate before rounding to milliseconds. Add count-ins separately and allow room for effect tails after the last bar."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Tempo Map Calculator","url":"https://audiobpmcalculator.com/tempo-map-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

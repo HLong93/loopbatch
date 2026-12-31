@@ -341,6 +341,24 @@
       "lastModified": "2027-01-01"
     },
     {
+      "path": "/bpm-to-hz-lfo-calculator/", "canonical": "/bpm-to-hz-lfo-calculator/", "contentKey": "bpm-to-hz-lfo-calculator",
+      "title": "BPM to Hz: LFO Rate & Reverb Timing Calculator | LoopBatch",
+      "description": "Convert BPM to LFO frequency in Hz for straight, dotted and triplet notes. Choose a pre-delay and read the remaining reverb decay time in milliseconds.",
+      "navLabel": "BPM to LFO Hz", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/tempo-map-calculator/", "canonical": "/tempo-map-calculator/", "contentKey": "tempo-map-calculator",
+      "title": "Tempo Map Calculator: Bars to Cue Sheet & Duration | LoopBatch",
+      "description": "Enter bars, meter and BPM for each section of a score or song. Calculate total duration and build a cue sheet with start and end times to the millisecond.",
+      "navLabel": "Tempo map calculator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/vinyl-pitch-rpm-calculator/", "canonical": "/vinyl-pitch-rpm-calculator/", "contentKey": "vinyl-pitch-rpm-calculator",
+      "title": "Vinyl Pitch Calculator: RPM, BPM & Semitones | LoopBatch",
+      "description": "Switch between 33⅓ and 45 RPM, adjust a turntable pitch fader or solve for a target BPM or semitone shift. Check ±8%, ±16% and ±50% ranges.",
+      "navLabel": "Vinyl pitch calculator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
       "path": "/dj-transition-planner/",
       "canonical": "/dj-transition-planner/",
       "contentKey": "dj-transition-planner",
@@ -1255,6 +1273,9 @@
     {
       "title": "Loops",
       "links": [
+        {"label":"BPM to LFO Hz", "href":"/bpm-to-hz-lfo-calculator/"},
+        {"label":"Tempo map calculator", "href":"/tempo-map-calculator/"},
+        {"label":"Vinyl pitch calculator", "href":"/vinyl-pitch-rpm-calculator/"},
         {
           "label": "BPM Calculator",
           "href": "/"

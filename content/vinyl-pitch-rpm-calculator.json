@@ -1,0 +1,12 @@
+{
+  "title":"Vinyl Pitch Calculator: RPM, BPM & Semitones | LoopBatch",
+  "description":"Switch between 33⅓ and 45 RPM, adjust a turntable pitch fader or solve for a target BPM or semitone shift. Check ±8%, ±16% and ±50% ranges.",
+  "h1":"Vinyl pitch and RPM calculator",
+  "heroText":"Enter the BPM at the speed printed on the record. Choose the platter speed, then move the fader or select a target BPM or pitch shift to find the required setting.",
+  "ctas":[],
+  "sections":[
+    {"id":"speed","title":"What happens when I play a 33⅓ record at 45?","body":"At zero pitch the ratio is 45 ÷ (100/3) = 1.35. A 100 BPM break plays at 135 BPM. Moving the fader to −8% multiplies that by 0.92, giving 124.2 BPM. The fader acts on the selected platter speed."},
+    {"id":"shift","title":"How much pitch gives one semitone?","body":"At matching RPM, raising the pitch by one semitone takes about +5.946%. The change in semitones is 12 times the base-2 logarithm of the speed ratio. This assumes normal vinyl playback without key lock. An out-of-range result shows the required setting rather than clipping it to your deck’s limit."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Vinyl Pitch and RPM Calculator","url":"https://audiobpmcalculator.com/vinyl-pitch-rpm-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

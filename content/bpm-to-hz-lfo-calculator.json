@@ -1,0 +1,12 @@
+{
+  "title":"BPM to Hz: LFO Rate & Reverb Timing Calculator | LoopBatch",
+  "description":"Convert BPM to LFO frequency in Hz for straight, dotted and triplet notes. Choose a pre-delay and read the remaining reverb decay time in milliseconds.",
+  "h1":"BPM to Hz: LFO and reverb calculator",
+  "heroText":"For a synth without tempo sync, set the rate in Hz. For a reverb, choose a row for the end of the tail and enter the two times in milliseconds.",
+  "ctas":[],
+  "sections":[
+    {"id":"cycle","title":"What LFO rate matches 120 BPM?","body":"A quarter note lasts 60 ÷ 120 = 0.5 seconds. One cycle every half second means 2 Hz. For a slower filter sweep over two bars of 4/4, divide 2 by eight to get 0.25 Hz."},
+    {"id":"tail","title":"How do I leave room for the next hit?","body":"At 120 BPM a 1/64 pre-delay takes 31.25 ms. Subtract it from a 500 ms quarter note for 468.75 ms of decay. A dash means the pre-delay alone fills the interval. Reverbs often measure decay as a 60 dB drop, so listen for overlap rather than expecting a hard cutoff."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"BPM to Hz LFO Calculator","url":"https://audiobpmcalculator.com/bpm-to-hz-lfo-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

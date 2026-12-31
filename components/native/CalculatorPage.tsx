@@ -1,4 +1,5 @@
 import {Copy} from './Copy'
+import {LfoGrid, TempoMap, VinylPitch} from './SynthTools'
 import {Section,Faq} from '../Layout'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
 import type {NativeRouteProps} from './registry'
@@ -10,6 +11,9 @@ import {PitchShift, PulseCheck, LoopSamples} from './LoopTools'
 import {TransitionPlanner, NamingValidator} from './DjTools'
 
 const mixTools: Partial<Record<string, typeof DelayChart>> = {
+ '/bpm-to-hz-lfo-calculator/': LfoGrid,
+ '/tempo-map-calculator/': TempoMap,
+ '/vinyl-pitch-rpm-calculator/': VinylPitch,
  '/dj-transition-planner/': TransitionPlanner,
  '/sample-pack-naming-validator/': NamingValidator,
  '/pitch-shift-bpm-calculator/': PitchShift,
@@ -26,6 +30,9 @@ const groups: [string,[string,string,string][]][] = [
  ['/half-time-double-time-bpm/','Check a BPM tag','Compare half and double tempo by genre'],
  ['/tap-tempo/','Tap tempo','Find the beat by ear'],['/metronome/','Online metronome','Practice with a click'],['/swing-calculator/','Swing calculator','Place the offbeat'],['/half-time-double-time/','Half-time and double-time','Compare 70 and 140 BPM']]],
  ['Convert recording time',[
+ ['/bpm-to-hz-lfo-calculator/','BPM to LFO Hz','Sync modulation and reverb tails'],
+ ['/tempo-map-calculator/','Tempo map calculator','Build a cue sheet from bars and tempo changes'],
+ ['/vinyl-pitch-rpm-calculator/','Vinyl pitch and RPM','Match BPM and semitones on a turntable'],
  ['/pitch-shift-bpm-calculator/','Pitch shift to BPM','Convert cents, semitones and stretch'],
  ['/loop-length-samples-calculator/','Loop length in samples','Find the nearest frame for a bar line'],
  ['/bpm-to-ms-delay-calculator/','Delay chart by genre','Compare note lengths and pre-delay'],
