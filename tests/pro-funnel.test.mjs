@@ -9,6 +9,7 @@ import {
   makeProAnchorFunnel,
   makeProTracker,
   resolveBatchEntrySource,
+  shouldActivateProAnchor,
   watchProOffer,
   watchProVisibility,
 } from '../lib/pro-funnel.ts'
@@ -35,6 +36,30 @@ test('resolveBatchEntrySource distinguishes pricing referral, direct #pro anchor
   assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, `${origin}/`), 'direct_anchor')
   assert.equal(resolveBatchEntrySource({origin, hash: '#pro'}, 'https://other.invalid/pricing/'), 'direct_anchor')
   assert.equal(resolveBatchEntrySource({origin, hash: ''}, ''), 'direct_batch')
+})
+
+test('HLO-706 P1-02 shouldActivateProAnchor blocks passive async focus steal while allowing explicit activation', () => {
+  const body = {id: 'body'}
+  const html = {id: 'html'}
+  const jumpBtn = {id: 'jump-btn'}
+  const chooseBtn = {id: 'choose-btn'}
+  const heading = {id: 'batch-pro-heading'}
+  const card = {contains: el => el === heading}
+
+  // Passive arrival / async load: allowed only when focus is neutral or already inside #pro.
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: null, body, documentElement: html, card}), true)
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: body, body, documentElement: html, card}), true)
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: html, body, documentElement: html, card}), true)
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: heading, body, documentElement: html, card}), true)
+
+  // Passive arrival / async load: MUST NOT steal focus when user already focused another control.
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: chooseBtn, body, documentElement: html, card}), false)
+  assert.equal(shouldActivateProAnchor({mode: 'passive', activeElement: jumpBtn, body, documentElement: html, card}), false)
+
+  // Explicit user activation (click/tap/Enter on Jump to Pro or collapsed Review Pro): MUST scroll & focus #pro.
+  assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: jumpBtn, body, documentElement: html, card}), true)
+  assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: chooseBtn, body, documentElement: html, card}), true)
+  assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: body, body, documentElement: html, card}), true)
 })
 
 test('Pro anchor funnel separates offer_open, paywall_shown, and cta_click with fast-click backfill and dedupe', () => {

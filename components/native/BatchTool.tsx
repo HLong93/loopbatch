@@ -10,7 +10,7 @@ import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
 import {download,preview,testLoop} from '@/lib/batch'
 import {assessBatchAttempt,describeFreeLimitNotice,type BatchLimitAssessment} from '@/lib/batch-offer'
-import {resolveBatchEntrySource,type ProEntrySource} from '@/lib/pro-funnel'
+import {resolveBatchEntrySource,type ProAnchorMode,type ProEntrySource} from '@/lib/pro-funnel'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -194,7 +194,7 @@ export default function BatchTool(){
  }
  const [over,setOver]=useState(false)
  const [proTarget,setProTarget]=useState(false)
- const [anchorSeq,setAnchorSeq]=useState(0)
+ const [proAnchor,setProAnchor]=useState<{seq:number;mode:ProAnchorMode}>({seq:0,mode:'passive'})
  const [proCollapsed,setProCollapsed]=useState(false)
  const [entrySource,setEntrySource]=useState<ProEntrySource>('direct_batch')
  const dropRef=useRef<HTMLDivElement>(null)
@@ -205,13 +205,13 @@ export default function BatchTool(){
   if(initialHash){
    setProTarget(true)
    setProCollapsed(false)
-   setAnchorSeq(1)
+   setProAnchor({seq:1,mode:'passive'})
   }
   const onHashChange=()=>{
    if(location.hash==='#pro'){
     setProTarget(true)
     setProCollapsed(false)
-    setAnchorSeq(seq=>seq+1)
+    setProAnchor(prev=>({seq:prev.seq+1,mode:'passive'}))
    }else{
     setProTarget(false)
    }
@@ -235,9 +235,10 @@ export default function BatchTool(){
   })
  }
  function handleExpandPro(){
+  const explicit=billing.loaded&&!pro&&!billing.returning
   setProCollapsed(false)
   setProTarget(true)
-  setAnchorSeq(seq=>seq+1)
+  setProAnchor(prev=>({seq:prev.seq+1,mode:explicit?'explicit':'passive'}))
   if(location.hash!=='#pro'){
    history.replaceState(history.state,'',location.pathname+location.search+'#pro')
   }
@@ -347,7 +348,8 @@ export default function BatchTool(){
    limitAttempt={drawer?limitAttempt:null}
    exported={exported}
    proTarget={proTarget}
-   anchorSeq={anchorSeq}
+   anchorSeq={proAnchor.seq}
+   anchorMode={proAnchor.mode}
    collapsed={proCollapsed}
    entrySource={entrySource}
    onDismissFree={handleDismissFree}

@@ -6,7 +6,9 @@ import {
   PRO_ANCHOR_VARIANT,
   PRO_OFFER_ID,
   makeProAnchorFunnel,
+  shouldActivateProAnchor,
   watchProVisibility,
+  type ProAnchorMode,
   type ProEntrySource,
 } from '@/lib/pro-funnel'
 import {describeBatchProOffer, type BatchLimitAssessment} from '@/lib/batch-offer'
@@ -154,6 +156,7 @@ export type BatchProProps = {
   exported?: boolean
   proTarget?: boolean
   anchorSeq?: number
+  anchorMode?: ProAnchorMode
   collapsed?: boolean
   entrySource?: ProEntrySource
   onDismissFree?: () => void
@@ -167,6 +170,7 @@ export function BatchPro({
   exported = false,
   proTarget = false,
   anchorSeq = 0,
+  anchorMode = 'passive',
   collapsed = false,
   entrySource = 'direct_batch',
   onDismissFree,
@@ -184,6 +188,7 @@ export function BatchPro({
   const headingRef = useRef<HTMLHeadingElement>(null)
   const visibleCheckRef = useRef<() => boolean>(() => false)
   const focusedSeqRef = useRef(0)
+  const initialExplicitSeqRef = useRef(anchorMode === 'explicit' ? anchorSeq : 0)
   const [opening, setOpening] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
   const lock = useRef<number | undefined>(undefined)
@@ -207,20 +212,30 @@ export function BatchPro({
     }
   }, [available, demo, collapsed, funnel])
 
-  // Direct #pro arrival, reload, or in-page anchor jump: scroll & focus heading ONCE.
-  // Never pull focus back after user tabs away or interacts with free controls.
+  // Direct #pro arrival, reload, or explicit in-page Pro jump: scroll & focus heading ONCE.
+  // Passive/async arrivals never steal focus if the user already focused another control;
+  // explicit activations (e.g. clicking/tapping/Enter on "Jump to Pro" or "Review Pro")
+  // intentionally move focus to #batch-pro-heading and scroll #pro into view.
   useEffect(() => {
     if (!billing.loaded || !proTarget || collapsed || anchorSeq <= 0 || focusedSeqRef.current === anchorSeq) return
     const el = card.current
     const heading = headingRef.current
     if (!el || !heading) return
     focusedSeqRef.current = anchorSeq
-    const activeEl = document.activeElement
-    const focusBusyElsewhere = activeEl !== null && activeEl !== document.body &&
-      activeEl !== document.documentElement && !el.contains(activeEl)
-    if (focusBusyElsewhere) return
+    const effectiveMode: ProAnchorMode =
+      anchorMode === 'explicit' && anchorSeq !== initialExplicitSeqRef.current
+        ? 'explicit'
+        : 'passive'
+    if (!shouldActivateProAnchor({
+      mode: effectiveMode,
+      activeElement: document.activeElement,
+      body: document.body,
+      documentElement: document.documentElement,
+      card: el,
+    })) return
     heading.focus({preventScroll: true})
-    const scrollTarget = () => {
+    let lastTop = -1
+    const scrollTarget = (isRaf = false) => {
       const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0
       const cardRect = el.getBoundingClientRect()
       let top = Math.max(0, window.scrollY + cardRect.top - headerHeight - 16)
@@ -235,13 +250,15 @@ export function BatchPro({
           top += Math.min(needed, maxShift)
         }
       }
-      const instant = anchorSeq === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (isRaf && Math.abs(top - lastTop) < 1) return
+      lastTop = top
+      const instant = anchorSeq === 1 || effectiveMode === 'explicit' || matchMedia('(prefers-reduced-motion: reduce)').matches
       window.scrollTo({top, behavior: instant ? 'instant' : 'smooth'})
     }
-    scrollTarget()
-    const raf = window.requestAnimationFrame(scrollTarget)
+    scrollTarget(false)
+    const raf = window.requestAnimationFrame(() => scrollTarget(true))
     return () => window.cancelAnimationFrame(raf)
-  }, [billing.loaded, proTarget, collapsed, anchorSeq])
+  }, [billing.loaded, proTarget, collapsed, anchorSeq, anchorMode])
 
   function reset() {
     window.clearTimeout(lock.current)

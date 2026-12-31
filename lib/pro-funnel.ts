@@ -4,6 +4,7 @@
 export type Surface = 'page' | 'panel'
 export type ProSurface = 'pricing_pro' | 'batch_pro' | 'account_checkout'
 export type ProEntrySource = 'pricing_pro' | 'pricing_free' | 'direct_anchor' | 'direct_batch'
+export type ProAnchorMode = 'passive' | 'explicit'
 export type ProCheckoutErrorReason =
   | 'storage_blocked'
   | 'already_owned'
@@ -101,6 +102,19 @@ export function resolveBatchEntrySource(
   }
   if (fromPricing) return hash === '#pro' ? 'pricing_pro' : 'pricing_free'
   return hash === '#pro' ? 'direct_anchor' : 'direct_batch'
+}
+
+export function shouldActivateProAnchor(options: {
+  mode: ProAnchorMode
+  activeElement: Element | null
+  body: Element | null
+  documentElement: Element | null
+  card: Pick<Element, 'contains'>
+}): boolean {
+  if (options.mode === 'explicit') return true
+  const {activeElement, body, documentElement, card} = options
+  if (activeElement === null || activeElement === body || activeElement === documentElement) return true
+  return card.contains(activeElement)
 }
 
 export function elementVisibleRatio(el: HTMLElement, headerHeight = 0): number {
