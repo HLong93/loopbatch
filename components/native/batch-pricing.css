@@ -918,7 +918,7 @@ main#main.Pricing table.bp-spec-table tbody td:nth-child(3) {
   border-radius: 10px;
   background: #10141e;
   scroll-margin-top: 96px;
-  scroll-margin-block: 5.5rem;
+  scroll-margin-bottom: 5.5rem;
   overflow: hidden;
 }
 

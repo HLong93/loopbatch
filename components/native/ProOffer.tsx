@@ -6,6 +6,7 @@ import {
   PRO_ANCHOR_VARIANT,
   PRO_OFFER_ID,
   makeProAnchorFunnel,
+  planProAnchorScroll,
   shouldActivateProAnchor,
   watchProVisibility,
   type ProAnchorMode,
@@ -38,6 +39,20 @@ const proOfferTags = {
   'data-shipsite-moment': 'page',
   'data-shipsite-offer': PRO_OFFER_ID,
   'data-shipsite-variant': PRO_ANCHOR_VARIANT,
+}
+
+function measureFixedHeaderBottom(): number {
+  const header = document.querySelector('header')
+  if (!header) return 0
+  const rect = header.getBoundingClientRect()
+  if (rect.height <= 0 || rect.bottom <= 0) return 0
+  const position = typeof window.getComputedStyle === 'function'
+    ? window.getComputedStyle(header).position
+    : 'sticky'
+  if (position === 'fixed' || position === 'sticky') {
+    return rect.top <= 1 ? Math.max(0, rect.bottom) : 0
+  }
+  return 0
 }
 
 export function CheckIcon() {
@@ -216,6 +231,9 @@ export function BatchPro({
   // Passive/async arrivals never steal focus if the user already focused another control;
   // explicit activations (e.g. clicking/tapping/Enter on "Jump to Pro" or "Review Pro")
   // intentionally move focus to #batch-pro-heading and scroll #pro into view.
+  // Subsequent scroll alignment inspects actual viewport rects (header/heading/card/buy)
+  // rather than cached document offsets, overriding Chromium compositor scroll restoration
+  // and font-swap reflows without ever re-focusing or fighting user input.
   useEffect(() => {
     if (!billing.loaded || !proTarget || collapsed || anchorSeq <= 0 || focusedSeqRef.current === anchorSeq) return
     const el = card.current
@@ -233,32 +251,177 @@ export function BatchPro({
       documentElement: document.documentElement,
       card: el,
     })) return
+
     heading.focus({preventScroll: true})
-    let lastTop = -1
-    const scrollTarget = (isRaf = false) => {
-      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0
-      const cardRect = el.getBoundingClientRect()
-      let top = Math.max(0, window.scrollY + cardRect.top - headerHeight - 16)
-      const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
-      if (buyEl) {
-        const buyRect = buyEl.getBoundingClientRect()
-        const buyBottomAfterScroll = buyRect.bottom - (top - window.scrollY)
-        const margin = 16
-        if (buyBottomAfterScroll > window.innerHeight - margin) {
-          const needed = buyBottomAfterScroll - (window.innerHeight - margin)
-          const maxShift = Math.max(0, cardRect.height * 0.38)
-          top += Math.min(needed, maxShift)
-        }
-      }
-      if (isRaf && Math.abs(top - lastTop) < 1) return
-      lastTop = top
-      const instant = anchorSeq === 1 || effectiveMode === 'explicit' || matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({top, behavior: instant ? 'instant' : 'smooth'})
+
+    let cancelled = false
+    let rafId = 0
+    let followUpRafId = 0
+    let settleTimer: number | undefined
+    let windowEndTimer: number | undefined
+    let adjustments = 0
+    const MAX_ADJUSTMENTS = 10
+
+    const canAdjust = () => {
+      if (cancelled || !el.isConnected || !heading.isConnected) return false
+      return shouldActivateProAnchor({
+        mode: 'passive',
+        activeElement: document.activeElement,
+        body: document.body,
+        documentElement: document.documentElement,
+        card: el,
+      })
     }
-    scrollTarget(false)
-    const raf = window.requestAnimationFrame(() => scrollTarget(true))
-    return () => window.cancelAnimationFrame(raf)
+
+    const alignNow = (preferInstant: boolean, outOfFrameOnly = false) => {
+      if (!canAdjust() || adjustments >= MAX_ADJUSTMENTS) return false
+      const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
+      const headerBottom = measureFixedHeaderBottom()
+      const cardRect = el.getBoundingClientRect()
+      const headingRect = heading.getBoundingClientRect()
+      const buyRect = buyEl?.getBoundingClientRect() ?? null
+      const plan = planProAnchorScroll({
+        scrollY: window.scrollY,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        scrollHeight: document.documentElement.scrollHeight,
+        headerBottom,
+        cardRect,
+        headingRect,
+        buyRect,
+      })
+      const outOfFrame =
+        plan.headingOccludedTop ||
+        plan.headingOccludedBottom ||
+        cardRect.top < headerBottom + 4 ||
+        (buyRect !== null && (buyRect.top < headerBottom || buyRect.bottom > window.innerHeight))
+      if (outOfFrameOnly ? !outOfFrame : !plan.needsScroll) return false
+      adjustments++
+      const instant =
+        preferInstant ||
+        anchorSeq === 1 ||
+        effectiveMode === 'explicit' ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({top: plan.targetTop, behavior: instant ? 'instant' : 'smooth'})
+      return true
+    }
+
+    const scheduleAlign = () => {
+      if (cancelled || rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        alignNow(true, true)
+      })
+    }
+
+    const disarm = () => {
+      if (cancelled) return
+      cancelled = true
+      if (rafId) window.cancelAnimationFrame(rafId)
+      if (followUpRafId) window.cancelAnimationFrame(followUpRafId)
+      rafId = 0
+      followUpRafId = 0
+      window.clearTimeout(settleTimer)
+      window.clearTimeout(windowEndTimer)
+      settleTimer = undefined
+      windowEndTimer = undefined
+      window.removeEventListener('wheel', disarm, true)
+      window.removeEventListener('touchstart', disarm, true)
+      window.removeEventListener('pointerdown', disarm, true)
+      window.removeEventListener('keydown', disarm, true)
+      window.removeEventListener('scroll', onPassiveScroll)
+      window.removeEventListener('scrollend', onPassiveScroll)
+      window.removeEventListener('load', scheduleAlign)
+    }
+
+    const onPassiveScroll = () => {
+      if (!canAdjust()) {
+        disarm()
+        return
+      }
+      scheduleAlign()
+    }
+
+    alignNow(false, false)
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0
+      alignNow(true, true)
+      if (cancelled) return
+      followUpRafId = window.requestAnimationFrame(() => {
+        followUpRafId = 0
+        alignNow(true, true)
+      })
+    })
+
+    window.addEventListener('wheel', disarm, {passive: true, capture: true})
+    window.addEventListener('touchstart', disarm, {passive: true, capture: true})
+    window.addEventListener('pointerdown', disarm, {passive: true, capture: true})
+    window.addEventListener('keydown', disarm, {passive: true, capture: true})
+
+    if (effectiveMode === 'passive') {
+      window.addEventListener('scroll', onPassiveScroll, {passive: true})
+      window.addEventListener('scrollend', onPassiveScroll, {passive: true})
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', scheduleAlign, {once: true})
+      }
+      document.fonts?.ready?.then(() => {
+        if (!cancelled) scheduleAlign()
+      }).catch(() => {})
+      settleTimer = window.setTimeout(() => {
+        settleTimer = undefined
+        if (!cancelled) alignNow(true, true)
+      }, 250)
+      windowEndTimer = window.setTimeout(disarm, 900)
+    } else {
+      windowEndTimer = window.setTimeout(disarm, 120)
+    }
+
+    return disarm
   }, [billing.loaded, proTarget, collapsed, anchorSeq, anchorMode])
+
+  // BFCache return to /batch/#pro: if persisted restore leaves heading occluded, realign
+  // from actual rects without stealing focus from another control.
+  useEffect(() => {
+    if (!billing.loaded || !proTarget || collapsed) return
+    let rafId = 0
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      const el = card.current
+      const heading = headingRef.current
+      if (!el || !heading) return
+      if (!shouldActivateProAnchor({
+        mode: 'passive',
+        activeElement: document.activeElement,
+        body: document.body,
+        documentElement: document.documentElement,
+        card: el,
+      })) return
+      if (rafId) window.cancelAnimationFrame(rafId)
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        if (!el.isConnected || !heading.isConnected) return
+        const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
+        const plan = planProAnchorScroll({
+          scrollY: window.scrollY,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          scrollHeight: document.documentElement.scrollHeight,
+          headerBottom: measureFixedHeaderBottom(),
+          cardRect: el.getBoundingClientRect(),
+          headingRect: heading.getBoundingClientRect(),
+          buyRect: buyEl?.getBoundingClientRect() ?? null,
+        })
+        if (plan.headingOccludedTop || plan.headingOccludedBottom) {
+          window.scrollTo({top: plan.targetTop, behavior: 'instant'})
+        }
+      })
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [billing.loaded, proTarget, collapsed])
 
   function reset() {
     window.clearTimeout(lock.current)

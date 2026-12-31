@@ -3,17 +3,21 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {generateKeyPair, exportJWK, SignJWT} from 'jose'
 import {
   ENTRY_PAYWALL_SHOWN_KEY,
   PRO_ANCHOR_VARIANT,
   makeProAnchorFunnel,
   makeProTracker,
+  planProAnchorScroll,
   resolveBatchEntrySource,
   shouldActivateProAnchor,
   watchProOffer,
   watchProVisibility,
 } from '../lib/pro-funnel.ts'
 import {api} from '../backend/api.mjs'
+import {account as accountHandler, client as googleClient} from '../billing/account.mjs'
+import {site as billingSite} from '../billing/catalog.mjs'
 import {render} from '../billing/sign-in.mjs'
 
 const wall = 'paywall_impression', click = 'paywall_cta_click'
@@ -60,6 +64,86 @@ test('HLO-706 P1-02 shouldActivateProAnchor blocks passive async focus steal whi
   assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: jumpBtn, body, documentElement: html, card}), true)
   assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: chooseBtn, body, documentElement: html, card}), true)
   assert.equal(shouldActivateProAnchor({mode: 'explicit', activeElement: body, body, documentElement: html, card}), true)
+})
+
+test('HLO-726 P1-03 planProAnchorScroll checks live viewport rects and never skips compositor scroll drift or occludes heading', () => {
+  // 1. Initial arrival on 375x812 at scrollY=0 -> computes targetTop=580, needsScroll=true
+  const initial = planProAnchorScroll({
+    scrollY: 0,
+    viewportWidth: 375,
+    viewportHeight: 812,
+    scrollHeight: 5492,
+    headerBottom: 65,
+    cardRect: {top: 661, bottom: 1466, height: 805},
+    headingRect: {top: 678, bottom: 719, left: 44, right: 331, width: 287, height: 41},
+    buyRect: {top: 1200, bottom: 1246},
+  })
+  assert.equal(initial.targetTop, 580)
+  assert.equal(initial.needsScroll, true)
+  assert.equal(initial.headingClippedHorizontally, false)
+
+  // 2. Properly aligned at scrollY=580 -> needsScroll=false
+  const aligned = planProAnchorScroll({
+    scrollY: 580,
+    viewportWidth: 375,
+    viewportHeight: 812,
+    scrollHeight: 5492,
+    headerBottom: 65,
+    cardRect: {top: 81, bottom: 886, height: 805},
+    headingRect: {top: 98, bottom: 139, left: 44, right: 331, width: 287, height: 41},
+    buyRect: {top: 620, bottom: 666},
+  })
+  assert.equal(aligned.targetTop, 580)
+  assert.equal(aligned.headingOccludedTop, false)
+  assert.equal(aligned.headingOccludedBottom, false)
+  assert.equal(aligned.scrollDrifted, false)
+  assert.equal(aligned.needsScroll, false)
+
+  // 3. Exact compositor scroll-restoration race (scrollY=679 or 887 -> heading occluded behind 65px header):
+  //    Document position (scrollY + cardRect.top = 661) is unchanged, yet live rect detects occlusion & drift!
+  for (const driftedY of [679, 887]) {
+    const delta = driftedY - 580
+    const occluded = planProAnchorScroll({
+      scrollY: driftedY,
+      viewportWidth: 375,
+      viewportHeight: 812,
+      scrollHeight: 5492,
+      headerBottom: 65,
+      cardRect: {top: 81 - delta, bottom: 886 - delta, height: 805},
+      headingRect: {top: 98 - delta, bottom: 139 - delta, left: 44, right: 331, width: 287, height: 41},
+      buyRect: {top: 620 - delta, bottom: 666 - delta},
+    })
+    assert.equal(occluded.targetTop, 580)
+    assert.equal(occluded.headingOccludedTop, true)
+    assert.equal(occluded.scrollDrifted, true)
+    assert.equal(occluded.needsScroll, true)
+  }
+
+  // 4. Short viewport where buy button extends below fold: buy shift is capped so heading stays strictly >= headerBottom + 2
+  const tight = planProAnchorScroll({
+    scrollY: 0,
+    viewportWidth: 375,
+    viewportHeight: 620,
+    scrollHeight: 5492,
+    headerBottom: 65,
+    cardRect: {top: 661, bottom: 1466, height: 805},
+    headingRect: {top: 678, bottom: 719, left: 44, right: 331, width: 287, height: 41},
+    buyRect: {top: 1300, bottom: 1350},
+  })
+  assert.ok(678 - tight.targetTop >= 65 + 2, `heading top after scroll (${678 - tight.targetTop}) must stay below header (65)`)
+
+  // 5. Horizontal clipping flagged cleanly
+  const clippedX = planProAnchorScroll({
+    scrollY: 580,
+    viewportWidth: 375,
+    viewportHeight: 812,
+    scrollHeight: 5492,
+    headerBottom: 65,
+    cardRect: {top: 81, bottom: 886, height: 805},
+    headingRect: {top: 98, bottom: 139, left: 44, right: 390, width: 346, height: 41},
+    buyRect: {top: 620, bottom: 666},
+  })
+  assert.equal(clippedX.headingClippedHorizontally, true)
 })
 
 test('Pro anchor funnel separates offer_open, paywall_shown, and cta_click with fast-click backfill and dedupe', () => {
@@ -473,4 +557,226 @@ test('sign-in page emits checkout_error reason enum on checkout failure and neve
 
   const blockedAnalytics = await runAccountPage({blockAnalytics: true})
   assert.deepEqual(blockedAnalytics.redirects, ['https://checkout.waffo.ai/pay'])
+})
+
+test('HLO-726 #13 merge simulation: concurrent dual-page Google sign-in preserves challenge isolation, sign_in_failed telemetry, and DNT/GPC', async t => {
+  const siteOrigin = 'https://' + billingSite
+  const {publicKey, privateKey} = await generateKeyPair('RS256')
+  const jwk = {...await exportJWK(publicKey), kid: 'hlo726-sim', alg: 'RS256'}
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(String(url), 'https://www.googleapis.com/oauth2/v3/certs')
+    return Response.json({keys: [jwk]})
+  })
+
+  // Real in-memory SQLite backing both billing/account.mjs and /api/_site/events
+  const sql = new DatabaseSync(':memory:')
+  sql.exec(readFileSync(new URL('../migrations/0001_schema.sql', import.meta.url), 'utf8'))
+  sql.exec(readFileSync(new URL('../billing/sessions.sql', import.meta.url), 'utf8'))
+  const DB = {
+    prepare(query) {
+      const stmt = sql.prepare(query)
+      return {
+        first: () => stmt.get(),
+        bind: (...args) => ({
+          first: () => stmt.get(...args),
+          all: () => ({results: stmt.all(...args)}),
+          run: () => ({meta: stmt.run(...args)}),
+          _exec: () => stmt.run(...args),
+        }),
+      }
+    },
+    async batch(ops) {
+      return ops.map(op => op._exec())
+    },
+  }
+  const eventEnv = {
+    DB,
+    SHIPSITE_ENVIRONMENT: 'preview',
+    NEXT_PUBLIC_SITE_URL: siteOrigin,
+    CF_VERSION_METADATA: {id: 'hlo726-sim'},
+  }
+
+  // Simulated browser cookie jar shared across two concurrent /api/pay/account tabs
+  const jar = new Map()
+  const cookieHeader = () => Array.from(jar, ([k, v]) => `${k}=${v}`).join('; ')
+  const applySetCookies = res => {
+    for (const raw of res.headers.getSetCookie()) {
+      const [pair, ...attrs] = raw.split(';').map(s => s.trim())
+      const eq = pair.indexOf('=')
+      const name = pair.slice(0, eq)
+      const val = pair.slice(eq + 1)
+      if (attrs.some(a => /^Max-Age=0$/i.test(a))) jar.delete(name)
+      else jar.set(name, val)
+    }
+  }
+
+  const openAccountTab = async ({privacy = {}} = {}) => {
+    const res = await accountHandler(new Request(siteOrigin + '/api/pay/account?sku=pro', {
+      headers: cookieHeader() ? {cookie: cookieHeader()} : {},
+    }), DB, 'account')
+    assert.equal(res.status, 200)
+    applySetCookies(res)
+    const html = await res.text()
+    const nonceAttr = html.match(/<script nonce="([a-f0-9]+)">/)[1]
+    const challenge = html.match(/nonce:'([a-f0-9]{64})'/)[1]
+    assert.ok(html.includes(`challenge:'${challenge}'`), 'Rendered script must pass challenge to login')
+    assert.ok(html.includes("reportAccountEvent('auth_required','sign_in_failed')"), 'Rendered script must keep sign_in_failed telemetry')
+    const script = html.match(new RegExp(`<script nonce="${nonceAttr}">([\\s\\S]+?)</script>`))[1]
+
+    const elements = {}
+    let gsiInit = null
+    let appendedScript = null
+    let reloads = 0
+    const loginPayloads = []
+
+    const pageFetch = async (urlPath, options = {}) => {
+      if (urlPath === '/api/_site/events') {
+        const hdrs = {'Content-Type': 'application/json'}
+        if (privacy.doNotTrack === '1') hdrs.DNT = '1'
+        if (privacy.globalPrivacyControl) hdrs['Sec-GPC'] = '1'
+        return api(new Request(siteOrigin + urlPath, {method: 'POST', headers: hdrs, body: options.body}), eventEnv)
+      }
+      if (urlPath === '/api/pay/plan') {
+        const hasSession = jar.has('__Host-purchase')
+        return Response.json({
+          account: hasSession ? {label: 'm***@example.test', confirmation: 'conf-1'} : null,
+          products: ['pro'],
+          grants: [],
+          ready: true,
+        })
+      }
+      if (urlPath === '/api/pay/login') {
+        loginPayloads.push(JSON.parse(options.body))
+        const loginRes = await accountHandler(new Request(siteOrigin + '/api/pay/login', {
+          method: 'POST',
+          headers: {origin: siteOrigin, 'Content-Type': 'application/json', cookie: cookieHeader()},
+          body: options.body,
+        }), DB, 'login')
+        applySetCookies(loginRes)
+        return loginRes
+      }
+      throw new Error(`Unexpected fetch: ${urlPath}`)
+    }
+
+    runInNewContext(script, {
+      window: {},
+      location: {assign() {}, reload() { reloads++ }, replace() {}},
+      document: {
+        getElementById: id => elements[id] ??= {textContent: ''},
+        createElement: () => ({}),
+        head: {append(node) { appendedScript = node }},
+      },
+      google: {
+        accounts: {
+          id: {
+            initialize(cfg) { gsiInit = cfg },
+            renderButton() {},
+          },
+        },
+      },
+      navigator: {webdriver: true, ...privacy},
+      fetch: pageFetch,
+      URL,
+      AbortSignal,
+      sessionStorage: {removeItem() {}, setItem() {}},
+    })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.ok(appendedScript && typeof appendedScript.onload === 'function')
+    return {
+      challenge,
+      elements,
+      appendedScript,
+      loginPayloads,
+      getReloads: () => reloads,
+      loadGsi() {
+        appendedScript.onload()
+        assert.ok(gsiInit && typeof gsiInit.callback === 'function')
+        assert.equal(gsiInit.nonce, challenge)
+        return gsiInit
+      },
+    }
+  }
+
+  const readEvents = () =>
+    sql.prepare('SELECT name, path, props, sid FROM shipsite_events ORDER BY rowid ASC').all()
+      .map(r => ({...r, props: JSON.parse(r.props)}))
+
+  // Open Tab 1 and Tab 2 concurrently (PR #13 scenario: Tab 2 must NOT invalidate Tab 1's challenge cookie)
+  const tab1 = await openAccountTab()
+  const tab2 = await openAccountTab()
+  assert.notEqual(tab1.challenge, tab2.challenge)
+  assert.equal(Array.from(jar.keys()).filter(k => k.startsWith('__Host-gsi-')).length, 2)
+
+  const gsi1 = tab1.loadGsi()
+  const gsi2 = tab2.loadGsi()
+
+  // 1. Failed sign-in on Tab 1 (forged/mismatched JWT nonce) -> 401, sends challenge, records sign_in_failed once, no reload
+  const wrongJwt = await new SignJWT({nonce: tab2.challenge, sub: 'user-1', email: 'm@example.test', email_verified: true})
+    .setProtectedHeader({alg: 'RS256', kid: 'hlo726-sim'})
+    .setIssuer('https://accounts.google.com')
+    .setAudience(googleClient)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey)
+  await gsi1.callback({credential: wrongJwt})
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(tab1.getReloads(), 0)
+  assert.equal(tab1.elements.msg.textContent, 'Sign-in failed. Allow cookies and reload to try again.')
+  assert.deepEqual(tab1.loginPayloads[0], {credential: wrongJwt, challenge: tab1.challenge})
+
+  // Repeat failure on same page -> deduplicated by seenAuthReasons
+  await gsi1.callback({credential: wrongJwt})
+  await new Promise(resolve => setImmediate(resolve))
+  let evs = readEvents()
+  assert.equal(evs.filter(e => e.name === 'auth_required' && e.props.reason === 'sign_in_prompt').length, 2)
+  assert.equal(evs.filter(e => e.name === 'auth_required' && e.props.reason === 'sign_in_failed').length, 1)
+  assert.equal(evs.filter(e => e.name === 'checkout_started').length, 0)
+  assert.ok(evs.every(e => e.sid === '' && e.props.surface === 'account_checkout' && e.props.probe === 1))
+
+  // 2. Valid sign-in on Tab 1 AFTER Tab 2 opened -> succeeds with Tab 1's own challenge cookie, leaves Tab 2's cookie intact
+  const tab1Jwt = await new SignJWT({nonce: tab1.challenge, sub: 'user-1', email: 'm@example.test', email_verified: true})
+    .setProtectedHeader({alg: 'RS256', kid: 'hlo726-sim'})
+    .setIssuer('https://accounts.google.com')
+    .setAudience(googleClient)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey)
+  await gsi1.callback({credential: tab1Jwt})
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(tab1.getReloads(), 1)
+  assert.equal(jar.has('__Host-purchase'), true)
+  assert.equal(jar.has('__Host-gsi-' + tab1.challenge.slice(0, 24)), false, 'Tab 1 challenge cookie must be cleared after login')
+  assert.equal(jar.has('__Host-gsi-' + tab2.challenge.slice(0, 24)), true, 'Tab 2 challenge cookie must remain valid')
+
+  // 3. Tab 2 can still sign in independently using its intact challenge cookie
+  const tab2Jwt = await new SignJWT({nonce: tab2.challenge, sub: 'user-2', email: 'n@example.test', email_verified: true})
+    .setProtectedHeader({alg: 'RS256', kid: 'hlo726-sim'})
+    .setIssuer('https://accounts.google.com')
+    .setAudience(googleClient)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(privateKey)
+  await gsi2.callback({credential: tab2Jwt})
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(tab2.getReloads(), 1)
+  assert.equal(jar.has('__Host-gsi-' + tab2.challenge.slice(0, 24)), false)
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM purchase_sessions').get().n, 2)
+
+  // 4. Script load failure reports google_script_error, and DNT/GPC suppresses all account failure events
+  jar.delete('__Host-purchase')
+  const errTab = await openAccountTab()
+  errTab.appendedScript.onerror()
+  await new Promise(resolve => setImmediate(resolve))
+  evs = readEvents()
+  assert.equal(evs.filter(e => e.name === 'auth_required' && e.props.reason === 'google_script_error').length, 1)
+
+  const countBeforeDnt = evs.length
+  const dntTab = await openAccountTab({privacy: {doNotTrack: '1', globalPrivacyControl: true}})
+  const dntGsi = dntTab.loadGsi()
+  await dntGsi.callback({credential: 'invalid'})
+  dntTab.appendedScript.onerror()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(readEvents().length, countBeforeDnt, 'DNT/GPC must emit zero account events on sign_in_failed or script error')
+
+  sql.close()
 })

@@ -810,6 +810,7 @@ const SNAPSHOT_BATCH_STATE_EXPR = `(() => {
     }
   }
   const active = document.activeElement
+  const headerEl = document.querySelector('header')
   const rows = Array.from(document.querySelectorAll('.batch-strip')).map(strip => ({
     file: strip.querySelector('.batch-file')?.textContent?.trim() || '',
     bpm: strip.querySelector('input[type="text"]')?.value || '',
@@ -821,12 +822,15 @@ const SNAPSHOT_BATCH_STATE_EXPR = `(() => {
     innerWidth: window.innerWidth,
     innerHeight: window.innerHeight,
     headerH: Math.round(headerH),
+    headerRect: rectOf(headerEl),
     hash: location.hash,
     overflow: document.documentElement.scrollWidth > window.innerWidth,
     activeTag: active?.tagName || '',
     activeId: active?.id || '',
     activeClass: typeof active?.className === 'string' ? active.className : '',
     activeAction: active?.getAttribute?.('data-pro-action') || '',
+    activeGoogleLogin: active?.getAttribute?.('data-shipsite-google-login') === 'true',
+    activeHref: active?.getAttribute?.('href') || '',
     activeText: active?.textContent?.trim() || '',
     activeInsidePro: !!(card && active && card.contains(active)),
     cardRect: rectOf(card),
@@ -929,6 +933,14 @@ test('HLO-706 P1-02 regression: 2 valid WAVs + 2 more -> explicit Jump to Pro (c
       assert.equal(afterJump.activeInsidePro, true, `${label}: activeElement must be inside #pro before Tab`)
       assert.ok(afterJump.cardRatio >= 0.5, `${label}: #pro card visible ratio (${afterJump.cardRatio}) must be >= 0.5 before Tab`)
       assert.ok(afterJump.btnRatio >= 0.5, `${label}: Pro buy button visible ratio (${afterJump.btnRatio}) must be >= 0.5 before Tab`)
+      assert.ok(
+        afterJump.headerRect && afterJump.headingRect &&
+        afterJump.headingRect.top >= afterJump.headerRect.bottom &&
+        afterJump.headingRect.bottom <= afterJump.innerHeight &&
+        afterJump.headingRect.left >= 0 &&
+        afterJump.headingRect.right <= afterJump.innerWidth,
+        `${label}: heading must stay completely below fixed header and inside viewport before Tab: ${JSON.stringify({headerRect: afterJump.headerRect, headingRect: afterJump.headingRect, innerWidth: afterJump.innerWidth, innerHeight: afterJump.innerHeight})}`,
+      )
       assert.ok(
         afterJump.buyRect && afterJump.buyRect.top >= afterJump.headerH && afterJump.buyRect.bottom <= afterJump.innerHeight,
         `${label}: buy button must already be inside viewport below sticky header before Tab: ${JSON.stringify({buyRect: afterJump.buyRect, headerH: afterJump.headerH, innerHeight: afterJump.innerHeight})}`,
@@ -1057,7 +1069,7 @@ test('HLO-706 P1-02 regression: 2 valid WAVs + 2 more -> explicit Jump to Pro (c
 test('HLO-706 P1-02 regression: async /api/pay/plan load on /batch/#pro must NOT steal focus if user focused another control (375x812 & 1440x900)', async () => {
   for (const [width, height] of [[375, 812], [1440, 900]]) {
     harness.reset()
-    harness.setPlanDelayMs(350)
+    harness.setPlanDelayMs(700)
 
     // Case A: User focuses "Choose files" while /api/pay/plan is still in flight -> MUST NOT steal focus or scroll.
     const busyPage = await browser.newPage({width, height})
@@ -1106,8 +1118,250 @@ test('HLO-706 P1-02 regression: async /api/pay/plan load on /batch/#pro must NOT
       const afterNeutral = await neutralPage.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
       assert.equal(afterNeutral.activeId, 'batch-pro-heading', `Neutral #pro arrival should still focus heading (${width}x${height})`)
       assert.ok(afterNeutral.cardRatio >= 0.5 && afterNeutral.btnRatio >= 0.5, `Neutral #pro arrival should scroll #pro into view (${width}x${height})`)
+      assert.ok(
+        afterNeutral.headerRect && afterNeutral.headingRect &&
+        afterNeutral.headingRect.top >= afterNeutral.headerRect.bottom &&
+        afterNeutral.headingRect.bottom <= afterNeutral.innerHeight &&
+        afterNeutral.headingRect.left >= 0 &&
+        afterNeutral.headingRect.right <= afterNeutral.innerWidth,
+        `Neutral #pro arrival heading must not be occluded (${width}x${height}): ${JSON.stringify({headerRect: afterNeutral.headerRect, headingRect: afterNeutral.headingRect})}`,
+      )
     } finally {
       await neutralPage.close()
+    }
+  }
+})
+
+test('HLO-726 P1-03 regression: 375x812 & 1440x900 >=6 consecutive reloads + 3 account-Back rounds (>=1.45s settle each), live header/heading rects + focus + screenshot before Tab, Tab order, and P1-01 counts', async () => {
+  const SETTLE_MS = 1500
+  const reloadDelays = [0, 80, 80, 40, 0, 80]
+  const backDelays = [80, 0, 60]
+
+  const assertHeadingGeometryAndFocus = (snap, label) => {
+    assert.equal(snap.hash, '#pro', `${label}: URL hash must stay #pro`)
+    assert.equal(snap.activeId, 'batch-pro-heading', `${label}: focus before Tab must be #batch-pro-heading, got id="${snap.activeId}" tag=${snap.activeTag}`)
+    assert.ok(snap.headerRect && snap.headerRect.height > 0, `${label}: sticky header rect missing`)
+    assert.ok(snap.headingRect && snap.headingRect.width > 0 && snap.headingRect.height > 0, `${label}: heading rect missing`)
+    assert.ok(
+      snap.headingRect.top >= snap.headerRect.bottom,
+      `${label}: heading top (${snap.headingRect.top}) must be >= fixed header bottom (${snap.headerRect.bottom}); scrollY=${snap.scrollY}`,
+    )
+    assert.ok(
+      snap.headingRect.bottom <= snap.innerHeight,
+      `${label}: heading bottom (${snap.headingRect.bottom}) must be <= viewport height (${snap.innerHeight}); scrollY=${snap.scrollY}`,
+    )
+    assert.ok(
+      snap.headingRect.left >= 0 && snap.headingRect.right <= snap.innerWidth,
+      `${label}: heading horizontal bounds [${snap.headingRect.left}, ${snap.headingRect.right}] must fit inside [0, ${snap.innerWidth}]`,
+    )
+    assert.equal(snap.overflow, false, `${label}: no horizontal page overflow`)
+    assert.ok(snap.cardRatio >= 0.5, `${label}: #pro card visible ratio (${snap.cardRatio}) must be >= 0.5`)
+    assert.ok(snap.btnRatio >= 0.5, `${label}: Pro buy button visible ratio (${snap.btnRatio}) must be >= 0.5`)
+  }
+
+  const verifyProTabOrder = async (page, label) => {
+    await page.pressTab()
+    await wait(60)
+    const tab1 = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+    assert.equal(tab1.activeAction, 'buy', `${label}: Tab #1 must land on [data-pro-action="buy"], got tag=${tab1.activeTag} text="${tab1.activeText}"`)
+
+    await page.pressTab()
+    await wait(60)
+    const tab2 = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+    assert.equal(tab2.activeGoogleLogin, true, `${label}: Tab #2 must land on Google restore link, got tag=${tab2.activeTag} text="${tab2.activeText}"`)
+
+    await page.pressTab()
+    await wait(60)
+    const tab3 = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+    assert.ok(tab3.activeClass.includes('bp-free-link'), `${label}: Tab #3 must land on .bp-free-link, got tag=${tab3.activeTag} class="${tab3.activeClass}" text="${tab3.activeText}"`)
+
+    // Wait for any smooth scroll triggered by focusing .bp-free-link to settle before subsequent actions.
+    let prevY = -1
+    for (let s = 0; s < 15; s++) {
+      await wait(60)
+      const curY = await page.evaluate(`Math.round(window.scrollY)`)
+      if (curY === prevY) break
+      prevY = curY
+    }
+
+    return [
+      {step: 1, action: tab1.activeAction, text: tab1.activeText},
+      {step: 2, googleLogin: tab2.activeGoogleLogin, text: tab2.activeText},
+      {step: 3, className: tab3.activeClass, text: tab3.activeText},
+    ]
+  }
+
+  for (const [width, height] of [[375, 812], [1440, 900]]) {
+    harness.reset()
+    const vp = `${width}x${height}`
+    const rounds = []
+    const page = await browser.newPage({width, height})
+    try {
+      // Initial arrival: /pricing/ -> click Review Pro -> /batch/#pro, settle >= 1.45s
+      await page.goto(`${origin}/pricing/`)
+      await page.waitFor(`!!document.querySelector('a[data-pro-action="nav"]')`)
+      await page.click('a[data-pro-action="nav"]')
+      await page.waitFor(`location.pathname === '/batch/' && location.hash === '#pro' && !!document.getElementById('batch-pro-heading')`)
+      await wait(SETTLE_MS)
+
+      const initialSnap = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+      const initialShot = await page.screenshot(`hlo726_${vp}_00_initial_before_tab.png`)
+      assertHeadingGeometryAndFocus(initialSnap, `${vp} initial`)
+      const initialTabs = await verifyProTabOrder(page, `${vp} initial`)
+
+      let evs = harness.events()
+      assert.equal(evs.filter(e => e.name === 'offer_open' && e.props.source === 'pricing_pro').length, 1, `${vp} initial offer_open`)
+      assert.equal(evs.filter(e => e.name === 'paywall_shown' && e.props.source === 'pricing_pro').length, 1, `${vp} initial paywall_shown`)
+      assert.equal(evs.filter(e => e.name === 'checkout_started').length, 0, `${vp} initial checkout_started`)
+
+      rounds.push({
+        phase: 'initial',
+        planDelayMs: 0,
+        settleMs: SETTLE_MS,
+        scrollY: initialSnap.scrollY,
+        activeId: initialSnap.activeId,
+        headerRect: initialSnap.headerRect,
+        headingRect: initialSnap.headingRect,
+        cardRect: initialSnap.cardRect,
+        buyRect: initialSnap.buyRect,
+        cardRatio: initialSnap.cardRatio,
+        btnRatio: initialSnap.btnRatio,
+        overflow: initialSnap.overflow,
+        tabOrder: initialTabs,
+        paywallShown: 1,
+        screenshot: initialShot ? path.basename(initialShot) : null,
+      })
+
+      // 6 consecutive reloads on /batch/#pro (varying /api/pay/plan latency to cover fast & in-flight scroll restoration)
+      for (let i = 0; i < reloadDelays.length; i++) {
+        const roundNum = i + 1
+        const delayMs = reloadDelays[i]
+        harness.setPlanDelayMs(delayMs)
+        await page.reload()
+        await page.waitFor(`location.pathname === '/batch/' && location.hash === '#pro' && !!document.getElementById('batch-pro-heading')`)
+        await wait(SETTLE_MS)
+
+        const snap = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+        const shot = await page.screenshot(`hlo726_${vp}_reload_${roundNum}_before_tab.png`)
+        assertHeadingGeometryAndFocus(snap, `${vp} reload#${roundNum} (planDelay=${delayMs}ms)`)
+        const tabOrder = await verifyProTabOrder(page, `${vp} reload#${roundNum}`)
+
+        evs = harness.events()
+        const shownCount = evs.filter(e => e.name === 'paywall_shown' && e.props.source === 'pricing_pro').length
+        assert.equal(evs.filter(e => e.name === 'offer_open' && e.props.source === 'pricing_pro').length, 1, `${vp} reload#${roundNum} offer_open`)
+        assert.equal(shownCount, 1, `${vp} reload#${roundNum} paywall_shown must stay 1`)
+        assert.equal(evs.filter(e => e.name === 'checkout_started').length, 0, `${vp} reload#${roundNum} checkout_started`)
+        assert.equal(harness.checkoutPosts(), 0)
+
+        rounds.push({
+          phase: `reload_${roundNum}`,
+          planDelayMs: delayMs,
+          settleMs: SETTLE_MS,
+          scrollY: snap.scrollY,
+          activeId: snap.activeId,
+          headerRect: snap.headerRect,
+          headingRect: snap.headingRect,
+          cardRect: snap.cardRect,
+          buyRect: snap.buyRect,
+          cardRatio: snap.cardRatio,
+          btnRatio: snap.btnRatio,
+          overflow: snap.overflow,
+          tabOrder,
+          paywallShown: shownCount,
+          screenshot: shot ? path.basename(shot) : null,
+        })
+      }
+
+      // 3 consecutive Account -> Browser Back rounds on the same /batch/#pro entry
+      for (let i = 0; i < backDelays.length; i++) {
+        const roundNum = i + 1
+        const delayMs = backDelays[i]
+        harness.setPlanDelayMs(0)
+        await page.click('[data-pro-action="buy"]')
+        await page.waitFor(`location.pathname === '/api/pay/account' && document.getElementById('heading')?.textContent?.includes('Sign in')`)
+        await wait(300)
+
+        harness.setPlanDelayMs(delayMs)
+        await page.goBack('/batch/')
+        await page.waitFor(`location.pathname === '/batch/' && location.hash === '#pro' && !!document.getElementById('batch-pro-heading')`)
+        await wait(SETTLE_MS)
+
+        const snap = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+        const shot = await page.screenshot(`hlo726_${vp}_account_back_${roundNum}_before_tab.png`)
+        assertHeadingGeometryAndFocus(snap, `${vp} account_back#${roundNum} (planDelay=${delayMs}ms)`)
+        const tabOrder = await verifyProTabOrder(page, `${vp} account_back#${roundNum}`)
+
+        evs = harness.events()
+        const shownCount = evs.filter(e => e.name === 'paywall_shown' && e.props.source === 'pricing_pro').length
+        assert.equal(evs.filter(e => e.name === 'offer_open' && e.props.source === 'pricing_pro').length, 1, `${vp} back#${roundNum} offer_open`)
+        assert.equal(shownCount, 1, `${vp} back#${roundNum} paywall_shown must stay 1`)
+        assert.equal(evs.filter(e => e.name === 'checkout_started').length, 0, `${vp} back#${roundNum} checkout_started`)
+        assert.equal(harness.checkoutPosts(), 0)
+
+        rounds.push({
+          phase: `account_back_${roundNum}`,
+          planDelayMs: delayMs,
+          settleMs: SETTLE_MS,
+          scrollY: snap.scrollY,
+          activeId: snap.activeId,
+          headerRect: snap.headerRect,
+          headingRect: snap.headingRect,
+          cardRect: snap.cardRect,
+          buyRect: snap.buyRect,
+          cardRatio: snap.cardRatio,
+          btnRatio: snap.btnRatio,
+          overflow: snap.overflow,
+          tabOrder,
+          paywallShown: shownCount,
+          screenshot: shot ? path.basename(shot) : null,
+        })
+      }
+
+      // Fresh new entry from /pricing/ -> Review Pro -> /batch/#pro must accumulate paywall_shown to 2
+      harness.setPlanDelayMs(0)
+      await page.goto(`${origin}/pricing/`)
+      await page.waitFor(`!!document.querySelector('a[data-pro-action="nav"]')`)
+      await page.click('a[data-pro-action="nav"]')
+      await page.waitFor(`location.pathname === '/batch/' && location.hash === '#pro' && !!document.getElementById('batch-pro-heading')`)
+      await wait(SETTLE_MS)
+
+      const reentrySnap = await page.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
+      const reentryShot = await page.screenshot(`hlo726_${vp}_reentry_before_tab.png`)
+      assertHeadingGeometryAndFocus(reentrySnap, `${vp} fresh_reentry`)
+      const reentryTabs = await verifyProTabOrder(page, `${vp} fresh_reentry`)
+
+      evs = harness.events()
+      assert.equal(evs.filter(e => e.name === 'offer_open' && e.props.source === 'pricing_pro').length, 2, `${vp} reentry offer_open must be 2`)
+      assert.equal(evs.filter(e => e.name === 'paywall_shown' && e.props.source === 'pricing_pro').length, 2, `${vp} reentry paywall_shown must be 2`)
+      assert.equal(evs.filter(e => e.name === 'checkout_started').length, 0)
+      assert.ok(evs.every(e => e.sid === ''))
+
+      rounds.push({
+        phase: 'fresh_reentry',
+        planDelayMs: 0,
+        settleMs: SETTLE_MS,
+        scrollY: reentrySnap.scrollY,
+        activeId: reentrySnap.activeId,
+        headerRect: reentrySnap.headerRect,
+        headingRect: reentrySnap.headingRect,
+        cardRect: reentrySnap.cardRect,
+        buyRect: reentrySnap.buyRect,
+        cardRatio: reentrySnap.cardRatio,
+        btnRatio: reentrySnap.btnRatio,
+        overflow: reentrySnap.overflow,
+        tabOrder: reentryTabs,
+        paywallShown: 2,
+        screenshot: reentryShot ? path.basename(reentryShot) : null,
+      })
+
+      replayLog.push({
+        suite: 'p1_03_reload_and_account_back_geometry',
+        viewport: vp,
+        rounds,
+      })
+    } finally {
+      harness.setPlanDelayMs(0)
+      await page.close()
     }
   }
 })

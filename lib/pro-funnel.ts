@@ -117,6 +117,90 @@ export function shouldActivateProAnchor(options: {
   return card.contains(activeElement)
 }
 
+export type ViewportRect = {
+  top: number
+  bottom: number
+  left: number
+  right: number
+  width: number
+  height: number
+}
+
+export type ProAnchorGeometryInput = {
+  scrollY: number
+  viewportWidth: number
+  viewportHeight: number
+  scrollHeight: number
+  headerBottom: number
+  cardRect: Pick<ViewportRect, 'top' | 'bottom' | 'height'>
+  headingRect: ViewportRect
+  buyRect?: Pick<ViewportRect, 'top' | 'bottom'> | null
+}
+
+export type ProAnchorScrollPlan = {
+  targetTop: number
+  headingOccludedTop: boolean
+  headingOccludedBottom: boolean
+  headingClippedHorizontally: boolean
+  scrollDrifted: boolean
+  needsScroll: boolean
+}
+
+export function planProAnchorScroll(input: ProAnchorGeometryInput): ProAnchorScrollPlan {
+  const headerBottom = Math.max(0, input.headerBottom)
+  const maxScrollY = Math.max(0, input.scrollHeight - input.viewportHeight)
+  const cardDocTop = input.scrollY + input.cardRect.top
+  const headingDocTop = input.scrollY + input.headingRect.top
+  const headingDocBottom = input.scrollY + input.headingRect.bottom
+
+  const cardGap = 16
+  const minHeadingGap = 8
+  const minHeadingClearance = 2
+  const maxTopComfort = Math.max(0, headingDocTop - headerBottom - minHeadingGap)
+  const maxTopClear = Math.max(0, headingDocTop - headerBottom - minHeadingClearance)
+
+  let top = Math.min(Math.max(0, cardDocTop - headerBottom - cardGap), maxTopComfort)
+
+  if (input.buyRect) {
+    const buyDocBottom = input.scrollY + input.buyRect.bottom
+    const margin = 16
+    const buyBottomAfterScroll = buyDocBottom - top
+    if (buyBottomAfterScroll > input.viewportHeight - margin) {
+      const needed = buyBottomAfterScroll - (input.viewportHeight - margin)
+      const maxShiftByCard = Math.max(0, input.cardRect.height * 0.38)
+      const maxShiftKeepingHeadingClear = Math.max(0, maxTopClear - top)
+      top += Math.min(needed, maxShiftByCard, maxShiftKeepingHeadingClear)
+    }
+  }
+
+  const headingBottomAfterScroll = headingDocBottom - top
+  if (headingBottomAfterScroll > input.viewportHeight - minHeadingGap) {
+    const raiseForBottom = headingDocBottom - (input.viewportHeight - minHeadingGap)
+    const hardMaxTopForHeading = Math.max(0, headingDocTop - headerBottom)
+    top = Math.min(Math.max(top, raiseForBottom), hardMaxTopForHeading)
+  }
+
+  const targetTop = Math.floor(Math.max(0, Math.min(top, maxScrollY)))
+  const headingOccludedTop = input.headingRect.top < headerBottom
+  const headingOccludedBottom = input.headingRect.bottom > input.viewportHeight
+  const headingClippedHorizontally =
+    input.headingRect.width <= 0 ||
+    input.headingRect.height <= 0 ||
+    input.headingRect.left < 0 ||
+    input.headingRect.right > input.viewportWidth
+  const scrollDrifted = Math.abs(input.scrollY - targetTop) >= 2
+  const needsScroll = headingOccludedTop || headingOccludedBottom || scrollDrifted
+
+  return {
+    targetTop,
+    headingOccludedTop,
+    headingOccludedBottom,
+    headingClippedHorizontally,
+    scrollDrifted,
+    needsScroll,
+  }
+}
+
 export function elementVisibleRatio(el: HTMLElement, headerHeight = 0): number {
   if (!el.isConnected || el.closest?.('[hidden],[aria-hidden=true]')) return 0
   if (el.checkVisibility && !el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})) return 0
