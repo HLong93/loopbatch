@@ -386,6 +386,30 @@
       "navLabel": "Delay chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
     },
     {
+      "path": "/pitch-shift-bpm-calculator/",
+      "canonical": "/pitch-shift-bpm-calculator/",
+      "contentKey": "pitch-shift-bpm-calculator",
+      "title": "Pitch Shift to BPM Calculator: Semitones & Cents | LoopBatch",
+      "description": "Convert a pitch shift to BPM, playback speed and time stretch, or enter a target tempo to find the semitones and cents for resampling.",
+      "navLabel": "Pitch shift", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/half-time-double-time-bpm/",
+      "canonical": "/half-time-double-time-bpm/",
+      "contentKey": "half-time-double-time-bpm",
+      "title": "Half-Time & Double-Time BPM Tag Checker | LoopBatch",
+      "description": "Check whether a loop tagged at 87 BPM fits a 174 BPM grid. Compare half and double tempo, genre ranges and bar lengths before verifying a batch.",
+      "navLabel": "BPM tag checker", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/loop-length-samples-calculator/",
+      "canonical": "/loop-length-samples-calculator/",
+      "contentKey": "loop-length-samples-calculator",
+      "title": "Loop Length in Samples Calculator: Bars to Frames | LoopBatch",
+      "description": "Convert bars and beats to seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz. Enter a frame count to check the length in bars.",
+      "navLabel": "Loop samples", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+    },
+    {
       "path": "/camelot-wheel-key-chart/",
       "canonical": "/camelot-wheel-key-chart/",
       "contentKey": "camelot-wheel-key-chart",

@@ -13,6 +13,7 @@
     "build": "next build",
     "postbuild": "node scripts/flatten-rsc-payloads.mjs && node scripts/export-bpm-widget.mjs && node scripts/generate-csp-manifest.mjs",
     "build:production": "node scripts/build-production.mjs",
+    "seo:gate": "node scripts/seo-gate.mjs",
     "deploy": "npm run build:production && wrangler deploy --env production --keep-vars",
     "cf-build": "opennextjs-cloudflare build",
     "cf-preview": "opennextjs-cloudflare preview"

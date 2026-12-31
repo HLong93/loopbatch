@@ -1,0 +1,13 @@
+{
+  "title":"Loop Length in Samples Calculator: Bars to Frames | LoopBatch",
+  "description":"Convert bars and beats to seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz. Enter a frame count to check the length in bars.",
+  "h1":"Loop length in samples calculator",
+  "heroText":"Choose the sample rate of your audio file. Count beats in the same unit as the tempo: for 6/8 counted in dotted quarters, enter two beats per bar. Use six if your BPM counts eighth notes.",
+  "ctas":[],
+  "sections":[
+    {"id":"cut","title":"Where should a one-bar loop end?","body":"Multiply bars by beats per bar, then by 60 and divide by BPM to get seconds. Multiply seconds by the sample rate in Hz. At 120 BPM, one four-beat bar lasts two seconds. At 48 kHz that gives 96,000 frames, indexed from 0 through 95,999 if you start at zero."},
+    {"id":"round","title":"Round once at the end of the phrase","body":"At 128 BPM and 44.1 kHz, a four-beat bar spans 82,687.5 frames. The nearest cut rounds up to 82,688. For two bars, use 165,375 frames. Doubling the rounded one-bar cut would add a frame, which can build up over repeated edits."},
+    {"id":"stereo","title":"Check a stereo export in reverse","body":"One frame holds one sample for each channel. If a stereo buffer contains 192,000 interleaved values, enter 96,000 samples per channel. At 48 kHz and 120 BPM the result should be one four-beat bar. Exclude any file header from your count."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Loop Length in Samples Calculator","url":"https://audiobpmcalculator.com/loop-length-samples-calculator/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

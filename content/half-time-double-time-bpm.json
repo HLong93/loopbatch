@@ -1,0 +1,13 @@
+{
+  "title":"Half-Time & Double-Time BPM Tag Checker | LoopBatch",
+  "description":"Check whether a loop tagged at 87 BPM fits a 174 BPM grid. Compare half and double tempo, genre ranges and bar lengths before verifying a batch.",
+  "h1":"Half-time and double-time BPM tag checker",
+  "heroText":"Pick a candidate to check its bar length. This changes the suggested label only. Open Batch to analyze the files, then review the tempo there before renaming copies. Your selection is not sent to Batch.",
+  "ctas":[],
+  "sections":[
+    {"id":"count","title":"Is the tag wrong, or are you counting a different pulse?","body":"A detector may follow every other kick in a fast break. Enter 87 BPM and select Double-time. At 174 BPM a four-beat bar lasts about 1.38 seconds. At 87 BPM the same stretch of audio covers two beats. Neither choice changes playback speed."},
+    {"id":"test","title":"Check the downbeat with warping off","body":"Place the first strong beat on bar one. A clip lasting about 5.52 seconds fits four bars at 174 or two at 87. Listen for the bass pattern restarting and the fill leading back to beat one. Pick the grid that matches your session’s phrase count."},
+    {"id":"drift","title":"When doubling the tag will not help","body":"If the first kick lines up but the last one drifts, check for silence before the transient, a reverb tail after the loop or a changing tempo. Genre ranges overlap and cannot settle a close call. Check a second loop from the same pack before applying a naming convention."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"WebApplication","name":"Half-Time and Double-Time BPM Tag Checker","url":"https://audiobpmcalculator.com/half-time-double-time-bpm/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","isAccessibleForFree":true}
+}

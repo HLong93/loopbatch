@@ -12,6 +12,10 @@
 
 ## Plan a mix
 
+- [Pitch shift to BPM calculator](https://audiobpmcalculator.com/pitch-shift-bpm-calculator/): Convert semitones or cents to tempo, playback speed and duration percentage in either direction.
+- [Half-time and double-time BPM tag checker](https://audiobpmcalculator.com/half-time-double-time-bpm/): Compare tempo candidates with genre ranges and bar lengths.
+- [Loop length in samples calculator](https://audiobpmcalculator.com/loop-length-samples-calculator/): Convert bars, beats, seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz.
+
 - [BPM to ms delay calculator](https://audiobpmcalculator.com/bpm-to-ms-delay-calculator/): Compare delay times and reverb pre-delay across genre presets.
 - [Camelot wheel key chart](https://audiobpmcalculator.com/camelot-wheel-key-chart/): Find neighboring keys and relative major or minor pairs to audition.
 - [DAW batch rename guide](https://audiobpmcalculator.com/daw-bpm-batch-rename-guide/): Preview filename conventions before renaming loops.
