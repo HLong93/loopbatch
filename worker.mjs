@@ -461,7 +461,10 @@ async function serve(request, env, ctx) {
     // 404 behind a MIME mystery (run_2873ca24-9c0-infra, 2026-08-12). A body
     // without a declared type is served as plain text, so the block message
     // names an honest type and the 404 stays diagnosable as a 404.
-    if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
+    // Production ASSETS serves the UTF-8 guide as bare text/plain.
+    const isGuide = incoming.pathname === "/llms.txt" && response.status === 200 &&
+      (request.method === "GET" || request.method === "HEAD");
+    if (isGuide || !headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
     headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://connect.stripe.com`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
