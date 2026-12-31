@@ -1,10 +1,17 @@
 import {zipSync} from 'fflate'
 
+export const FREE_MAX_LOOPS = 3
+export const PRO_MAX_LOOPS = 50
+export const PRO_MAX_FILE_BYTES = 8_000_000
+export const PRO_MAX_TOTAL_BYTES = 64_000_000
+export const PRO_ALLOWED_EXT = /\.(wav|mp3|m4a)$/i
+
+export type PackFileLike = Pick<File, 'name' | 'size'>
 export type Take = {file:File,bpm:string,key?:string,camelot?:string,note:string,ready:boolean}
-export function checkPack(files: File[], strict=true) {
- if(!files.length || files.length>50)throw Error('Choose 1 to 50 loops.')
- if(strict&&files.some(f=>!f.size || f.size>8000000 || !/\.(wav|mp3|m4a)$/i.test(f.name)))throw Error('Choose nonempty WAV, MP3 or M4A files up to 8 MB each.')
- if(files.reduce((n,f)=>n+f.size,0)>64000000)throw Error('Keep the whole batch under 64 MB.')
+export function checkPack(files: readonly PackFileLike[], strict=true) {
+ if(!files.length || files.length>PRO_MAX_LOOPS)throw Error('Choose 1 to 50 loops.')
+ if(strict&&files.some(f=>!f.size || f.size>PRO_MAX_FILE_BYTES || !PRO_ALLOWED_EXT.test(f.name)))throw Error('Choose nonempty WAV, MP3 or M4A files up to 8 MB each.')
+ if(files.reduce((n,f)=>n+f.size,0)>PRO_MAX_TOTAL_BYTES)throw Error('Keep the whole batch under 64 MB.')
 }
 export function names(rows:Take[],pattern:string){
  const used=new Set<string>()

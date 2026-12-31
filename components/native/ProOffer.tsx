@@ -9,9 +9,10 @@ import {
   watchProVisibility,
   type ProEntrySource,
 } from '@/lib/pro-funnel'
+import {describeBatchProOffer, type BatchLimitAssessment} from '@/lib/batch-offer'
 import config from '@/lib/site-config.json'
+import './batch-pricing.css'
 
-const trustItems = ['One-Time Payment', 'No Subscription', '100% Local Audio Processing']
 type Billing = ReturnType<typeof useBilling>
 
 function forSale(plan: Billing) {
@@ -37,7 +38,49 @@ const proOfferTags = {
   'data-shipsite-variant': PRO_ANCHOR_VARIANT,
 }
 
-export function PricingPro({title, body}: {title: string, body: string}) {
+export function CheckIcon() {
+  return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.2 8.4l3 3 6.6-6.8" />
+  </svg>
+}
+
+export function ShieldLocalIcon() {
+  return <svg className="bp-trust-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 1.8l5 2v4.1c0 3.1-2.1 5.4-5 6.3-2.9-.9-5-3.2-5-6.3V3.8l5-2z" />
+    <path d="M5.8 8.2l1.5 1.5 3-3.2" />
+  </svg>
+}
+
+export function OnceIcon() {
+  return <svg className="bp-trust-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="8" cy="8" r="6" />
+    <path d="M5.6 8.2l1.7 1.7 3.3-3.6" />
+  </svg>
+}
+
+export function RestoreIcon() {
+  return <svg className="bp-trust-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.5 8a4.5 4.5 0 1 1 1.3 3.2" />
+    <path d="M3.5 4.5V8H7" />
+  </svg>
+}
+
+export function CapacityMeter({compact = false}: {compact?: boolean}) {
+  return <div className="bp-meter" aria-label="Batch capacity comparison: 3 loops on Free versus 50 loops on Pro">
+    <div className="bp-meter-row">
+      <span className="bp-meter-tier">Free</span>
+      <span className="bp-meter-track" aria-hidden="true"><span className="bp-meter-fill is-free" /></span>
+      <span className="bp-meter-val">3 loops</span>
+    </div>
+    <div className="bp-meter-row is-pro">
+      <span className="bp-meter-tier">Pro</span>
+      <span className="bp-meter-track" aria-hidden="true"><span className="bp-meter-fill is-pro" /></span>
+      <span className="bp-meter-val">{compact ? '50 loops (16×)' : '50 loops per batch'}</span>
+    </div>
+  </div>
+}
+
+export function PricingPro({title}: {title: string; body?: string}) {
   const billing = useBilling()
   const owned = billing.grants.includes('pro')
   const signedIn = !!billing.account
@@ -47,26 +90,57 @@ export function PricingPro({title, body}: {title: string, body: string}) {
     allowed,
     emit: (name, props) => track(name, props),
   }))
-  return <article className="tier-pro" {...proOfferTags}>
-    <div className="tier-card-head"><h3>{title}</h3></div>
-    <div className="price-lockup"><span className="price-num">$4.99</span><span className="price-period">one-time · 50 loops</span></div>
-    <p>{body}</p>
-    <ul className="pro-trust" aria-label="Purchase terms">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
-    <div className="pro-cta-stack">
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) funnel.resetOfferOpen()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [funnel])
+
+  return <article className="bp-bay bp-bay-pro" {...proOfferTags}>
+    <div className="bp-bay-head">
+      <h3>{title}</h3>
+      <span className="bp-bay-tag">Full pack export</span>
+    </div>
+    <div className="bp-price-row">
+      <span className="bp-price-num">$4.99</span>
+      <span className="bp-price-terms">paid once in USD, no subscription</span>
+    </div>
+    <div className="bp-bay-meter">
+      <div className="bp-bay-meter-head">
+        <span className="bp-bay-meter-count"><strong>50</strong><span>loops per batch</span></span>
+        <span className="bp-bay-meter-ratio">16× Free capacity</span>
+      </div>
+      <span className="bp-meter-track" aria-hidden="true"><span className="bp-meter-fill is-pro" /></span>
+    </div>
+    <div className="bp-specimen" aria-label="Example Pro filename and manifest output">
+      <span className="bp-specimen-label">Pro output inside LoopBatch-Pro.zip</span>
+      <code className="bp-specimen-file">Break_<span className="bp-tok-bpm">120BPM</span>_<span className="bp-tok-key">8A</span>_<span className="bp-tok-key">Am</span>.wav</code>
+      <span className="bp-specimen-meta">Includes <code>mapping.csv</code> with Original, Exported, BPM, Key, Camelot</span>
+    </div>
+    <ul className="bp-features">
+      <li><CheckIcon /><span>Tag up to <strong>50 loops per batch</strong> (up to 64 MB total)</span></li>
+      <li><CheckIcon /><span>Auto-detected, editable <strong>Key &amp; Camelot</strong> tags for every loop</span></li>
+      <li><CheckIcon /><span>Custom templates like <code>{'{name}_{bpm}BPM_{camelot}_{key}'}</code></span></li>
+      <li><CheckIcon /><span>Byte-identical ZIP copies plus a ready-to-import <strong>CSV manifest</strong></span></li>
+    </ul>
+    <div className="bp-bay-action">
       {owned ? <>
-        <a href="/batch/#pro" className="ss-primary" data-pro-action="open" data-product="pro" {...proOfferTags}>
+        <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="open" data-product="pro" {...proOfferTags}>
           Open Pro in Batch Rename
         </a>
-        <p className="pro-next-note">Pro is active on your account.</p>
+        <p className="bp-action-note">Pro is active on your account. 100% browser-local audio.</p>
       </> : <>
-        <a href="/batch/#pro" className="ss-primary" data-pro-action="nav" data-product="pro" {...proOfferTags}
+        <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="nav" data-product="pro" {...proOfferTags}
           onClick={e => { if (e.isTrusted && !e.defaultPrevented) funnel.trackOfferOpen() }}>
           Review Pro — $4.99 once
         </a>
-        <p className="pro-next-note">
+        <p className="bp-action-note">
           {signedIn
-            ? 'Next: review Pro in Batch Rename.'
-            : 'Next: review Pro in Batch Rename. Sign in with Google to pay.'}
+            ? '100% browser-local audio. Next: review Pro in Batch Rename.'
+            : '100% browser-local audio. Next: review Pro in Batch Rename, then sign in with Google to pay via Waffo or restore.'}
         </p>
       </>}
     </div>
@@ -76,21 +150,25 @@ export function PricingPro({title, body}: {title: string, body: string}) {
 export type BatchProProps = {
   billing: Billing
   demo: boolean
-  proTarget: boolean
-  anchorSeq: number
-  collapsed: boolean
-  entrySource: ProEntrySource
-  onDismissFree: () => void
-  onExpandPro: () => void
+  limitAttempt?: BatchLimitAssessment | null
+  exported?: boolean
+  proTarget?: boolean
+  anchorSeq?: number
+  collapsed?: boolean
+  entrySource?: ProEntrySource
+  onDismissFree?: () => void
+  onExpandPro?: () => void
 }
 
 export function BatchPro({
   billing,
   demo,
-  proTarget,
-  anchorSeq,
-  collapsed,
-  entrySource,
+  limitAttempt = null,
+  exported = false,
+  proTarget = false,
+  anchorSeq = 0,
+  collapsed = false,
+  entrySource = 'direct_batch',
   onDismissFree,
   onExpandPro,
 }: BatchProProps) {
@@ -129,7 +207,7 @@ export function BatchPro({
     }
   }, [available, demo, collapsed, funnel])
 
-  // Direct #pro arrival, reload, or in-page anchor switch: scroll & focus heading ONCE.
+  // Direct #pro arrival, reload, or in-page anchor jump: scroll & focus heading ONCE.
   // Never pull focus back after user tabs away or interacts with free controls.
   useEffect(() => {
     if (!billing.loaded || !proTarget || collapsed || anchorSeq <= 0 || focusedSeqRef.current === anchorSeq) return
@@ -144,7 +222,19 @@ export function BatchPro({
     heading.focus({preventScroll: true})
     const scrollTarget = () => {
       const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0
-      const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - headerHeight - 20)
+      const cardRect = el.getBoundingClientRect()
+      let top = Math.max(0, window.scrollY + cardRect.top - headerHeight - 16)
+      const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
+      if (buyEl) {
+        const buyRect = buyEl.getBoundingClientRect()
+        const buyBottomAfterScroll = buyRect.bottom - (top - window.scrollY)
+        const margin = 16
+        if (buyBottomAfterScroll > window.innerHeight - margin) {
+          const needed = buyBottomAfterScroll - (window.innerHeight - margin)
+          const maxShift = Math.max(0, cardRect.height * 0.38)
+          top += Math.min(needed, maxShift)
+        }
+      }
       const instant = anchorSeq === 1 || matchMedia('(prefers-reduced-motion: reduce)').matches
       window.scrollTo({top, behavior: instant ? 'instant' : 'smooth'})
     }
@@ -170,77 +260,95 @@ export function BatchPro({
   if (!billing.loaded) return null
 
   if (collapsed) {
-    return <aside className="batch-pro batch-pro-collapsed" id="pro" ref={card} aria-label="LoopBatch Pro">
+    return <aside className="bp-batch-pro-collapsed" id="pro" ref={card} aria-label="LoopBatch Pro">
       <span>Need larger packs? LoopBatch Pro handles up to 50 loops per batch ($4.99 once).</span>
       <button type="button" className="ss-secondary" onClick={onExpandPro}>Review Pro — $4.99 once</button>
     </aside>
   }
 
   if (!available) {
-    return <aside className="batch-pro batch-pro-unavailable" id="pro" ref={card} role="status">
+    return <aside className="bp-batch-unavailable" id="pro" ref={card} role="status">
       <h2 id="batch-pro-heading" ref={headingRef} tabIndex={-1}>LoopBatch Pro is unavailable right now</h2>
-      <p>Pro ($4.99 once for up to 50 loops per batch, 64 MB total, Key/Camelot and mapping.csv) is unavailable right now. You can keep using up to 3 loops free.</p>
-      <div className="batch-pro-unavailable-actions">
-        <button type="button" className="pro-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>
-      </div>
+      <p>LoopBatch Pro ($4.99 once for up to 50 loops per batch, 64 MB total, Key/Camelot tags, and mapping.csv) is unavailable right now. You can still rename up to 3 loops free.</p>
+      {onDismissFree && <div className="bp-batch-unavailable-actions">
+        <button type="button" className="bp-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>
+      </div>}
     </aside>
   }
 
+  const offer = describeBatchProOffer(limitAttempt, exported)
   return <aside
-    className={`batch-pro${proTarget ? ' is-target' : ''}`}
+    className={`bp-batch-pro${offer.highlighted ? ' is-limit-hit' : ''}${proTarget ? ' is-target' : ''}`}
     id="pro"
     ref={card}
     aria-labelledby="batch-pro-heading"
     {...proOfferTags}
   >
-    <div className="batch-pro-grid">
-      <div className="batch-pro-left">
-        <div className="batch-pro-head">
-          <h2 id="batch-pro-heading" ref={headingRef} tabIndex={-1}>Rename up to 50 loops per batch</h2>
-          <p className="batch-pro-lead">Add BPM, key and Camelot. Download a ZIP and mapping.csv.</p>
-        </div>
-        <div className="pro-comparison">
-          <div><strong>Free</strong><span>3 loops · BPM · ZIP</span></div>
-          <div><strong>Pro</strong><span>Up to 50 loops · 64 MB total · 8 MB &amp; 30s/file · BPM + key · ZIP + CSV</span></div>
-        </div>
-        <ul className="pro-trust" aria-label="Purchase terms">{trustItems.map(item => <li key={item}>{item}</li>)}</ul>
+    <div className="bp-batch-pro-compare">
+      <div className="bp-batch-pro-head">
+        <h2 id="batch-pro-heading" ref={headingRef} tabIndex={-1}>{offer.heading}</h2>
+        <p>{offer.body}</p>
       </div>
-      <div className="batch-pro-right">
-        <div className="batch-pro-price"><strong>$4.99</strong><span>one-time · up to 50 loops</span></div>
-        <button type="button" className="ss-primary" data-pro-action="buy" data-product="pro" {...proOfferTags}
-          disabled={opening} onClick={async e => {
-            if (!e.isTrusted || e.defaultPrevented || lock.current !== undefined) return
-            // Guard the synchronous navigation gap against double-clicks and allow recovery if blocked.
-            lock.current = window.setTimeout(reset, 4000)
-            setOpening(true)
-            setCheckoutError('')
-            funnel.trackCtaClick(() => visibleCheckRef.current())
-            const outcome = await checkout('pro', {silentAlert: true})
-            if (outcome === 'storage_blocked') {
-              reset()
-              setCheckoutError('Checkout requires first-party cookies and tab storage. Enable them for this site and try again.')
-              funnel.trackCheckoutError('storage_blocked')
-            }
-          }}>{opening ? 'Opening account…' : 'Continue with Pro — $4.99 once'}</button>
-        <p className="pro-buy-note">
-          {signedIn
-            ? `No subscription. Pay once via Waffo as ${billing.account!.label}.`
-            : 'No subscription. Sign in with Google to pay via Waffo.'}
-        </p>
-        {checkoutError && <p className="pro-checkout-error" role="alert">{checkoutError}</p>}
-        <button type="button" className="pro-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>
-      </div>
+      <CapacityMeter compact />
+      <table className="bp-diff-ledger" aria-label="Free versus Pro batch differences">
+        <thead>
+          <tr><th scope="col">Included</th><th scope="col">Free ($0)</th><th scope="col">Pro ($4.99 once)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Batch size</th>
+            <td>3 loops</td>
+            <td>Up to 50 loops · 64 MB total</td>
+          </tr>
+          <tr>
+            <th scope="row">Filename</th>
+            <td><code>Loop_<span className="bp-tok-bpm">124BPM</span>.wav</code></td>
+            <td><code>Loop_<span className="bp-tok-bpm">124BPM</span>_<span className="bp-tok-key">11A</span>_<span className="bp-tok-key">F#m</span>.wav</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Export</th>
+            <td>ZIP only</td>
+            <td>ZIP + <code className="bp-tok-csv">mapping.csv</code> (BPM, Key, Camelot)</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    {signedIn ? (
-      <p className="pro-account">
-        <span>Signed in as {billing.account!.label}.</span>
-        <a href="/api/pay/account">Account settings</a>
+    <div className="bp-batch-pro-buy">
+      <div className="bp-batch-price">
+        <strong>$4.99</strong>
+        <span>Paid once, no renewal</span>
+      </div>
+      <button type="button" className="ss-primary bp-cta" data-pro-action="buy" data-product="pro" {...proOfferTags}
+        disabled={opening} onClick={async e => {
+          if (!e.isTrusted || e.defaultPrevented || lock.current !== undefined) return
+          // Guard the synchronous navigation gap against double-clicks and allow recovery if blocked.
+          lock.current = window.setTimeout(reset, 4000)
+          setOpening(true)
+          setCheckoutError('')
+          funnel.trackCtaClick(() => visibleCheckRef.current())
+          const outcome = await checkout('pro', {silentAlert: true})
+          if (outcome === 'storage_blocked') {
+            reset()
+            setCheckoutError('Checkout requires first-party cookies and tab storage. Enable them for this site and try again.')
+            funnel.trackCheckoutError('storage_blocked')
+          }
+        }}>{opening ? 'Opening account…' : 'Continue with Pro — $4.99 once'}</button>
+      <p className="bp-buy-note">
+        {signedIn
+          ? `No subscription. Pay once via Waffo as ${billing.account!.label}.`
+          : 'No subscription. Sign in with Google to pay via Waffo.'}
       </p>
-    ) : (
-      <p className="pro-account">
-        <span>Already purchased Pro? Restore access on this browser.</span>
-        <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">Google account · Restore purchases</a>
-      </p>
-    )}
+      {checkoutError && <p className="bp-checkout-error" role="alert">{checkoutError}</p>}
+      <ul className="bp-trust-list" aria-label="Purchase and privacy guarantees">
+        <li><ShieldLocalIcon /><span>Zero upload: all audio stays inside your browser</span></li>
+        <li><OnceIcon /><span>One-time $4.99 unlock, never a subscription</span></li>
+        {signedIn ? (
+          <li><RestoreIcon /><span>Signed in as {billing.account!.label} · <a href="/api/pay/account">Account settings</a></span></li>
+        ) : (
+          <li><RestoreIcon /><span>Pay via Waffo or <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">restore Pro with Google</a></span></li>
+        )}
+      </ul>
+      {onDismissFree && <button type="button" className="bp-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>}
+    </div>
   </aside>
 }

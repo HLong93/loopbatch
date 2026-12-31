@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {
+  ENTRY_PAYWALL_SHOWN_KEY,
   PRO_ANCHOR_VARIANT,
   makeProAnchorFunnel,
   makeProTracker,
@@ -115,6 +116,114 @@ test('watchProVisibility requires 50% visibility of card and button for 1 contin
   assert.equal(events[0].props.surface, 'batch_pro')
   assert.equal(events[0].props.variant, PRO_ANCHOR_VARIANT)
   watcher.stop()
+})
+
+test('same-entry paywall_shown is deduped via boolean history.state across reload/back without IDs, while new entries stay counted', t => {
+  t.mock.timers.enable({apis: ['setTimeout']})
+  const events = []
+  const emit = (name, props) => events.push({name, props})
+
+  function makeHistory(initialState = null) {
+    const calls = []
+    return {
+      state: initialState,
+      calls,
+      replaceState(nextState, title, url) {
+        this.state = nextState
+        calls.push({nextState, title, url})
+      },
+    }
+  }
+
+  // 1. Entry A arrives from /pricing/ -> /batch/#pro, preserves Next.js internal history keys
+  const entryA = makeHistory({__NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: ['root']})
+  globalThis.window = Object.assign(new EventTarget(), {
+    navigator: {},
+    history: entryA,
+    setTimeout,
+    clearTimeout,
+    innerWidth: 375,
+    innerHeight: 812,
+  })
+  globalThis.document = Object.assign(new EventTarget(), {visibilityState: 'visible'})
+  let observed = 0
+  let change
+  globalThis.IntersectionObserver = class {
+    constructor(cb) { change = cb }
+    observe() { observed++ }
+    disconnect() {}
+    takeRecords() { return [] }
+  }
+  const card = {isConnected: true, closest: () => null, getBoundingClientRect: () => ({top: 80, bottom: 520, left: 16, right: 359, width: 343, height: 440})}
+  const button = {...card, matches: () => false}
+
+  const firstLoad = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  const w1 = watchProVisibility(card, button, firstLoad)
+  change([{target: card, intersectionRatio: 0.9, isIntersecting: true}, {target: button, intersectionRatio: 1, isIntersecting: true}])
+  t.mock.timers.tick(1000)
+  w1.stop()
+
+  assert.equal(events.length, 1)
+  assert.equal(events[0].name, 'paywall_shown')
+  assert.equal(entryA.state[ENTRY_PAYWALL_SHOWN_KEY], true)
+  assert.equal(entryA.state.__NA, true)
+  assert.deepEqual(Object.keys(entryA.state).sort(), ['__NA', '__PRIVATE_NEXTJS_INTERNALS_TREE', ENTRY_PAYWALL_SHOWN_KEY])
+  assert.equal(entryA.calls[0].url, undefined)
+
+  // 2. Reload or browser Back to Entry A (fresh JS heap, same history.state) -> NO duplicate paywall_shown
+  const observedBeforeReload = observed
+  const reloaded = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(reloaded.hasShown(), true)
+  const w2 = watchProVisibility(card, button, reloaded)
+  assert.equal(observed, observedBeforeReload)
+  assert.equal(reloaded.trackPaywallShown(), false)
+  // Clicking CTA after returning still emits cta_click without backfilling a 2nd paywall_shown
+  assert.equal(reloaded.trackCtaClick(() => true), true)
+  w2.stop()
+  assert.deepEqual(events.map(e => e.name), ['paywall_shown', 'cta_click'])
+
+  // 3. Fast click on a fresh entry (Entry B) backfills paywall_shown AND marks history.state so Back does not duplicate
+  const entryB = makeHistory({__NA: true})
+  window.history = entryB
+  const fastClickLoad = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(fastClickLoad.trackCtaClick(() => true), true)
+  assert.equal(entryB.state[ENTRY_PAYWALL_SHOWN_KEY], true)
+  const backToEntryB = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(backToEntryB.hasShown(), true)
+  assert.equal(backToEntryB.trackPaywallShown(), false)
+  assert.deepEqual(events.map(e => e.name), ['paywall_shown', 'cta_click', 'paywall_shown', 'cta_click'])
+
+  // 4. Reload before 1s elapsed on Entry C (never emitted yet) still counts once after reload
+  const entryC = makeHistory({__NA: true})
+  window.history = entryC
+  const quickLeave = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  const w3 = watchProVisibility(card, button, quickLeave)
+  change([{target: card, intersectionRatio: 0.9, isIntersecting: true}, {target: button, intersectionRatio: 1, isIntersecting: true}])
+  t.mock.timers.tick(300)
+  w3.stop()
+  assert.equal(entryC.calls.length, 0)
+  const afterQuickReload = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(afterQuickReload.hasShown(), false)
+  assert.equal(afterQuickReload.trackPaywallShown(), true)
+  assert.equal(entryC.state[ENTRY_PAYWALL_SHOWN_KEY], true)
+
+  // 5. DNT/GPC never writes history.state and never emits
+  const entryDnt = makeHistory({__NA: true})
+  window.history = entryDnt
+  window.navigator = {globalPrivacyControl: true}
+  const dntFunnel = makeProAnchorFunnel({surface: 'batch_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(dntFunnel.trackPaywallShown(), false)
+  assert.equal(dntFunnel.trackCtaClick(() => true), false)
+  assert.equal(entryDnt.calls.length, 0)
+
+  // 6. PricingPro resetOfferOpen supports a fresh new entry after BFCache Back to /pricing/
+  window.navigator = {}
+  const pricing = makeProAnchorFunnel({surface: 'pricing_pro', source: 'pricing_pro', allowed: yes, emit})
+  assert.equal(pricing.trackOfferOpen(), true)
+  assert.equal(pricing.trackOfferOpen(), false)
+  pricing.resetOfferOpen()
+  assert.equal(pricing.trackOfferOpen(), true)
+  assert.equal(events.filter(e => e.name === 'offer_open').length, 2)
 })
 
 test('one hit per placement and step; a click cannot synthesize an impression, redirect or purchase', () => {

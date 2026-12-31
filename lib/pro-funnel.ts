@@ -19,6 +19,34 @@ export const PRO_ANCHOR_VARIANT = 'lb_pro_anchor_v1'
 export const PRO_OFFER_ID = 'pro'
 export const PRO_PLAN_ID = 'pro'
 
+// Boolean-only marker stored on the current browser history entry (history.state)
+// so reloading or pressing browser Back to the same entry never double-counts
+// paywall_shown, while a fresh /pricing/ -> /batch/#pro navigation creates a new
+// history entry and is still counted. No tracking ID, cookie, or storage is used.
+export const ENTRY_PAYWALL_SHOWN_KEY = '__lbProPaywallShown'
+
+function readEntryPaywallShown(): boolean {
+  try {
+    if (typeof window === 'undefined') return false
+    const state = window.history?.state
+    return Boolean(state && typeof state === 'object' && Reflect.get(state, ENTRY_PAYWALL_SHOWN_KEY) === true)
+  } catch {
+    return false
+  }
+}
+
+function markEntryPaywallShown(): void {
+  try {
+    if (typeof window === 'undefined' || typeof window.history?.replaceState !== 'function') return
+    const current = window.history.state
+    if (current && typeof current === 'object' && Reflect.get(current, ENTRY_PAYWALL_SHOWN_KEY) === true) return
+    const base = current && typeof current === 'object' && !Array.isArray(current) ? current : {}
+    window.history.replaceState({...base, [ENTRY_PAYWALL_SHOWN_KEY]: true}, '')
+  } catch {
+    /* History state is best-effort and must never interrupt viewing or checkout. */
+  }
+}
+
 type Hit = {v: 1, surface: Surface} & (
   | {event: 'paywall_impression'}
   | {event: 'paywall_cta_click', cta_kind: 'nav_pricing_click' | 'buy_cta_click'}
@@ -105,10 +133,16 @@ export function makeProAnchorFunnel(options: {
   emit: Emit
 }) {
   const {surface, allowed, emit} = options
+  const persistShown = surface === 'batch_pro'
   let currentSource: ProEntrySource = options.source
   let opened = false
-  let shown = false
+  let shown = persistShown && readEntryPaywallShown()
   let activated = false
+
+  function hasShown(): boolean {
+    if (!shown && persistShown && readEntryPaywallShown()) shown = true
+    return shown
+  }
 
   function permitted(): boolean {
     try {
@@ -135,6 +169,10 @@ export function makeProAnchorFunnel(options: {
     currentSource = next
   }
 
+  function resetOfferOpen() {
+    opened = false
+  }
+
   function trackOfferOpen(): boolean {
     if (surface !== 'pricing_pro' || opened || !permitted()) return false
     opened = true
@@ -147,8 +185,9 @@ export function makeProAnchorFunnel(options: {
   }
 
   function trackPaywallShown(): boolean {
-    if (surface !== 'batch_pro' || shown || !permitted()) return false
+    if (surface !== 'batch_pro' || hasShown() || !permitted()) return false
     shown = true
+    markEntryPaywallShown()
     try {
       emit('paywall_shown', baseProps())
       return true
@@ -160,8 +199,9 @@ export function makeProAnchorFunnel(options: {
   function trackCtaClick(cardVisibleNow?: () => boolean): boolean {
     if (surface !== 'batch_pro' || activated || !permitted()) return false
     // Backfill one paywall_shown if the card is genuinely visible on a fast click.
-    if (!shown && cardVisibleNow?.() === true) {
+    if (!hasShown() && cardVisibleNow?.() === true) {
       shown = true
+      markEntryPaywallShown()
       try {
         emit('paywall_shown', baseProps())
       } catch {
@@ -190,11 +230,12 @@ export function makeProAnchorFunnel(options: {
   return {
     permitted,
     setSource,
+    resetOfferOpen,
     trackOfferOpen,
     trackPaywallShown,
     trackCtaClick,
     trackCheckoutError,
-    hasShown: () => shown,
+    hasShown,
     hasActivated: () => activated,
   }
 }
@@ -224,7 +265,7 @@ export function watchProVisibility(
     return funnel.permitted() && isOfferElementVisible(card, control)
   }
 
-  if (typeof IntersectionObserver !== 'function') {
+  if (typeof IntersectionObserver !== 'function' || funnel.hasShown()) {
     return {stop: () => {}, isVisibleNow}
   }
 
