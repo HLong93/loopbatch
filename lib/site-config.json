@@ -343,8 +343,8 @@
     {
       "path": "/loop-length-calculator/",
       "contentKey": "loop-length-calculator",
-      "title": "Loop Length Calculator | LoopBatch",
-      "description": "Calculate seconds from bars and tempo in 4/4, 3/4 or 6/8, or find the BPM from a measured loop length.",
+      "title": "Bars to Seconds Calculator by BPM | LoopBatch",
+      "description": "Convert bars to seconds from BPM in 4/4, 3/4 or 6/8, or calculate BPM from a measured loop length before setting your DAW grid.",
       "index": true,
       "canonical": "/loop-length-calculator/",
       "navLabel": "Loop Length Calculator",
@@ -353,9 +353,10 @@
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
+        "Bars to Seconds Calculator",
         "Loop Length Calculator"
       ],
-      "lastModified": "2026-12-22"
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/bpm-to-ms/",
