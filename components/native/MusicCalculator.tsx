@@ -12,6 +12,7 @@ import {
   type TempoStretchMode,
 } from '@/lib/tempo-change'
 import {PrintButton, StudioSheet} from './StudioSheet'
+import LoopLengthCalculator from './LoopLengthCalculator'
 
 const defaults = {bars:'4',meter:'4',bpm:'120',seconds:'8',rate:'48000',frames:'480',ms:'1',mode:'forward'}
 type Key = keyof typeof defaults
@@ -236,28 +237,22 @@ function TempoChangeCalculator(){
 
 export default function MusicCalculator({path}:{path:string}){
   const [v,set]=useState(defaults)
-  const reverse=v.mode==='reverse', loop=path==='/loop-length-calculator/',samples=path==='/samples-to-ms/'
-  useEffect(()=>{
-    if(loop && window.location.hash==='#four-bar-example'){
-      set({...defaults,mode:'reverse',meter:'4',bars:'4',seconds:'7.5294'})
-    }
-  },[loop])
+  const reverse=v.mode==='reverse', samples=path==='/samples-to-ms/'
 
   if(path==='/tempo-change-calculator/') return <TempoChangeCalculator/>
+  if(path==='/loop-length-calculator/') return <LoopLengthCalculator/>
 
-  const fields:Numeric[]=loop?['bars',reverse?'seconds':'bpm']:samples?[reverse?'ms':'frames']:['bars','bpm']
+  const fields:Numeric[]=samples?[reverse?'ms':'frames']:['bars','bpm']
   const invalid=fields.some(k=>error(k,v[k]))
   const rows=invalid?[]:results(path,v)
   const inputs:[string,string][]=fields.map(k=>[labels[k],v[k]])
-  if(loop)inputs.push(['Time signature',v.meter==='2'?'6/8':v.meter+'/4'])
   if(samples)inputs.push(['Sample rate',v.rate+' Hz'])
-  const title=loop?'Loop length & tempo':'Samples & milliseconds'
+  const title='Samples & milliseconds'
   const update=(key:Key,value:string)=>set(prev=>({...prev,[key]:value}))
   function choose(key:Key,label:string,options:string[][]){return <label className="ss-field-control">{label}<select value={v[key]} onChange={e=>update(key,e.target.value)}>{options.map(([value,text])=><option value={value} key={value}>{text}</option>)}</select></label>}
   return <div className="musicCalc ss-switcher" data-clarity-mask="true">
     <div className="ss-flow">
-      {(loop||samples)&&choose('mode','Calculate',[['forward',loop?'Loop length':'Frames to milliseconds'],['reverse',loop?'Tempo from length':'Milliseconds to frames']])}
-      {loop&&choose('meter','Time signature',[['4','4/4 · 4 quarter notes'],['3','3/4 · 3 quarter notes'],['2','6/8 · 2 dotted quarters']])}
+      {samples&&choose('mode','Calculate',[['forward','Frames to milliseconds'],['reverse','Milliseconds to frames']])}
       {samples&&choose('rate','Sample rate',[44100,48000,88200,96000,192000].map(h=>[String(h),h+' Hz']))}
       {fields.map(k=>{const message=error(k,v[k]);return <div key={k}><label className="ss-field-control">{labels[k]}<input type="text" autoComplete="off" inputMode={k==='frames'||k==='bars'?'numeric':'decimal'} value={v[k]} onChange={e=>update(k,e.target.value)} aria-invalid={!!message} aria-describedby={message?k+'-error':undefined}/></label>{message&&<p id={k+'-error'} role="alert">{message}</p>}</div>})}
       <button className="ss-secondary" type="button" onClick={()=>set(defaults)}>Reset defaults</button>
@@ -265,7 +260,6 @@ export default function MusicCalculator({path}:{path:string}){
     </div>
     <div className="musicResult-col">
       <div aria-live="polite" aria-atomic="true" className="musicResult">{invalid? 'Check the highlighted fields to see your result.':<Result rows={rows}/>}</div>
-      {loop && <p className="calc-context-link">Need to change a loop’s tempo? <a href="/tempo-change-calculator/">Calculate playback rate, speed % and new duration →</a></p>}
     </div>
     <StudioSheet title={title} fields={invalid?[]:[...inputs,...rows]}>
       {invalid&&<p>Check your inputs before printing.</p>}

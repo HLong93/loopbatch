@@ -101,7 +101,7 @@ test('slower and unchanged tempos format signed speed and varispeed pitch withou
   assert.equal(same.pitchShift, '0 st')
 })
 
-test('HLO-600 metadata updated on /tempo-change-calculator/ while /loop-length-calculator/ stays unchanged', () => {
+test('HLO-600 metadata stays intact on /tempo-change-calculator/ alongside HLO-719 /loop-length-calculator/', () => {
   const tempoRoute = siteConfig.routes.find(r => r.path === '/tempo-change-calculator/')
   assert.equal(tempoRoute.title, 'Tempo Change Calculator: BPM to Speed % & Duration')
   assert.equal(
@@ -115,11 +115,8 @@ test('HLO-600 metadata updated on /tempo-change-calculator/ while /loop-length-c
   assert.equal(tempoContent.schema.description, tempoRoute.description)
 
   const loopRoute = siteConfig.routes.find(r => r.path === '/loop-length-calculator/')
-  assert.equal(loopRoute.title, 'Loop Length Calculator | LoopBatch')
-  assert.equal(
-    loopRoute.description,
-    'Calculate seconds from bars and tempo in 4/4, 3/4 or 6/8, or find the BPM from a measured loop length.',
-  )
-  assert.equal(loopLengthContent.title, 'Loop Length Calculator | LoopBatch')
-  assert.equal(loopLengthContent.h1, 'Loop Length Calculator')
+  assert.equal(loopRoute.title, 'Bars to Seconds Calculator by BPM | LoopBatch')
+  assert.equal(loopLengthContent.title, loopRoute.title)
+  assert.equal(loopLengthContent.description, loopRoute.description)
+  assert.equal(loopLengthContent.h1, 'Bars to Seconds Calculator')
 })
