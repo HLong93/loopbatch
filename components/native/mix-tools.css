@@ -1,0 +1,12 @@
+.mix-sheet { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); width:min(100%,48rem); margin-inline:auto; text-align:left; font-variant-numeric:tabular-nums }
+.mix-sheet label,.mix-sheet output { display:grid; gap:.35rem; font-weight:600 }
+.mix-sheet :is(button,input,select) { width:100%; min-width:0; min-height:46px; padding:.55rem .75rem; font:inherit; color:var(--text); background:var(--background); border:1px solid var(--line); border-radius:8px }
+.mix-sheet button { cursor:pointer }
+.mix-sheet button:hover { border-color:var(--accent) }
+.mix-sheet button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); font-weight:700 }
+.mix-sheet :focus-visible { outline:2px solid var(--accent-ink); outline-offset:3px }
+.mix-sheet output { border-inline-start:3px solid var(--accent); background:var(--accent-soft); padding:.8rem; overflow-wrap:anywhere }
+.mix-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
+.inside .mix-sheet :is(th,td) { padding:.55rem .35rem; text-align:right; font-size:clamp(.8rem,2vw,1rem); overflow-wrap:anywhere }
+.mix-sheet caption { text-align:left; padding-bottom:.5rem }
+@media(max-width:480px){.inside .mix-sheet {padding:.65rem}.mix-sheet button{font-size:.875rem;padding:.35rem}.inside .mix-sheet :is(th,td){padding:.5rem .14rem}}

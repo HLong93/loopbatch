@@ -1,0 +1,13 @@
+{
+  "title":"Camelot Wheel Key Chart for Harmonic Mixing | LoopBatch",
+  "description":"Look up all 24 Camelot codes and compare adjacent keys, relative major or minor, and parallel mode changes before mixing two tracks.",
+  "h1":"Camelot wheel key chart",
+  "heroText":"Choose a key or press a code to plan the next transition. The left column is minor (A); the right is major (B). Names in parentheses are alternate spellings of the same pitch in equal temperament.",
+  "ctas":[],
+  "sections":[
+    {"id":"neighbors","title":"Build a transition from 8A","body":"Start with A minor (8A). Stay on 8A to keep the scale, step down one wheel number to D minor (7A), or up one to E minor (9A). The number is a position, not a semitone count. After 12A the next position is 1A."},
+    {"id":"modes","title":"Relative and parallel are different moves","body":"Switching to 8B gives C major. It shares the notes of A natural minor but changes the tonal center. A major (11B) keeps the A root instead and introduces C♯, F♯ and G♯. Treat that parallel switch as contrast: try it during a drum break rather than across sustained chords."},
+    {"id":"listen","title":"Check the actual overlap","body":"Loop the outgoing bass and incoming hook together. Check the pitch after matching tempo: changing playback speed without key lock also shifts pitch. If a held note rubs against the bass, shorten the blend or move it to a percussion-only phrase. BPM labels help find similarly paced files; they do not certify a key match."}
+  ],
+  "schema":{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Camelot Wheel Key Chart","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}}
+}
