@@ -236,6 +236,152 @@ export default {
 };
 
 const widgetPath = '/embed/bpm-delay/';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CREATE_EMAIL_LEADS_SQL = 'CREATE TABLE IF NOT EXISTS email_leads (id TEXT PRIMARY KEY, email TEXT NOT NULL, source_path TEXT, summary_json TEXT, marketing_opt_in INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)';
+
+function writeFunnelPoint(env, point) {
+  try {
+    env?.SITE_FUNNEL?.writeDataPoint?.(point);
+  } catch { /* Analytics Engine must never block requests or fail in dev/tests. */ }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function emailJson(body, status = 200, extraHeaders = {}) {
+  return Response.json(body, {
+    status,
+    headers: {
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'X-Content-Type-Options': 'nosniff',
+      ...extraHeaders,
+    },
+  });
+}
+
+function buildLoopBatchEmail(sourcePath, summary) {
+  const lines = [
+    'Your LoopBatch BPM & Key Batch Checklist',
+    '',
+    '1. Confirm half-time vs double-time against your DAW bar grid before renaming.',
+    '2. Keep filenames collision-safe ({name}_{bpm}BPM) so repeated stems never overwrite each other.',
+    '3. For full 50-loop packs with Key, Camelot codes, and mapping.csv, open https://audiobpmcalculator.com/batch/',
+  ];
+  const tracks = Array.isArray(summary?.tracks) ? summary.tracks.slice(0, 50) : [];
+  if (tracks.length > 0) {
+    lines.push('', `Session summary (${tracks.length} loop${tracks.length === 1 ? '' : 's'} from ${sourcePath}):`);
+    for (const item of tracks) {
+      const orig = typeof item?.original === 'string' ? item.original.slice(0, 120) : '';
+      const out = typeof item?.filename === 'string' ? item.filename.slice(0, 120) : '';
+      const bpm = Number.isFinite(Number(item?.bpm)) ? `${Number(item.bpm)} BPM` : '';
+      if (orig || out) lines.push(`- ${orig}${out ? ` -> ${out}` : ''}${bpm ? ` (${bpm})` : ''}`);
+    }
+  } else if (typeof summary?.note === 'string' && summary.note.trim()) {
+    lines.push('', `Summary note: ${summary.note.trim().slice(0, 400)}`);
+  }
+  lines.push('', 'Audio stays locally in your browser — LoopBatch never uploads your audio files.');
+  const text = lines.join('\n');
+  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;line-height:1.55;color:#111827;max-width:600px">${lines.map((line) => line ? `<p style="margin:0 0 10px">${escapeHtml(line)}</p>` : '').join('')}</div>`;
+  return { subject: 'Your LoopBatch BPM & Key Batch Checklist', text, html };
+}
+
+export async function handleEmailReport(request, env, sendFetch = fetch) {
+  const incoming = new URL(request.url);
+  const envName = String(env?.SHIPSITE_ENVIRONMENT || 'production');
+  if (request.method !== 'POST') {
+    return emailJson({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
+  }
+  const reqOrigin = request.headers.get('origin');
+  if (reqOrigin && reqOrigin !== incoming.origin) {
+    return emailJson({ error: 'invalid_origin' }, 403);
+  }
+  const raw = await request.text();
+  if (raw.length > 16384) {
+    return emailJson({ error: 'payload_too_large' }, 413);
+  }
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return emailJson({ error: 'invalid_input' }, 400);
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return emailJson({ error: 'invalid_input' }, 400);
+  }
+  const sourcePathRaw = typeof body.sourcePath === 'string' ? body.sourcePath.trim()
+    : typeof body.source_path === 'string' ? body.source_path.trim() : '/';
+  const sourcePath = sourcePathRaw.startsWith('/') ? sourcePathRaw.slice(0, 120) : '/';
+  if (typeof body.website === 'string' && body.website.trim().length > 0) {
+    writeFunnelPoint(env, { blobs: ['email_report', 'honeypot', sourcePath, envName], doubles: [0, 1], indexes: ['email_report'] });
+    return emailJson({ ok: true, emailed: false }, 200);
+  }
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    writeFunnelPoint(env, { blobs: ['email_report', 'invalid_email', sourcePath, envName], doubles: [0, 1], indexes: ['email_report'] });
+    return emailJson({ error: 'invalid_email' }, 400);
+  }
+  const marketingOptIn = body.marketingOptIn === true || body.marketing_opt_in === true ? 1 : 0;
+  let summaryJson = null;
+  if (body.summary !== undefined && body.summary !== null) {
+    try {
+      const encoded = typeof body.summary === 'string' ? body.summary : JSON.stringify(body.summary);
+      summaryJson = encoded.slice(0, 4000);
+    } catch {
+      summaryJson = null;
+    }
+  }
+  if (!env?.DB?.prepare) {
+    writeFunnelPoint(env, { blobs: ['email_report', 'no_db', sourcePath, envName], doubles: [marketingOptIn, 1], indexes: ['email_report'] });
+    return emailJson({ error: 'storage_unavailable' }, 503);
+  }
+  const id = 'lead_' + crypto.randomUUID().replaceAll('-', '').slice(0, 16);
+  const createdAt = new Date().toISOString();
+  try {
+    const createStmt = env.DB.prepare(CREATE_EMAIL_LEADS_SQL);
+    if (typeof createStmt.run === 'function') await createStmt.run();
+    else await createStmt.bind().run();
+    await env.DB.prepare(
+      'INSERT INTO email_leads (id, email, source_path, summary_json, marketing_opt_in, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(id, email, sourcePath, summaryJson, marketingOptIn, createdAt).run();
+  } catch {
+    writeFunnelPoint(env, { blobs: ['email_report', 'db_error', sourcePath, envName], doubles: [marketingOptIn, 1], indexes: ['email_report'] });
+    return emailJson({ error: 'storage_unavailable' }, 503);
+  }
+
+  let emailed = false;
+  const content = buildLoopBatchEmail(sourcePath, typeof body.summary === 'object' ? body.summary : null);
+  const from = typeof env?.EMAIL_FROM === 'string' && env.EMAIL_FROM.trim()
+    ? env.EMAIL_FROM.trim()
+    : 'LoopBatch <reports@audiobpmcalculator.com>';
+  if (typeof env?.RESEND_API_KEY === 'string' && env.RESEND_API_KEY.trim()) {
+    try {
+      const res = await sendFetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ from, to: [email], subject: content.subject, text: content.text, html: content.html }),
+        signal: AbortSignal.timeout(8000),
+      });
+      emailed = res.ok;
+    } catch { /* Lead is already safely stored in D1. */ }
+  } else if (typeof env?.EMAIL?.send === 'function') {
+    try {
+      await env.EMAIL.send({ from, to: email, subject: content.subject, text: content.text, html: content.html });
+      emailed = true;
+    } catch { /* Lead is already safely stored in D1. */ }
+  }
+
+  writeFunnelPoint(env, {
+    blobs: ['email_report', emailed ? 'emailed' : 'stored', sourcePath, envName],
+    doubles: [marketingOptIn, 1],
+    indexes: ['email_report'],
+  });
+  return emailJson({ ok: true, id, stored: true, emailed }, 200);
+}
 
 // Only this static document may be framed by other sites. Fetch an anonymous
 // asset (no query, credentials, Range or referrer), never the site shell/API.
@@ -291,9 +437,17 @@ async function serve(request, env, ctx) {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
 
     if (incoming.pathname === '/_funnel') return api(request, env);
+    if (incoming.pathname === '/api/email-report') return handleEmailReport(request, env);
     if (incoming.pathname === widgetPath) return serveWidget(request, env);
     if (incoming.pathname.startsWith('/metrics/') && env.SHIPSITE_ENVIRONMENT === 'production') {
       return googleGateway(request);
+    }
+    if (request.method === 'GET' && (incoming.pathname === '/batch/' || incoming.pathname === '/batch')) {
+      writeFunnelPoint(env, {
+        blobs: ['page_hit', '/batch/', String(env?.SHIPSITE_ENVIRONMENT || 'production')],
+        doubles: [1],
+        indexes: ['batch'],
+      });
     }
     const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await pageAsset(request, env, ctx);
     if (incoming.pathname.startsWith("/api/pay/") && response.headers.has("Content-Security-Policy")) return response;

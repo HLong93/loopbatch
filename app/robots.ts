@@ -12,7 +12,15 @@ export default function robots(): MetadataRoute.Robots {
   // and the default policy together so none can follow checkout links.
   return {
     rules: {
-      userAgent: ["*", "OAI-SearchBot", "PerplexityBot"],
+      userAgent: [
+        "*",
+        "OAI-SearchBot",
+        "ChatGPT-User",
+        "PerplexityBot",
+        "Perplexity-User",
+        "Claude-SearchBot",
+        "Claude-User",
+      ],
       allow: "/",
       disallow: ["/api/", "/uploads/", "/downloads/", "/*?file=", "/*?*&file=", "/*?download=", "/*?*&download="],
     },

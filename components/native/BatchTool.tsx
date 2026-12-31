@@ -6,6 +6,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
 import {PrintButton, TrackSheet} from './StudioSheet'
 import ProCard from './ProCard'
+import EmailReportCard from './EmailReportCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
 import {download,preview,testLoop} from '@/lib/batch'
@@ -299,6 +300,9 @@ export default function BatchTool(){
  {!rows.length&&!drawer&&<RenameExample/>}
  {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)} limitAttempt={drawer?limitAttempt:null} exported={exported}/>}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
+ <EmailReportCard sourcePath="/batch/" pattern={pattern} tracks={tracks.map(r=>({
+   original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed
+ }))}/>
  <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
    original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
  }))}/>
