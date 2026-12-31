@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopBatch · Offline BPM Review</title>
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.mjs"></script>
+</head>
+<body>
+<main>
+  <header><strong>▥ LoopBatch</strong><span>● Offline review</span></header>
+  <h1>Check the beat.</h1>
+  <p>Choose one short loop with a steady pulse. Audio and filenames stay on this device.</p>
+  <label for="file">Local audio · up to 20 MB / 60 seconds</label>
+  <input type="file" id="file" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg">
+  <p id="status" role="status">Try a WAV with at least four beats.</p>
+  <section hidden>
+    <audio controls loop aria-label="Listen to the loop"></audio>
+    <h2 id="estimate"></h2>
+    <p id="comparison"></p>
+    <div id="choices"></div>
+    <label for="manual">Your reviewed BPM</label>
+    <input id="manual" type="number" min="1" max="480" step="any" required>
+    <button id="confirm">Confirm BPM</button>
+    <p id="result" role="status"></p>
+  </section>
+  <footer>
+    <h2>Rename and export</h2>
+    <p>Open the website and select your files again to preview names and download a ZIP. No files or review values transfer.</p>
+    <button id="batch">Open LoopBatch /batch/ ↗</button>
+    <p>Website: 3 files per batch free. Pro: $4.99 once, up to 50 per batch.</p>
+  </footer>
+</main>
+</body>
+</html>
