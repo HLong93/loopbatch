@@ -1,0 +1,16 @@
+:root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; color: #f2f4fa; background: #111419; }
+main { max-width: 36rem; margin: 5vh auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; color: #adf187; }
+h1 { font-size: clamp(2rem, 8vw, 3.8rem); line-height: 1.1; letter-spacing: -.05em; margin-bottom: 0; }
+h2 { font-size: 1.4rem; margin-bottom: 0; }
+p { color: #bec6d1; overflow-wrap: anywhere; }
+label { display: block; margin: 1.4rem 0 .5rem; font-weight: 600; }
+button, input, ::file-selector-button { font: inherit; padding: .7rem; border: 1px solid #525d6b; border-radius: .6rem; background: #232933; margin: 0 .4rem .4rem 0; box-sizing: border-box; }
+button, ::file-selector-button { cursor: pointer; }
+button:hover, ::file-selector-button:hover { border-color: #adf187; }
+#confirm, ::file-selector-button { color: #152312; background: #adf187; font-weight: 650; }
+#file, audio { width: 100%; }
+#manual { width: 8rem; }
+#result, #status { color: #adf187; }
+footer, section { border-top: 1px solid #38404b; padding-top: 1rem; }
+footer p { font-size: .9rem; }
