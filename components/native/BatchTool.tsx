@@ -1,6 +1,6 @@
 'use client'
 import {useBilling,checkPayment} from '@/lib/billing'
-import {BatchPro} from './ProOffer'
+import {BatchPro,CapacityMeter} from './ProOffer'
 import {tempo} from '@/lib/tempo'
 import {useEffect,useRef,useState} from 'react'
 import {Pack} from './OwnerTesting'
@@ -9,6 +9,7 @@ import ProCard from './ProCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
 import {download,preview,testLoop} from '@/lib/batch'
+import {assessBatchAttempt,describeFreeLimitNotice,type BatchLimitAssessment} from '@/lib/batch-offer'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -53,6 +54,7 @@ export default function BatchTool(){
  const [rows,setRows]=useState<Row[]>([])
  const [busy,setBusy]=useState(false)
  const [drawer,setDrawer]=useState(false)
+ const [limitAttempt,setLimitAttempt]=useState<BatchLimitAssessment|null>(null)
  const [exported,setExported]=useState(false)
  const [message,setMessage]=useState('')
  const nextRowIdRef=useRef(0)
@@ -125,8 +127,11 @@ export default function BatchTool(){
  }
  async function add(files:File[],demo=false){
   if(!files.length||busy)return
-  setDrawer(!demo && files.length+rows.length>limit)
-  if(files.length+rows.length>limit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
+  const assessment=assessBatchAttempt(rows.map(r=>r.file),files,limit)
+  const overLimit=!demo && assessment.overFreeLimit
+  setDrawer(overLimit)
+  setLimitAttempt(overLimit?assessment:null)
+  if(assessment.overFreeLimit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
   setBusy(true);setExported(false)
   if(!rows.length)countedConfirmation.current=false
   if(demo)count('demo_start','batch_sample')
@@ -206,15 +211,15 @@ export default function BatchTool(){
  return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
  <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
- {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV · MP3 · M4A · 8 MB &amp; 30s per file · stays on this device</div></>}
+ {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV, MP3, or M4A up to 8 MB and 30s each. Processed locally on this device.</div></>}
  <div className="ss-cluster batch-toolbar">
- {rows.length<limit&&<button type="button" className={rows.length?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {rows.length<limit&&<button type="button" className={rows.length||drawer?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
  </div>
  <button type="button" className="batch-btn batch-confirm-all" disabled={busy||!pending.length} onClick={confirmAll}>Confirm all ({pending.length})</button>
- <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setExported(false);setMessage('')}}>Reset</button></>}
+ <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setLimitAttempt(null);setExported(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
  {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace · <a href="/api/pay/account">Google account</a></strong> : billing.returning ? <div className="ss-flow">
@@ -226,7 +231,7 @@ export default function BatchTool(){
    {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
   </div>
  </div> : null}
- {drawer&&<LaunchNotice close={()=>{setDrawer(false);setMessage('');picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ {drawer&&limitAttempt&&<LaunchNotice assessment={limitAttempt} canUpgrade={billing.loaded&&billing.ready===true&&billing.products.includes('pro')&&!pro&&!billing.returning} close={()=>{setDrawer(false);setLimitAttempt(null);setMessage('');picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -281,7 +286,7 @@ export default function BatchTool(){
      patch(id,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
    </>}
    {ready&&<button type="button" className="batch-btn" disabled={busy} onClick={()=>{patch(id,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
-   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);setRows(old=>old.filter(r=>r.id!==id));setExported(false);setDrawer(false);setMessage('')}}>Remove</button>
+   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);setRows(old=>old.filter(r=>r.id!==id));setExported(false);setDrawer(false);setLimitAttempt(null);setMessage('')}}>Remove</button>
    </div>
   </div>
  })}
@@ -291,8 +296,8 @@ export default function BatchTool(){
  <PrintButton disabled={busy||!tracks.length}/>
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
- {!rows.length&&<RenameExample/>}
- {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)}/>}
+ {!rows.length&&!drawer&&<RenameExample/>}
+ {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)} limitAttempt={drawer?limitAttempt:null} exported={exported}/>}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
  <TrackSheet busy={busy} omitted={rows.length-tracks.length} tracks={tracks.map(r=>({
    original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed,demo:r.demo
@@ -301,22 +306,38 @@ export default function BatchTool(){
 }
 
 function RenameExample(){
- return <figure className="batch-example">
-  <figcaption><span>Example · Same name, two takes</span><span className="batch-example-tag">Collision-safe ZIP</span></figcaption>
-  <div className="batch-names">
-   <span className="batch-names-head">Original</span><span className="batch-names-head" aria-hidden="true"/><span className="batch-names-head">Renamed in ZIP</span>
-   <code>Break.wav</code><span className="batch-names-arrow" aria-hidden="true">→</span><code>Break<span>_120BPM</span>.wav</code>
-   <code>break.wav</code><span className="batch-names-arrow" aria-hidden="true">→</span><code>break<span>_120BPM</span><b>_2</b>.wav</code>
+ const arrow=<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 7h9M8.5 3.5L12 7l-3.5 3.5"/></svg>
+ return <figure className="bp-rename-preview">
+  <figcaption className="bp-rename-head"><strong>Collision-safe rename preview</strong><span>Same stem, two takes kept separate</span></figcaption>
+  <div className="bp-rename-rows">
+   <span className="bp-rename-col">Original file</span><span className="bp-rename-col" aria-hidden="true"/><span className="bp-rename-col">Renamed inside ZIP</span>
+   <code>Break.wav</code><span className="bp-rename-arrow" aria-hidden="true">{arrow}</span><code>Break<span className="bp-tok-bpm">_120BPM</span>.wav</code>
+   <code>break.wav</code><span className="bp-rename-arrow" aria-hidden="true">{arrow}</span><code>break<span className="bp-tok-bpm">_120BPM</span><span className="bp-tok-safe">_2</span>.wav</code>
   </div>
-  <div className="batch-example-note">The ZIP keeps both takes. Pro adds <code>mapping.csv</code> with original names, new names, BPM, key and Camelot.</div>
  </figure>
 }
 
-function LaunchNotice({close}:{close:()=>void}){
- return <aside className="ss-flow batch-row" aria-label="Batch limits" role="status">
-  <strong>Free · 3 loops per batch</strong>
-  <p>Choose up to 3 files in total. Remove a row or reset to make room.</p>
-  <button type="button" className="ss-secondary" onClick={close}>Dismiss</button>
+function LaunchNotice({assessment,canUpgrade,close}:{assessment:BatchLimitAssessment,canUpgrade:boolean,close:()=>void}){
+ function jumpToPro(){
+  const target=document.getElementById('pro')
+  if(!target)return
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ const hasRows=assessment.existingCount>0
+ const proRightBelow=canUpgrade&&!hasRows
+ const notice=describeFreeLimitNotice(assessment,canUpgrade)
+ return <aside className={`bp-limit${proRightBelow?' is-inline':''}`} aria-label="Batch limits" role="status">
+  <div className="bp-limit-head">
+   <strong>{notice.heading}</strong>
+   <p>{notice.body}</p>
+  </div>
+  {!canUpgrade&&<CapacityMeter compact/>}
+  <div className="bp-limit-actions">
+   {canUpgrade&&hasRows&&<button type="button" className="ss-secondary bp-limit-jump" onClick={jumpToPro}>Jump to Pro ($4.99 once)</button>}
+   {!canUpgrade&&<a className="ss-secondary bp-limit-jump" href="/pricing/">Compare Free vs Pro</a>}
+   <button type="button" className="ss-secondary bp-limit-dismiss" onClick={close}>{notice.dismissLabel}</button>
+  </div>
  </aside>
 }
 

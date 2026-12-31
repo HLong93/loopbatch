@@ -1,0 +1,1487 @@
+/* LoopBatch /batch/ & /pricing/ studio conversion UI (HLO-613).
+   Scoped strictly to .Batch, .Pricing, and .bp-* so other routes stay untouched. */
+
+/* ── Shared typography & tokens inside /batch/ and /pricing/ ────────────── */
+.Pricing :is(h1, h2, h3),
+.Batch :is(h1, h2, h3),
+.bp-num,
+.bp-price-num {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  letter-spacing: -0.028em;
+}
+
+/* Override app/globals.css generic :has(a.ss-primary) centering rule on /pricing/ */
+main#main.Pricing > .ss-section,
+main#main.Pricing > .ss-section > .ss-container,
+main#main.Pricing > .ss-section :is(.ss-head, .ss-body, .ss-flow),
+main#main.Pricing > .ss-section .ss-flow p {
+  text-align: left;
+  align-items: stretch;
+  justify-items: stretch;
+  margin-inline: 0;
+}
+
+main#main.Pricing > .ss-section a.ss-primary.bp-cta {
+  width: 100%;
+  min-inline-size: 0;
+  padding-inline: 18px;
+  margin-inline: 0;
+}
+
+main#main.Pricing > .ss-section:first-child {
+  padding-block: clamp(0.65rem, 1.1vw, 0.95rem) clamp(0.6rem, 1vw, 0.8rem);
+}
+
+main#main.Pricing > .ss-section:first-child > .ss-container {
+  gap: 6px;
+}
+
+main#main.Pricing > .ss-section:first-child h1 {
+  font-size: clamp(1.75rem, 2.9vw, 2.35rem);
+  line-height: 1.06;
+  max-width: 26ch;
+}
+
+main#main.Pricing > .ss-section:first-child p {
+  font-size: clamp(0.93rem, 1.1vw, 1rem);
+  color: #c3cad6;
+  max-width: 76ch;
+}
+
+main#main.Pricing > #plans {
+  padding-block: clamp(0.75rem, 1.2vw, 1rem) clamp(1.6rem, 2.8vw, 2.4rem);
+}
+
+main#main.Pricing > #plans > .ss-container {
+  gap: 8px;
+}
+
+main#main.Pricing > #plans .ss-head h2 {
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+}
+
+main#main.Pricing > #plans .ss-flow > p:first-child {
+  margin-block: 0 2px;
+  font-size: 0.9rem;
+  color: #b4bdcc;
+}
+
+main#main.Batch > .ss-section:first-child {
+  padding-block: clamp(0.75rem, 1.3vw, 1.05rem) clamp(1.35rem, 2.4vw, 2rem);
+}
+
+main#main.Batch > .ss-section:first-child > .ss-container {
+  gap: 10px;
+}
+
+main#main.Batch > .ss-section:first-child h1 {
+  font-size: clamp(1.75rem, 2.9vw, 2.35rem);
+  line-height: 1.08;
+}
+
+main#main.Batch > .ss-section:first-child > .ss-container > .ss-body > .ss-flow > p:first-child {
+  font-size: 0.95rem;
+  color: #c3cad6;
+  margin-bottom: 2px;
+}
+
+/* ── Proportional 3 vs 50 batch capacity meter (aligned start/end tracks) ─ */
+.bp-meter {
+  display: grid;
+  gap: 7px;
+}
+
+.bp-meter-row {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) 8.25rem;
+  align-items: center;
+  gap: 10px;
+}
+
+.bp-meter-tier {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #9ba3b4;
+}
+
+.bp-meter-row.is-pro .bp-meter-tier {
+  color: #f3f4f6;
+}
+
+.bp-meter-track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: #07090d;
+  border: 1px solid #242a38;
+  overflow: hidden;
+}
+
+/* 10-step calibration ticks along the 50-loop rack (5 loops per tick) */
+.bp-meter-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 1px),
+    rgba(9, 10, 13, 0.58) calc(10% - 1px),
+    rgba(9, 10, 13, 0.58) 10%
+  );
+}
+
+.bp-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.bp-meter-fill.is-free {
+  width: 6%;
+  min-width: 7px;
+  background: #8792a6;
+}
+
+.bp-meter-fill.is-pro {
+  width: 100%;
+  background: var(--accent);
+}
+
+.bp-meter-val {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #c3cad6;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.bp-meter-row.is-pro .bp-meter-val {
+  color: var(--amber);
+}
+
+/* Single-bay capacity bar for /pricing/ columns */
+.bp-bay-meter {
+  display: grid;
+  gap: 6px;
+  padding-block: 8px;
+  border-top: 1px solid #202532;
+  border-bottom: 1px solid #202532;
+}
+
+.bp-bay-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp-bay-meter-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.bp-bay-meter-count strong {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #e5e7eb;
+}
+
+.bp-bay-pro .bp-bay-meter-count strong {
+  color: var(--amber);
+}
+
+.bp-bay-meter-count span {
+  font-size: 0.86rem;
+  color: #9ba3b4;
+}
+
+.bp-bay-meter-ratio {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ff9466;
+}
+
+/* ── Shared CTA & Trust micro-component ─────────────────────────────────── */
+.bp-cta.ss-primary,
+.bp-cta.ss-secondary {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 18px;
+  font-size: 0.96rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.bp-cta.ss-primary {
+  background-color: var(--accent);
+  border: 1px solid #ff8c5a;
+  color: #090a0d;
+  font-weight: 800;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.28), 0 2px 0 #9a2e07;
+}
+
+.bp-cta.ss-primary:hover:not(:disabled) {
+  background-color: #ff7038;
+}
+
+.bp-cta.ss-primary:active:not(:disabled) {
+  background-color: #e84b13;
+}
+
+.bp-cta.ss-primary:focus-visible,
+.bp-cta.ss-secondary:focus-visible,
+.bp-inline-link:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.bp-cta.ss-secondary {
+  background: #141822;
+  border: 1px solid #303748;
+  color: #e5e7eb;
+}
+
+.bp-cta.ss-secondary:hover:not(:disabled) {
+  border-color: #ff9466;
+  color: #ffffff;
+}
+
+.bp-trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.bp-trust-list li {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  font-size: 0.83rem;
+  line-height: 1.4;
+  color: #c3cad6;
+}
+
+.bp-trust-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--ok);
+  flex: none;
+}
+
+.bp-trust-list a {
+  color: #ff9466;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bp-trust-list a:hover {
+  color: #ffb494;
+}
+
+/* ── /pricing/ Unified Dual-Bay Comparison Console ──────────────────────── */
+.bp-console {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  border: 1px solid #262c3a;
+  border-radius: 14px;
+  background: #10131a;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.bp-bay {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(15px, 1.7vw, 19px);
+  min-width: 0;
+}
+
+.bp-bay-free {
+  background: #0d1016;
+  border-right: 1px solid #232836;
+}
+
+.bp-bay-pro {
+  background: #141824;
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.bp-bay-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp-bay-head h3 {
+  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+  font-weight: 750;
+  color: #f3f4f6;
+  margin: 0;
+}
+
+.bp-bay-pro .bp-bay-head h3 {
+  color: #ffffff;
+}
+
+.bp-bay-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #9ba3b4;
+}
+
+.bp-bay-pro .bp-bay-tag {
+  color: #ff9466;
+}
+
+.bp-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bp-price-num {
+  font-size: clamp(2.25rem, 3.4vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #f3f4f6;
+}
+
+.bp-bay-pro .bp-price-num {
+  color: var(--amber);
+}
+
+.bp-price-terms {
+  font-size: 0.9rem;
+  color: #9ba3b4;
+  line-height: 1.35;
+}
+
+.bp-bay-pro .bp-price-terms {
+  color: #c3cad6;
+}
+
+/* Recessed OLED filename & bundle readout inside each bay */
+.bp-specimen {
+  display: grid;
+  gap: 4px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #06080c;
+  border: 1px solid #1e2431;
+}
+
+.bp-bay-pro .bp-specimen {
+  border-color: rgba(255, 90, 31, 0.32);
+}
+
+.bp-specimen-label {
+  font-size: 0.77rem;
+  color: #9ba3b4;
+}
+
+.bp-specimen-file {
+  font: 600 0.86rem/1.4 var(--pm);
+  color: #e5e7eb;
+  overflow-wrap: anywhere;
+}
+
+.bp-tok-bpm {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.bp-tok-key {
+  color: #ff9466;
+  font-weight: 700;
+}
+
+.bp-tok-safe,
+.bp-tok-csv {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.bp-specimen-meta {
+  font-size: 0.8rem;
+  color: #9ba3b4;
+}
+
+.bp-specimen-meta code {
+  font: 600 0.78rem var(--pm);
+  color: #d1d5db;
+}
+
+.bp-bay-pro .bp-specimen-meta code {
+  color: var(--ok);
+}
+
+/* Feature list inside bays */
+.bp-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.bp-features li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  font-size: 0.9rem;
+  line-height: 1.38;
+  color: #c3cad6;
+}
+
+.bp-bay-pro .bp-features li {
+  color: #eceff4;
+}
+
+.bp-features li svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: #7c8598;
+}
+
+.bp-bay-pro .bp-features li svg {
+  color: var(--accent-ink);
+}
+
+.bp-features code {
+  font: 600 0.82rem var(--pm);
+  color: #fbbf24;
+}
+
+.bp-bay-action {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.bp-action-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #9ba3b4;
+  line-height: 1.4;
+}
+
+/* ── /pricing/ Horizontal Trust Ledger (single unified band, not cards) ─── */
+.bp-trust-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #232836;
+  border-bottom: 1px solid #232836;
+  margin-top: 4px;
+}
+
+.bp-trust-item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 11px 18px;
+}
+
+.bp-trust-item:first-child {
+  padding-inline-start: 2px;
+}
+
+.bp-trust-item:last-child {
+  padding-inline-end: 2px;
+}
+
+.bp-trust-item + .bp-trust-item {
+  border-left: 1px solid #202532;
+}
+
+.bp-trust-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #f3f4f6;
+}
+
+.bp-trust-head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
+  flex: none;
+}
+
+.bp-trust-item p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #a9b2c2;
+}
+
+/* ── /pricing/ Artifact Output Diff (ZIP + CSV specimen) ────────────────── */
+.bp-artifact-diff {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  border: 1px solid #232836;
+  border-radius: 12px;
+  background: #0b0e14;
+  overflow: hidden;
+}
+
+.bp-artifact-col {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: clamp(16px, 2.2vw, 22px);
+  min-width: 0;
+}
+
+.bp-artifact-col + .bp-artifact-col {
+  border-left: 1px solid #232836;
+  background: #0f131d;
+}
+
+.bp-artifact-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #1e2431;
+}
+
+.bp-artifact-head strong {
+  font-size: 0.96rem;
+  color: #f3f4f6;
+}
+
+.bp-artifact-col:last-child .bp-artifact-head strong {
+  color: #ff9466;
+}
+
+.bp-artifact-head span {
+  font: 600 0.78rem var(--pm);
+  color: #9ba3b4;
+}
+
+.bp-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font: 500 0.82rem/1.45 var(--pm);
+  color: #d1d5db;
+}
+
+.bp-file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #06080c;
+  overflow-wrap: anywhere;
+}
+
+.bp-file-list .bp-file-muted {
+  background: transparent;
+  padding-inline: 2px;
+  color: #8f98aa;
+  font-family: var(--ps);
+  font-size: 0.82rem;
+}
+
+.bp-csv-box {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #06080c;
+  border: 1px solid #202635;
+  overflow-x: auto;
+}
+
+.bp-csv-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #9ba3b4;
+}
+
+.bp-csv-title code {
+  font: 700 0.78rem var(--pm);
+  color: var(--ok);
+}
+
+main#main.Pricing table.bp-csv-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 0;
+  border-radius: 0;
+  font: 500 0.76rem/1.4 var(--pm);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+}
+
+main#main.Pricing table.bp-csv-table :is(th, td) {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid #181d29;
+  background: transparent;
+  white-space: nowrap;
+}
+
+main#main.Pricing table.bp-csv-table tr:nth-child(even) {
+  background: transparent;
+}
+
+main#main.Pricing table.bp-csv-table thead th {
+  color: #8f98aa;
+  font-weight: 700;
+  border-bottom-color: #272e3f;
+}
+
+main#main.Pricing table.bp-csv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+main#main.Pricing table.bp-csv-table td:nth-child(3) {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+main#main.Pricing table.bp-csv-table td:nth-child(4),
+main#main.Pricing table.bp-csv-table td:nth-child(5) {
+  color: #ff9466;
+  font-weight: 700;
+}
+
+/* Mobile-only stacked CSV lines (so Key & Camelot never clip on 390px) */
+.bp-csv-mobile {
+  display: none;
+}
+
+/* ── /pricing/ Studio Specification Comparison Table ────────────────────── */
+.Pricing .bp-spec-wrap {
+  border: 1px solid #242a38;
+  border-radius: 12px;
+  background: #0d1017;
+  overflow: hidden;
+}
+
+main#main.Pricing table.bp-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  table-layout: fixed;
+}
+
+main#main.Pricing table.bp-spec-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+main#main.Pricing table.bp-spec-table :is(th, td) {
+  padding: 14px 18px;
+  border-bottom: 1px solid #1d2230;
+  background: transparent;
+  vertical-align: top;
+  text-align: left;
+}
+
+main#main.Pricing table.bp-spec-table tr:nth-child(even) {
+  background: transparent;
+}
+
+main#main.Pricing table.bp-spec-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+main#main.Pricing table.bp-spec-table thead th {
+  background: #090b10;
+  border-bottom: 1px solid #2a3142;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #9ba3b4;
+}
+
+main#main.Pricing table.bp-spec-table thead th:first-child {
+  width: 28%;
+}
+
+main#main.Pricing table.bp-spec-table thead th:nth-child(3) {
+  color: #ff9466;
+  background: rgba(255, 90, 31, 0.08);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+main#main.Pricing table.bp-spec-table tbody th {
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+main#main.Pricing table.bp-spec-table tbody td:nth-child(2) {
+  color: #a9b2c2;
+}
+
+main#main.Pricing table.bp-spec-table tbody td:nth-child(3) {
+  color: #f3f4f6;
+  font-weight: 500;
+  background: rgba(255, 90, 31, 0.035);
+}
+
+/* ── /batch/ Refined Console, Limit Trigger & Pro Rail ──────────────────── */
+.Batch .batch-shell {
+  display: grid;
+  gap: 11px;
+  padding: clamp(12px, 1.6vw, 16px);
+}
+
+.Batch .batch-drop:not(.is-compact) {
+  padding: 0.85rem 1rem;
+  gap: 6px;
+}
+
+.Batch .batch-drop:not(.is-compact) .batch-drop-lead {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 1.1rem;
+  font-weight: 750;
+  color: #f3f4f6;
+}
+
+.Batch .batch-drop:not(.is-compact) .batch-drop-spec {
+  font-family: var(--ps);
+  font-size: 0.87rem;
+  color: #a9b2c2;
+  max-width: 64ch;
+  text-wrap: balance;
+}
+
+/* Inline limit trigger banner (replaces detached dark box) */
+.bp-limit {
+  display: grid;
+  gap: 10px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #151214;
+  border: 1px solid rgba(255, 90, 31, 0.45);
+  border-left: 3px solid var(--accent);
+}
+
+.bp-limit.is-inline {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.bp-limit-head {
+  display: grid;
+  gap: 4px;
+}
+
+.bp-limit-head strong {
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.bp-limit-head p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #c3cad6;
+  max-width: 68ch;
+}
+
+.bp-limit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.bp-limit-jump {
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 0.88rem;
+}
+
+.bp-limit-dismiss {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.86rem;
+}
+
+/* Cleaner RenameExample inside /batch/ (hairline-ruled, seamless header border) */
+.Batch .bp-rename-preview {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.Batch .bp-rename-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.Batch .bp-rename-head strong {
+  font-size: 0.9rem;
+  color: #e5e7eb;
+}
+
+.Batch .bp-rename-head span {
+  font-size: 0.81rem;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.Batch .bp-rename-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) auto minmax(0, 1.35fr);
+  align-items: center;
+  border-top: 1px solid #222836;
+  border-bottom: 1px solid #222836;
+  background: #080a0f;
+  padding: 2px 12px;
+  border-radius: 8px;
+}
+
+.Batch .bp-rename-col {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8f98aa;
+  padding-block: 6px;
+  border-bottom: 1px solid #1b202d;
+}
+
+.Batch .bp-rename-rows code {
+  font: 600 0.84rem/1.4 var(--pm);
+  color: #e5e7eb;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+
+.Batch .bp-rename-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  color: #6b7280;
+}
+
+.Batch .bp-rename-rows code:nth-of-type(n + 3),
+.Batch .bp-rename-rows .bp-rename-arrow:nth-of-type(n + 2) {
+  border-top: 1px solid #171c27;
+}
+
+/* Unified /batch/ #pro rail — single split panel, ZERO nested boxes */
+.bp-batch-pro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.34fr) minmax(17.5rem, 0.9fr);
+  border-top: 2px solid var(--accent);
+  border-right: 1px solid #2a3040;
+  border-bottom: 1px solid #2a3040;
+  border-left: 1px solid #2a3040;
+  border-radius: 10px;
+  background: #10141e;
+  scroll-margin-block: 5.5rem;
+  overflow: hidden;
+}
+
+.bp-batch-pro.is-limit-hit,
+.bp-batch-pro:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 90, 31, 0.35);
+}
+
+.bp-batch-pro-compare {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(13px, 1.7vw, 17px);
+  min-width: 0;
+}
+
+.bp-batch-pro-head {
+  display: grid;
+  gap: 3px;
+}
+
+.bp-batch-pro-head h2 {
+  margin: 0;
+  font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+  font-weight: 750;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.bp-batch-pro-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #b4bdcc;
+  line-height: 1.45;
+}
+
+/* Compact 3-row hairline diff ledger inside /batch/ #pro (overrides .inside table) */
+main#main.Batch table.bp-diff-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  font-size: 0.84rem;
+  background: transparent;
+}
+
+main#main.Batch table.bp-diff-ledger :is(th, td) {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid #1e2432;
+  background: transparent;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+main#main.Batch table.bp-diff-ledger tr:nth-child(even) {
+  background: transparent;
+}
+
+main#main.Batch table.bp-diff-ledger tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+main#main.Batch table.bp-diff-ledger thead th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #9ba3b4;
+  padding-top: 0;
+  border-bottom-color: #283042;
+}
+
+main#main.Batch table.bp-diff-ledger thead th:last-child {
+  color: #ff9466;
+}
+
+main#main.Batch table.bp-diff-ledger tbody th {
+  width: 22%;
+  font-weight: 600;
+  color: #c3cad6;
+  white-space: nowrap;
+}
+
+main#main.Batch table.bp-diff-ledger tbody td:nth-child(2) {
+  color: #9ba3b4;
+}
+
+main#main.Batch table.bp-diff-ledger tbody td:last-child {
+  color: #f3f4f6;
+  font-weight: 600;
+}
+
+main#main.Batch table.bp-diff-ledger code {
+  font: 600 0.79rem/1.35 var(--pm);
+  overflow-wrap: anywhere;
+}
+
+.bp-batch-pro-buy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: clamp(13px, 1.7vw, 17px);
+  background: #0b0e15;
+  border-left: 1px solid #222836;
+  min-width: 0;
+}
+
+.bp-batch-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp-batch-price strong {
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-batch-price span {
+  font-size: 0.83rem;
+  color: #c3cad6;
+  font-weight: 500;
+}
+
+.bp-batch-unavailable {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #252b39;
+  background: #0b0e15;
+  font-size: 0.88rem;
+  color: #a9b2c2;
+}
+
+/* Fallback ProCard on /, /bpm-key-detector/, and /batch/ when checkout is not yet ready */
+.bp-procard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 90, 31, 0.36);
+  border-left: 3px solid var(--accent);
+  background: #10141e;
+  max-inline-size: 56rem;
+  margin: 12px auto 0;
+}
+
+.Batch .batch-shell .bp-procard {
+  max-inline-size: none;
+  margin: 0;
+  border-radius: 10px;
+}
+
+.bp-procard-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bp-procard-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-shipsite-paywall].bp-procard .bp-procard-head strong {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  font-family: 'Bricolage Grotesque Variable', var(--ps);
+  font-size: 0.98rem;
+  font-weight: 750;
+  color: #ffffff;
+}
+
+.bp-procard-price {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  font: 700 0.78rem/1.3 var(--pm);
+  color: var(--amber);
+}
+
+.bp-procard-copy > span {
+  font-size: 0.86rem;
+  color: #c3cad6;
+  line-height: 1.45;
+}
+
+.bp-procard .ss-secondary {
+  white-space: nowrap;
+  min-height: 40px;
+  padding-inline: 14px;
+}
+
+/* De-card the lower steps list on /batch/ to eliminate box stacking */
+.Batch .ss-points li {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #222836;
+  border-radius: 0;
+  padding: 16px 0 4px;
+}
+
+.Batch .bp-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.Batch .bp-footer-links a {
+  color: #ff9466;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ── Responsive breakpoints (tablet & mobile 390×844) ───────────────────── */
+@media (max-width: 900px) {
+  .bp-console,
+  .bp-artifact-diff,
+  .bp-batch-pro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-bay-pro {
+    order: -1;
+    border-bottom: 1px solid #232836;
+  }
+
+  .bp-bay-free {
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .bp-limit.is-inline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-artifact-col + .bp-artifact-col {
+    border-left: 0;
+    border-top: 1px solid #232836;
+  }
+
+  .bp-batch-pro-buy {
+    border-left: 0;
+    border-top: 1px solid #222836;
+  }
+
+  .bp-trust-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-trust-item {
+    padding: 14px 0;
+  }
+
+  .bp-trust-item + .bp-trust-item {
+    border-left: 0;
+    border-top: 1px solid #202532;
+  }
+}
+
+@media (max-width: 640px) {
+  .bp-meter-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 7.4rem;
+    gap: 8px;
+  }
+
+  .bp-meter-val {
+    font-size: 0.82rem;
+  }
+
+  .bp-bay {
+    padding: 14px 15px;
+    gap: 9px;
+  }
+
+  main#main.Pricing > .ss-section:first-child {
+    padding-block: 0.5rem 0.45rem;
+  }
+
+  main#main.Pricing > .ss-section:first-child > .ss-container {
+    gap: 5px;
+  }
+
+  main#main.Pricing > .ss-section:first-child h1 {
+    font-size: 1.7rem;
+  }
+
+  main#main.Pricing > .ss-section:first-child p {
+    font-size: 0.9rem;
+    line-height: 1.42;
+  }
+
+  main#main.Pricing > #plans {
+    padding-block: 0.55rem 1.4rem;
+  }
+
+  main#main.Pricing > #plans > .ss-container {
+    gap: 6px;
+  }
+
+  main#main.Pricing > #plans .ss-head h2 {
+    font-size: 1.18rem;
+  }
+
+  main#main.Pricing > #plans .ss-flow > p:first-child {
+    margin-block: 0;
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  .bp-bay .bp-price-row {
+    gap: 4px 8px;
+  }
+
+  .bp-bay .bp-price-num {
+    font-size: 1.95rem;
+  }
+
+  .bp-bay .bp-price-terms {
+    font-size: 0.84rem;
+  }
+
+  .bp-bay-meter {
+    padding-block: 6px;
+    gap: 5px;
+  }
+
+  .bp-bay-meter-count strong {
+    font-size: 1.3rem;
+  }
+
+  .bp-specimen {
+    padding: 7px 10px;
+    gap: 3px;
+  }
+
+  .bp-bay .bp-features {
+    gap: 5px;
+  }
+
+  .bp-bay .bp-features li {
+    font-size: 0.86rem;
+    line-height: 1.32;
+  }
+
+  .bp-bay .bp-bay-action {
+    padding-top: 2px;
+    gap: 6px;
+  }
+
+  .bp-batch-pro-compare,
+  .bp-batch-pro-buy {
+    padding: 15px 14px;
+  }
+
+  /* Stack /batch/ #pro diff rows cleanly on 390px so filenames never break mid-token */
+  main#main.Batch table.bp-diff-ledger thead {
+    display: none;
+  }
+
+  main#main.Batch table.bp-diff-ledger,
+  main#main.Batch table.bp-diff-ledger tbody {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1d2331;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  main#main.Batch table.bp-diff-ledger :is(th, td) {
+    padding: 0;
+    border-bottom: 0;
+    width: auto;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody th {
+    font-size: 0.74rem;
+    color: #8f98aa;
+    margin-bottom: 2px;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody td {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody td::before {
+    font-size: 0.73rem;
+    font-weight: 700;
+    min-width: 2.4rem;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody td:nth-child(2)::before {
+    content: 'Free';
+    color: #8f98aa;
+  }
+
+  main#main.Batch table.bp-diff-ledger tbody td:nth-child(3)::before {
+    content: 'Pro';
+    color: #ff9466;
+  }
+
+  /* Show full CSV columns cleanly without horizontal clipping on 390px */
+  main#main.Pricing table.bp-csv-table {
+    display: none;
+  }
+
+  .bp-csv-mobile {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bp-csv-mobile li {
+    display: grid;
+    gap: 4px;
+    padding-top: 7px;
+    border-top: 1px solid #181d29;
+  }
+
+  .bp-csv-mobile-name {
+    font: 600 0.76rem/1.35 var(--pm);
+    color: #e5e7eb;
+    overflow-wrap: anywhere;
+  }
+
+  .bp-csv-mobile-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    font: 600 0.73rem/1.3 var(--pm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-csv-mobile-meta span {
+    color: #9ba3b4;
+  }
+
+  .bp-csv-mobile-meta strong {
+    color: var(--amber);
+    margin-left: 4px;
+  }
+
+  .bp-csv-mobile-meta span:nth-child(2) strong,
+  .bp-csv-mobile-meta span:nth-child(3) strong {
+    color: #ff9466;
+  }
+
+  .bp-procard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bp-procard .ss-secondary {
+    width: 100%;
+  }
+
+  .Batch .bp-rename-rows {
+    padding: 4px 10px;
+  }
+
+  .Batch .bp-rename-arrow {
+    padding-inline: 6px;
+  }
+
+  .Batch .bp-rename-rows code {
+    font-size: 0.78rem;
+  }
+
+  /* Responsive stacked spec table on mobile: zero horizontal overflow */
+  .Pricing .bp-spec-wrap {
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  main#main.Pricing table.bp-spec-table,
+  main#main.Pricing table.bp-spec-table tbody {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+  }
+
+  main#main.Pricing table.bp-spec-table thead {
+    display: none;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid #242a38;
+    border-radius: 10px;
+    background: #0d1017;
+    overflow: hidden;
+  }
+
+  main#main.Pricing table.bp-spec-table :is(th, td) {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1b202d;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody th {
+    background: #090b10;
+    font-size: 0.92rem;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody td {
+    display: grid;
+    gap: 2px;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody td::before {
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody td:nth-child(2)::before {
+    content: 'Free ($0)';
+    color: #8f98aa;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody td:nth-child(3)::before {
+    content: 'Pro ($4.99 once)';
+    color: #ff9466;
+  }
+
+  main#main.Pricing table.bp-spec-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .bp-limit-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
