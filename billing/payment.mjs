@@ -3,7 +3,20 @@ import {account,identity} from './account.mjs'
 import { Buffer } from 'node:buffer'
 import {WaffoPancake, verifyWebhook} from '@waffo/pancake-ts'
 import {site, prices, landing} from './catalog.mjs'
-import {syncOrderEvents} from './order-events.mjs'
+import {recordCheckoutStarted, syncOrderEvents} from './order-events.mjs'
+
+const VERSION_ID_RE = /^ver_[a-zA-Z0-9_.-]{1,124}$/
+const optOut = value => /^(1|yes)$/i.test(value || '')
+function resolveVersionId(env) {
+  const explicit = typeof env?.SHIPSITE_VERSION_ID === 'string' ? env.SHIPSITE_VERSION_ID.trim() : ''
+  if (VERSION_ID_RE.test(explicit) && explicit.length <= 120) return explicit
+  const cfId = typeof env?.CF_VERSION_METADATA?.id === 'string' ? env.CF_VERSION_METADATA.id.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) : ''
+  if (cfId) {
+    const derived = `ver_${cfId}`
+    if (VERSION_ID_RE.test(derived)) return derived
+  }
+  return undefined
+}
 
 const reply = (value, status=200, headers={}) => Response.json(value,{status,
   headers:{'cache-control':'private, no-store','x-robots-tag':'noindex',...headers}})
@@ -59,7 +72,18 @@ export function purchaseSetup(url,env){
   return {db,config,installed}
 }
 
-export async function payment(req,env){
+// CheckoutSessionResult (pancake-ts 0.30.0) specifies UTC expiry, not a fixed cashier route.
+function validCheckoutSession({sessionId,expiresAt,checkoutVersion},target){
+  if(!validTarget(target) || !/[^/]/.test(target.pathname))return false
+  if(typeof sessionId!=='string' || !sessionId.trim())return false
+  if(checkoutVersion!==undefined && !['v1','v2'].includes(checkoutVersion))return false
+  if(typeof expiresAt!=='string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)$/.test(expiresAt))return false
+  const expiry=Date.parse(expiresAt)
+  // Date.parse can normalize impossible calendar dates (e.g. February 30).
+  return expiry>Date.now() && new Date(expiry).toISOString().slice(0,19)===expiresAt.slice(0,19)
+}
+
+export async function payment(req,env,deps={}){
  try{
   const url=new URL(req.url), route=url.pathname.replace(/\/+$/,'').split('/').pop()
   const {db,config,installed}=purchaseSetup(url,env)
@@ -120,12 +144,25 @@ export async function payment(req,env){
   if(active.includes(sku)&&sku!=='csv')return error('already_owned',409)
   const product=config.products[sku],ref=crypto.randomUUID()
   await db.prepare('INSERT INTO waffo_intents(ref,scope,owner,sku,product,cents,created) VALUES(?,?,?,?,?,?,?)').bind(ref,scope,owner,sku,product,prices[sku],Date.now()).run()
-  const client=new WaffoPancake({merchantId:config.merchant,privateKey:env.WAFFO_PRIVATE_KEY,environment:config.mode})
-  const response=await client.checkout.createSession({productId:product,currency:'USD',
+  const createParams={productId:product,currency:'USD',
     successUrl:url.origin+landing+'?waffo=return',allowPromotionCodes:false,
-    orderMerchantExternalId:ref,metadata:{site,sku,product}})
+    orderMerchantExternalId:ref,metadata:{site,sku,product}}
+  const response=typeof deps.createSession==='function'
+    ? await deps.createSession(createParams,{merchantId:config.merchant,environment:config.mode})
+    : await new WaffoPancake({merchantId:config.merchant,privateKey:env.WAFFO_PRIVATE_KEY,environment:config.mode}).checkout.createSession(createParams)
+  if(typeof response?.checkoutUrl!=='string')return error('temporarily_unavailable',503)
   const target=new URL(response.checkoutUrl)
-  if(!validTarget(target))return error('invalid_checkout',502)
+  if(!validCheckoutSession(response,target))return error('invalid_checkout',502)
+  if(!optOut(req.headers.get('dnt')) && !optOut(req.headers.get('sec-gpc'))){
+    await recordCheckoutStarted(db,{
+      ref,
+      sku,
+      mode:config.mode,
+      versionId:resolveVersionId(env),
+      probe:config.mode!=='prod' || env.SHIPSITE_ENVIRONMENT!=='production' ||
+        req.headers.has('x-shipsite-qa-visit') || req.headers.get('x-shipsite-probe')==='1',
+    })
+  }
   return reply({redirect:target.href,ref})
  }catch{return error('temporarily_unavailable',503)}
 }

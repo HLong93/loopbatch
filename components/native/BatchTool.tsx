@@ -11,6 +11,7 @@ import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
 import {download,preview,testLoop} from '@/lib/batch'
 import {assessBatchAttempt,describeFreeLimitNotice,type BatchLimitAssessment} from '@/lib/batch-offer'
+import {resolveBatchEntrySource,type ProAnchorMode,type ProEntrySource} from '@/lib/pro-funnel'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -132,6 +133,7 @@ export default function BatchTool(){
   const overLimit=!demo && assessment.overFreeLimit
   setDrawer(overLimit)
   setLimitAttempt(overLimit?assessment:null)
+  if(overLimit)setProCollapsed(false)
   if(assessment.overFreeLimit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
   setBusy(true);setExported(false)
   if(!rows.length)countedConfirmation.current=false
@@ -193,12 +195,55 @@ export default function BatchTool(){
  }
  const [over,setOver]=useState(false)
  const [proTarget,setProTarget]=useState(false)
+ const [proAnchor,setProAnchor]=useState<{seq:number;mode:ProAnchorMode}>({seq:0,mode:'passive'})
+ const [proCollapsed,setProCollapsed]=useState(false)
+ const [entrySource,setEntrySource]=useState<ProEntrySource>('direct_batch')
+ const dropRef=useRef<HTMLDivElement>(null)
+ const chooseBtnRef=useRef<HTMLButtonElement>(null)
  useEffect(()=>{
-  const sync=()=>setProTarget(location.hash==='#pro')
-  sync()
-  window.addEventListener('hashchange',sync)
-  return ()=>window.removeEventListener('hashchange',sync)
+  const initialHash=location.hash==='#pro'
+  setEntrySource(resolveBatchEntrySource(location,document.referrer))
+  if(initialHash){
+   setProTarget(true)
+   setProCollapsed(false)
+   setProAnchor({seq:1,mode:'passive'})
+  }
+  const onHashChange=()=>{
+   if(location.hash==='#pro'){
+    setProTarget(true)
+    setProCollapsed(false)
+    setProAnchor(prev=>({seq:prev.seq+1,mode:'passive'}))
+   }else{
+    setProTarget(false)
+   }
+  }
+  window.addEventListener('hashchange',onHashChange)
+  return ()=>window.removeEventListener('hashchange',onHashChange)
  },[])
+ function handleDismissFree(){
+  setProCollapsed(true)
+  setProTarget(false)
+  if(location.hash==='#pro'){
+   history.replaceState(history.state,'',location.pathname+location.search)
+  }
+  window.requestAnimationFrame(()=>{
+   dropRef.current?.scrollIntoView({
+    block:'nearest',
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
+   })
+   const focusTarget=chooseBtnRef.current??dropRef.current?.querySelector<HTMLElement>('button:not(:disabled)')
+   focusTarget?.focus({preventScroll:true})
+  })
+ }
+ function handleExpandPro(){
+  const explicit=billing.loaded&&!pro&&!billing.returning
+  setProCollapsed(false)
+  setProTarget(true)
+  setProAnchor(prev=>({seq:prev.seq+1,mode:explicit?'explicit':'passive'}))
+  if(location.hash!=='#pro'){
+   history.replaceState(history.state,'',location.pathname+location.search+'#pro')
+  }
+ }
  const pending=rows.filter(r=>r.ready&&!r.skipped&&!r.confirmed&&valid(+r.value))
  function confirmAll(){
   if(!countedConfirmation.current&&pending.some(r=>!r.demo)){
@@ -211,10 +256,10 @@ export default function BatchTool(){
  if(pro && rows.length===0)return <Pack qa={false} paidAccess/>
  return <div data-clarity-mask="true" data-pro-target={proTarget?'true':undefined} className="ss-flow batch-shell"  onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOver(false)}} onDrop={e=>{setOver(false);e.preventDefault();void add(Array.from(e.dataTransfer.files))}}>
  <input data-clarity-mask="true" hidden multiple type="file" accept=".wav,.mp3,.m4a,audio/mp4" aria-label="Local audio files" ref={picker} onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';void add(files)}}/>
- <div className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
+ <div ref={dropRef} className={`ss-drop batch-drop${over?' is-over':''}${rows.length?' is-compact':''}`}>
  {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV, MP3, or M4A up to 8 MB and 30s each. Processed locally on this device.</div></>}
  <div className="ss-cluster batch-toolbar">
- {rows.length<limit&&<button type="button" className={rows.length||drawer?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
+ {rows.length<limit&&<button ref={chooseBtnRef} type="button" className={rows.length||drawer?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
  {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
@@ -232,7 +277,7 @@ export default function BatchTool(){
    {billing.slow&&<button type="button" className="batch-btn" onClick={()=>checkPayment(true)}>I left checkout without paying</button>}
   </div>
  </div> : null}
- {drawer&&limitAttempt&&<LaunchNotice assessment={limitAttempt} canUpgrade={billing.loaded&&billing.ready===true&&billing.products.includes('pro')&&!pro&&!billing.returning} close={()=>{setDrawer(false);setLimitAttempt(null);setMessage('');picker.current?.parentElement?.querySelector("button")?.focus()}}/>}
+ {drawer&&limitAttempt&&<LaunchNotice assessment={limitAttempt} canUpgrade={billing.loaded&&billing.ready===true&&billing.products.includes('pro')&&!pro&&!billing.returning} onJumpToPro={handleExpandPro} close={()=>{setDrawer(false);setLimitAttempt(null);setMessage('');(chooseBtnRef.current??dropRef.current?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus()}}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -298,7 +343,19 @@ export default function BatchTool(){
  <span role="status">{message|| (entries.length?'Only confirmed files are included.':'Confirm each BPM you want to include.')}</span>
  </div>}
  {!rows.length&&!drawer&&<RenameExample/>}
- {!pro && !billing.returning && <BatchPro billing={billing} demo={rows.some(row=>row.demo)} limitAttempt={drawer?limitAttempt:null} exported={exported}/>}
+ {!pro && !billing.returning && <BatchPro
+   billing={billing}
+   demo={rows.some(row=>row.demo)}
+   limitAttempt={drawer?limitAttempt:null}
+   exported={exported}
+   proTarget={proTarget}
+   anchorSeq={proAnchor.seq}
+   anchorMode={proAnchor.mode}
+   collapsed={proCollapsed}
+   entrySource={entrySource}
+   onDismissFree={handleDismissFree}
+   onExpandPro={handleExpandPro}
+ />}
  {!pro && !billing.ready && !billing.returning && paywallMoment && <ProCard key={paywallMoment} moment={paywallMoment}/>}
  <EmailReportCard sourcePath="/batch/" pattern={pattern} tracks={tracks.map(r=>({
    original:r.file.name,filename:r.name,bpm:+r.value,confirmed:!!r.confirmed
@@ -321,13 +378,7 @@ function RenameExample(){
  </figure>
 }
 
-function LaunchNotice({assessment,canUpgrade,close}:{assessment:BatchLimitAssessment,canUpgrade:boolean,close:()=>void}){
- function jumpToPro(){
-  const target=document.getElementById('pro')
-  if(!target)return
-  target.focus({preventScroll:true})
-  target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
- }
+function LaunchNotice({assessment,canUpgrade,onJumpToPro,close}:{assessment:BatchLimitAssessment,canUpgrade:boolean,onJumpToPro:()=>void,close:()=>void}){
  const hasRows=assessment.existingCount>0
  const proRightBelow=canUpgrade&&!hasRows
  const notice=describeFreeLimitNotice(assessment,canUpgrade)
@@ -338,10 +389,9 @@ function LaunchNotice({assessment,canUpgrade,close}:{assessment:BatchLimitAssess
   </div>
   {!canUpgrade&&<CapacityMeter compact/>}
   <div className="bp-limit-actions">
-   {canUpgrade&&hasRows&&<button type="button" className="ss-secondary bp-limit-jump" onClick={jumpToPro}>Jump to Pro ($4.99 once)</button>}
+   {canUpgrade&&hasRows&&<button type="button" className="ss-secondary bp-limit-jump" onClick={onJumpToPro}>Jump to Pro ($4.99 once)</button>}
    {!canUpgrade&&<a className="ss-secondary bp-limit-jump" href="/pricing/">Compare Free vs Pro</a>}
    <button type="button" className="ss-secondary bp-limit-dismiss" onClick={close}>{notice.dismissLabel}</button>
   </div>
  </aside>
 }
-

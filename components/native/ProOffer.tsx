@@ -1,46 +1,58 @@
 'use client'
 import {useEffect, useRef, useState} from 'react'
 import {checkout, useBilling} from '@/lib/billing'
-import {mayReport} from '@/lib/shipsite-events'
-import {makeProTracker, watchProOffer, type Surface} from '@/lib/pro-funnel'
+import {mayReport, track} from '@/lib/shipsite-events'
+import {
+  PRO_ANCHOR_VARIANT,
+  PRO_OFFER_ID,
+  makeProAnchorFunnel,
+  planProAnchorScroll,
+  shouldActivateProAnchor,
+  watchProVisibility,
+  type ProAnchorMode,
+  type ProEntrySource,
+} from '@/lib/pro-funnel'
 import {describeBatchProOffer, type BatchLimitAssessment} from '@/lib/batch-offer'
 import config from '@/lib/site-config.json'
 import './batch-pricing.css'
 
 type Billing = ReturnType<typeof useBilling>
+
 function forSale(plan: Billing) {
   return plan.loaded && plan.ready === true && plan.products.includes('pro') &&
     !plan.returning && plan.receiptStatus !== 'pending' && !plan.grants.includes('pro')
 }
 
 function allowed() {
-  // Only the site's explicitly configured, identifier-free first-party counts.
-  // Optional tag permissions do not enable this bridge or receive its events.
+  // Respect runtimePrivacy, consent, DNT/GPC, and iframe/owner/test exclusions.
+  // Automated browsers (webdriver/Playwright) stay observable with probe:1 via
+  // shipsite-events and are never forwarded to vendor tags or production counts.
   const policy = config.runtimePrivacy
   const w = window as Window & {__shipsiteConsent?: boolean, __shipsiteTest?: boolean, __shipsiteOwner?: boolean}
   if (w.__shipsiteConsent === false || w.__shipsiteTest || w.__shipsiteOwner || !mayReport()) return false
-  if (process.env.NEXT_PUBLIC_BUILD_ENV === 'production' &&
-      (window.top !== window || navigator.webdriver || /bot\b|headless|crawler|spider|lighthouse|playwright/i.test(navigator.userAgent))) return false
+  if (window.top !== window) return false
   return (policy.analytics === 'aggregate' && policy.requiresConsent === false) ||
     (policy.analytics === 'session' && policy.requiresConsent === true && w.__shipsiteConsent === true)
 }
 
-// Keep the audited placement tags but do not opt into the generated kit's
-// instant wall / click delegates. They would count twice and decorate the URL.
-function useOffer(surface: Surface, active: boolean) {
-  const [tracker] = useState(() => makeProTracker(surface, allowed))
-  const card = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const el = card.current, control = el?.querySelector<HTMLElement>('[data-pro-action]')
-    if (active && el && control) return watchProOffer(el, control, tracker)
-  }, [active, tracker])
-  const tags = {
-    'data-shipsite-moment': 'page', 'data-shipsite-offer': 'pro',
-    'data-shipsite-variant': surface === 'page' ? 'pricing_to_batch_v1' : 'batch_buy_v1',
+const proOfferTags = {
+  'data-shipsite-moment': 'page',
+  'data-shipsite-offer': PRO_OFFER_ID,
+  'data-shipsite-variant': PRO_ANCHOR_VARIANT,
+}
+
+function measureFixedHeaderBottom(): number {
+  const header = document.querySelector('header')
+  if (!header) return 0
+  const rect = header.getBoundingClientRect()
+  if (rect.height <= 0 || rect.bottom <= 0) return 0
+  const position = typeof window.getComputedStyle === 'function'
+    ? window.getComputedStyle(header).position
+    : 'sticky'
+  if (position === 'fixed' || position === 'sticky') {
+    return rect.top <= 1 ? Math.max(0, rect.bottom) : 0
   }
-  // An immediately usable link is still navigation during a slow plan check.
-  // Only allow an impression or a buy intent for a verified sellable plan.
-  return {card, tags, click: () => { if (surface === 'page' || active) tracker.track('paywall_cta_click') }}
+  return 0
 }
 
 export function CheckIcon() {
@@ -75,7 +87,7 @@ export function CapacityMeter({compact = false}: {compact?: boolean}) {
     <div className="bp-meter-row">
       <span className="bp-meter-tier">Free</span>
       <span className="bp-meter-track" aria-hidden="true"><span className="bp-meter-fill is-free" /></span>
-      <span className="bp-meter-val">{compact ? '3 loops' : '3 loops'}</span>
+      <span className="bp-meter-val">3 loops</span>
     </div>
     <div className="bp-meter-row is-pro">
       <span className="bp-meter-tier">Pro</span>
@@ -87,8 +99,24 @@ export function CapacityMeter({compact = false}: {compact?: boolean}) {
 
 export function PricingPro({title}: {title: string; body?: string}) {
   const billing = useBilling()
-  const {card, tags, click} = useOffer('page', forSale(billing))
-  return <article className="bp-bay bp-bay-pro" ref={card} {...tags}>
+  const owned = billing.grants.includes('pro')
+  const signedIn = !!billing.account
+  const [funnel] = useState(() => makeProAnchorFunnel({
+    surface: 'pricing_pro',
+    source: 'pricing_pro',
+    allowed,
+    emit: (name, props) => track(name, props),
+  }))
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) funnel.resetOfferOpen()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [funnel])
+
+  return <article className="bp-bay bp-bay-pro" {...proOfferTags}>
     <div className="bp-bay-head">
       <h3>{title}</h3>
       <span className="bp-bay-tag">Full pack export</span>
@@ -116,42 +144,329 @@ export function PricingPro({title}: {title: string; body?: string}) {
       <li><CheckIcon /><span>Byte-identical ZIP copies plus a ready-to-import <strong>CSV manifest</strong></span></li>
     </ul>
     <div className="bp-bay-action">
-      <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="nav" data-product="pro" {...tags}
-        onClick={e => { if (e.isTrusted && !e.defaultPrevented) click() }}>Open Pro in Batch ($4.99 once)</a>
-      <p className="bp-action-note">100% browser-local audio. Sign in with Google on Batch to pay via Waffo or restore.</p>
+      {owned ? <>
+        <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="open" data-product="pro" {...proOfferTags}>
+          Open Pro in Batch Rename
+        </a>
+        <p className="bp-action-note">Pro is active on your account. 100% browser-local audio.</p>
+      </> : <>
+        <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="nav" data-product="pro" {...proOfferTags}
+          onClick={e => { if (e.isTrusted && !e.defaultPrevented) funnel.trackOfferOpen() }}>
+          Review Pro — $4.99 once
+        </a>
+        <p className="bp-action-note">
+          {signedIn
+            ? '100% browser-local audio. Next: review Pro in Batch Rename.'
+            : '100% browser-local audio. Next: review Pro in Batch Rename, then sign in with Google to pay via Waffo or restore.'}
+        </p>
+      </>}
     </div>
   </article>
 }
 
-export function BatchPro({billing, demo, limitAttempt = null, exported = false}: {billing: Billing; demo: boolean; limitAttempt?: BatchLimitAssessment | null; exported?: boolean}) {
+export type BatchProProps = {
+  billing: Billing
+  demo: boolean
+  limitAttempt?: BatchLimitAssessment | null
+  exported?: boolean
+  proTarget?: boolean
+  anchorSeq?: number
+  anchorMode?: ProAnchorMode
+  collapsed?: boolean
+  entrySource?: ProEntrySource
+  onDismissFree?: () => void
+  onExpandPro?: () => void
+}
+
+export function BatchPro({
+  billing,
+  demo,
+  limitAttempt = null,
+  exported = false,
+  proTarget = false,
+  anchorSeq = 0,
+  anchorMode = 'passive',
+  collapsed = false,
+  entrySource = 'direct_batch',
+  onDismissFree,
+  onExpandPro,
+}: BatchProProps) {
   const available = forSale(billing)
-  // Sample rows do not qualify as customer activity. Keep the CTA functional.
-  const {card, tags, click} = useOffer('panel', available && !demo)
+  const signedIn = !!billing.account
+  const [funnel] = useState(() => makeProAnchorFunnel({
+    surface: 'batch_pro',
+    source: entrySource,
+    allowed,
+    emit: (name, props) => track(name, props),
+  }))
+  const card = useRef<HTMLElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const visibleCheckRef = useRef<() => boolean>(() => false)
+  const focusedSeqRef = useRef(0)
+  const initialExplicitSeqRef = useRef(anchorMode === 'explicit' ? anchorSeq : 0)
   const [opening, setOpening] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
   const lock = useRef<number | undefined>(undefined)
+
   useEffect(() => {
-    if (!billing.loaded || location.hash !== '#pro' || !card.current) return
-    // A slow plan response must not pull someone away from the free controls.
-    if (document.activeElement !== document.body && document.activeElement !== card.current) return
-    card.current.focus({preventScroll: true})
-    card.current.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
-  }, [billing.loaded, card])
+    funnel.setSource(entrySource)
+  }, [entrySource, funnel])
+
+  useEffect(() => {
+    const el = card.current
+    const control = el?.querySelector<HTMLElement>('[data-pro-action="buy"]')
+    if (!available || demo || collapsed || !el || !control) {
+      visibleCheckRef.current = () => false
+      return
+    }
+    const watcher = watchProVisibility(el, control, funnel)
+    visibleCheckRef.current = watcher.isVisibleNow
+    return () => {
+      visibleCheckRef.current = () => false
+      watcher.stop()
+    }
+  }, [available, demo, collapsed, funnel])
+
+  // Direct #pro arrival, reload, or explicit in-page Pro jump: scroll & focus heading ONCE.
+  // Passive/async arrivals never steal focus if the user already focused another control;
+  // explicit activations (e.g. clicking/tapping/Enter on "Jump to Pro" or "Review Pro")
+  // intentionally move focus to #batch-pro-heading and scroll #pro into view.
+  // Subsequent scroll alignment inspects actual viewport rects (header/heading/card/buy)
+  // rather than cached document offsets, overriding Chromium compositor scroll restoration
+  // and font-swap reflows without ever re-focusing or fighting user input.
+  useEffect(() => {
+    if (!billing.loaded || !proTarget || collapsed || anchorSeq <= 0 || focusedSeqRef.current === anchorSeq) return
+    const el = card.current
+    const heading = headingRef.current
+    if (!el || !heading) return
+    focusedSeqRef.current = anchorSeq
+    const effectiveMode: ProAnchorMode =
+      anchorMode === 'explicit' && anchorSeq !== initialExplicitSeqRef.current
+        ? 'explicit'
+        : 'passive'
+    if (!shouldActivateProAnchor({
+      mode: effectiveMode,
+      activeElement: document.activeElement,
+      body: document.body,
+      documentElement: document.documentElement,
+      card: el,
+    })) return
+
+    heading.focus({preventScroll: true})
+
+    let cancelled = false
+    let rafId = 0
+    let followUpRafId = 0
+    let settleTimer: number | undefined
+    let windowEndTimer: number | undefined
+    let adjustments = 0
+    const MAX_ADJUSTMENTS = 10
+
+    const canAdjust = () => {
+      if (cancelled || !el.isConnected || !heading.isConnected) return false
+      return shouldActivateProAnchor({
+        mode: 'passive',
+        activeElement: document.activeElement,
+        body: document.body,
+        documentElement: document.documentElement,
+        card: el,
+      })
+    }
+
+    const alignNow = (preferInstant: boolean, outOfFrameOnly = false) => {
+      if (!canAdjust() || adjustments >= MAX_ADJUSTMENTS) return false
+      const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
+      const headerBottom = measureFixedHeaderBottom()
+      const cardRect = el.getBoundingClientRect()
+      const headingRect = heading.getBoundingClientRect()
+      const buyRect = buyEl?.getBoundingClientRect() ?? null
+      const plan = planProAnchorScroll({
+        scrollY: window.scrollY,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        scrollHeight: document.documentElement.scrollHeight,
+        headerBottom,
+        cardRect,
+        headingRect,
+        buyRect,
+      })
+      const outOfFrame =
+        plan.headingOccludedTop ||
+        plan.headingOccludedBottom ||
+        cardRect.top < headerBottom + 4 ||
+        (buyRect !== null && (buyRect.top < headerBottom || buyRect.bottom > window.innerHeight))
+      if (outOfFrameOnly ? !outOfFrame : !plan.needsScroll) return false
+      adjustments++
+      const instant =
+        preferInstant ||
+        anchorSeq === 1 ||
+        effectiveMode === 'explicit' ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({top: plan.targetTop, behavior: instant ? 'instant' : 'smooth'})
+      return true
+    }
+
+    const scheduleAlign = () => {
+      if (cancelled || rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        alignNow(true, true)
+      })
+    }
+
+    const disarm = () => {
+      if (cancelled) return
+      cancelled = true
+      if (rafId) window.cancelAnimationFrame(rafId)
+      if (followUpRafId) window.cancelAnimationFrame(followUpRafId)
+      rafId = 0
+      followUpRafId = 0
+      window.clearTimeout(settleTimer)
+      window.clearTimeout(windowEndTimer)
+      settleTimer = undefined
+      windowEndTimer = undefined
+      window.removeEventListener('wheel', disarm, true)
+      window.removeEventListener('touchstart', disarm, true)
+      window.removeEventListener('pointerdown', disarm, true)
+      window.removeEventListener('keydown', disarm, true)
+      window.removeEventListener('scroll', onPassiveScroll)
+      window.removeEventListener('scrollend', onPassiveScroll)
+      window.removeEventListener('load', scheduleAlign)
+    }
+
+    const onPassiveScroll = () => {
+      if (!canAdjust()) {
+        disarm()
+        return
+      }
+      scheduleAlign()
+    }
+
+    alignNow(false, false)
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0
+      alignNow(true, true)
+      if (cancelled) return
+      followUpRafId = window.requestAnimationFrame(() => {
+        followUpRafId = 0
+        alignNow(true, true)
+      })
+    })
+
+    window.addEventListener('wheel', disarm, {passive: true, capture: true})
+    window.addEventListener('touchstart', disarm, {passive: true, capture: true})
+    window.addEventListener('pointerdown', disarm, {passive: true, capture: true})
+    window.addEventListener('keydown', disarm, {passive: true, capture: true})
+
+    if (effectiveMode === 'passive') {
+      window.addEventListener('scroll', onPassiveScroll, {passive: true})
+      window.addEventListener('scrollend', onPassiveScroll, {passive: true})
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', scheduleAlign, {once: true})
+      }
+      document.fonts?.ready?.then(() => {
+        if (!cancelled) scheduleAlign()
+      }).catch(() => {})
+      settleTimer = window.setTimeout(() => {
+        settleTimer = undefined
+        if (!cancelled) alignNow(true, true)
+      }, 250)
+      windowEndTimer = window.setTimeout(disarm, 900)
+    } else {
+      windowEndTimer = window.setTimeout(disarm, 120)
+    }
+
+    return disarm
+  }, [billing.loaded, proTarget, collapsed, anchorSeq, anchorMode])
+
+  // BFCache return to /batch/#pro: if persisted restore leaves heading occluded, realign
+  // from actual rects without stealing focus from another control.
+  useEffect(() => {
+    if (!billing.loaded || !proTarget || collapsed) return
+    let rafId = 0
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      const el = card.current
+      const heading = headingRef.current
+      if (!el || !heading) return
+      if (!shouldActivateProAnchor({
+        mode: 'passive',
+        activeElement: document.activeElement,
+        body: document.body,
+        documentElement: document.documentElement,
+        card: el,
+      })) return
+      if (rafId) window.cancelAnimationFrame(rafId)
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        if (!el.isConnected || !heading.isConnected) return
+        const buyEl = el.querySelector<HTMLElement>('[data-pro-action="buy"]')
+        const plan = planProAnchorScroll({
+          scrollY: window.scrollY,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          scrollHeight: document.documentElement.scrollHeight,
+          headerBottom: measureFixedHeaderBottom(),
+          cardRect: el.getBoundingClientRect(),
+          headingRect: heading.getBoundingClientRect(),
+          buyRect: buyEl?.getBoundingClientRect() ?? null,
+        })
+        if (plan.headingOccludedTop || plan.headingOccludedBottom) {
+          window.scrollTo({top: plan.targetTop, behavior: 'instant'})
+        }
+      })
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [billing.loaded, proTarget, collapsed])
+
   function reset() {
     window.clearTimeout(lock.current)
     lock.current = undefined
     setOpening(false)
   }
+
   useEffect(() => {
     window.addEventListener('pageshow', reset)
-    return () => { window.clearTimeout(lock.current); window.removeEventListener('pageshow', reset) }
+    return () => {
+      window.clearTimeout(lock.current)
+      window.removeEventListener('pageshow', reset)
+    }
   }, [])
+
   if (!billing.loaded) return null
-  if (!available) return <aside className="bp-batch-unavailable" id="pro" tabIndex={-1} ref={card} role="status">LoopBatch Pro ($4.99 once for 50-loop batches, Key/Camelot tags, and CSV export) is unavailable right now. You can still rename up to 3 loops free.</aside>
+
+  if (collapsed) {
+    return <aside className="bp-batch-pro-collapsed" id="pro" ref={card} aria-label="LoopBatch Pro">
+      <span>Need larger packs? LoopBatch Pro handles up to 50 loops per batch ($4.99 once).</span>
+      <button type="button" className="ss-secondary" onClick={onExpandPro}>Review Pro — $4.99 once</button>
+    </aside>
+  }
+
+  if (!available) {
+    return <aside className="bp-batch-unavailable" id="pro" ref={card} role="status">
+      <h2 id="batch-pro-heading" ref={headingRef} tabIndex={-1}>LoopBatch Pro is unavailable right now</h2>
+      <p>LoopBatch Pro ($4.99 once for up to 50 loops per batch, 64 MB total, Key/Camelot tags, and mapping.csv) is unavailable right now. You can still rename up to 3 loops free.</p>
+      {onDismissFree && <div className="bp-batch-unavailable-actions">
+        <button type="button" className="bp-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>
+      </div>}
+    </aside>
+  }
+
   const offer = describeBatchProOffer(limitAttempt, exported)
-  return <aside className={`bp-batch-pro${offer.highlighted ? ' is-limit-hit' : ''}`} id="pro" tabIndex={-1} ref={card} aria-label="LoopBatch Pro" {...tags}>
+  return <aside
+    className={`bp-batch-pro${offer.highlighted ? ' is-limit-hit' : ''}${proTarget ? ' is-target' : ''}`}
+    id="pro"
+    ref={card}
+    aria-labelledby="batch-pro-heading"
+    {...proOfferTags}
+  >
     <div className="bp-batch-pro-compare">
       <div className="bp-batch-pro-head">
-        <h2>{offer.heading}</h2>
+        <h2 id="batch-pro-heading" ref={headingRef} tabIndex={-1}>{offer.heading}</h2>
         <p>{offer.body}</p>
       </div>
       <CapacityMeter compact />
@@ -183,21 +498,37 @@ export function BatchPro({billing, demo, limitAttempt = null, exported = false}:
         <strong>$4.99</strong>
         <span>Paid once, no renewal</span>
       </div>
-      <button type="button" className="ss-primary bp-cta" data-pro-action="buy" data-product="pro" {...tags}
-        disabled={opening} onClick={e => {
+      <button type="button" className="ss-primary bp-cta" data-pro-action="buy" data-product="pro" {...proOfferTags}
+        disabled={opening} onClick={async e => {
           if (!e.isTrusted || e.defaultPrevented || lock.current !== undefined) return
-          // The existing handler assigns the account URL synchronously. Guard the
-          // navigation gap too, then allow recovery if the browser blocked it.
+          // Guard the synchronous navigation gap against double-clicks and allow recovery if blocked.
           lock.current = window.setTimeout(reset, 4000)
           setOpening(true)
-          click()
-          void checkout('pro')
-        }}>{opening ? 'Opening account…' : 'Continue with Pro ($4.99 once)'}</button>
+          setCheckoutError('')
+          funnel.trackCtaClick(() => visibleCheckRef.current())
+          const outcome = await checkout('pro', {silentAlert: true})
+          if (outcome === 'storage_blocked') {
+            reset()
+            setCheckoutError('Checkout requires first-party cookies and tab storage. Enable them for this site and try again.')
+            funnel.trackCheckoutError('storage_blocked')
+          }
+        }}>{opening ? 'Opening account…' : 'Continue with Pro — $4.99 once'}</button>
+      <p className="bp-buy-note">
+        {signedIn
+          ? `No subscription. Pay once via Waffo as ${billing.account!.label}.`
+          : 'No subscription. Sign in with Google to pay via Waffo.'}
+      </p>
+      {checkoutError && <p className="bp-checkout-error" role="alert">{checkoutError}</p>}
       <ul className="bp-trust-list" aria-label="Purchase and privacy guarantees">
         <li><ShieldLocalIcon /><span>Zero upload: all audio stays inside your browser</span></li>
         <li><OnceIcon /><span>One-time $4.99 unlock, never a subscription</span></li>
-        <li><RestoreIcon /><span>Pay via Waffo or <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">restore Pro with Google</a></span></li>
+        {signedIn ? (
+          <li><RestoreIcon /><span>Signed in as {billing.account!.label} · <a href="/api/pay/account">Account settings</a></span></li>
+        ) : (
+          <li><RestoreIcon /><span>Pay via Waffo or <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">restore Pro with Google</a></span></li>
+        )}
       </ul>
+      {onDismissFree && <button type="button" className="bp-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>}
     </div>
   </aside>
 }

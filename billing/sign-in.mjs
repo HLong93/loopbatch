@@ -532,33 +532,50 @@ ${privacy?`<div class="auth-panel"><div class="accent-rule"></div><h1 id="headin
 <script nonce="${nonce}">
 const sku=${JSON.stringify(sku)}, el=id=>document.getElementById(id)
 const say=text=>el('msg').textContent=text
+const seenAuthReasons=new Set()
+const CHECKOUT_ERROR_REASONS=new Set(['already_owned','account_changed','not_ready','invalid_checkout','temporarily_unavailable','invalid_redirect','receipt_unconfirmed'])
 async function call(path,data,headers={}){
   const r=await fetch('/api/pay/'+path,{cache:'no-store',headers:{'Content-Type':'application/json',...headers},method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(25000)})
-  if(!r.ok)throw Error('request failed')
+  if(!r.ok){
+    let code=''
+    try{const errBody=await r.json();if(typeof errBody?.error==='string')code=errBody.error}catch{}
+    const err=Error('request failed')
+    err.code=code
+    throw err
+  }
   return r.json()
 }
-function countCheckoutStart(){
-  // The generic kit aliases checkout_start to the server-only checkout_started.
+function reportAccountEvent(name,reason){
+  // Checkout creation is recorded server-side in /api/pay/checkout after Waffo
+  // returns a verified session. This page only reports auth_required and
+  // checkout_error reason enums, honoring DNT/GPC without account/order PII.
   try{
     if(!${aggregate} || sku!=='pro' || navigator.globalPrivacyControl || navigator.msDoNotTrack==='1' ||
        window.doNotTrack==='1' || ['1','yes'].includes(navigator.doNotTrack))return
-    const props={offer_id:'pro',plan_id:'pro',provider:'waffo',moment:'page',...(navigator.webdriver?{probe:1}:{})}
+    if(name==='auth_required'){
+      if(seenAuthReasons.has(reason))return
+      seenAuthReasons.add(reason)
+    }
+    const props={surface:'account_checkout',moment:'page',offer_id:'pro',plan_id:'pro',variant:'lb_pro_anchor_v1',reason,...(navigator.webdriver?{probe:1}:{})}
     void fetch('/api/_site/events',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'checkout_start',path:'/api/pay/account',props})}).catch(()=>{})
-  }catch{ /* Checkout must work even when analytics is blocked. */ }
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({name,path:'/api/pay/account',props})}).catch(()=>{})
+  }catch{ /* Checkout and sign-in must work even when analytics is blocked. */ }
 }
 async function start(){
   const p=await call('plan')
   if(!p.account){
     el('heading').textContent=sku?'Sign in to continue':'Sign in with Google'
     say('Loading Google sign-in…')
+    reportAccountEvent('auth_required','sign_in_prompt')
+    const back=el('back')
+    if(back)back.onclick=()=>reportAccountEvent('auth_required','sign_in_cancelled')
     const script=document.createElement('script')
     script.src='https://accounts.google.com/gsi/client'
-    script.onerror=()=>say('Google could not load. Check your connection and reload.')
+    script.onerror=()=>{reportAccountEvent('auth_required','google_script_error');say('Google could not load. Check your connection and reload.')}
     script.onload=()=>{
       google.accounts.id.initialize({client_id:'${client}',nonce:'${challengeHash}',auto_select:false,callback:async ({credential})=>{
         try{await call('login',{credential,challenge:'${challengeHash}'});if(!(await call('plan')).account)throw Error();location.reload()}
-        catch{say('Sign-in failed. Allow cookies and reload to try again.')}
+        catch{reportAccountEvent('auth_required','sign_in_failed');say('Sign-in failed. Allow cookies and reload to try again.')}
       }})
       google.accounts.id.renderButton(el('google'),{theme:'outline',size:'large',text:'continue_with'})
       say('')
@@ -574,26 +591,41 @@ async function start(){
   say('Signed in as '+p.account.label+'. '+(p.credits?'Batches left: '+p.credits:p.grants.length?'Active: '+p.grants.join(', '):'No active purchases.')+(owned?' You already have access. Return to the site.':''))
   if(!sku||owned||!p.products.includes(sku))return
   el('pay').hidden=false
+  let submitting=false
   el('pay').onclick=async()=>{
+    if(submitting)return
+    submitting=true
     el('pay').disabled=true
     try{
       sessionStorage.removeItem('loopbatch.waffo.ref.v1')
-      countCheckoutStart()
       const {redirect,ref}=await call('checkout',{sku,confirmation:p.account.confirmation})
       const target=new URL(redirect)
       if(target.protocol !== 'https:' || target.port || target.username || target.password ||
          !['waffo.ai', 'waffo.com'].some(domain =>
            target.hostname === domain || target.hostname.endsWith('.' + domain)) ||
-         !/^[a-f0-9-]{36}$/.test(ref))throw Error()
-      if((await call('plan',null,{'X-Checkout-Ref':ref})).receiptStatus!=='pending')throw Error()
+         !/^[a-f0-9-]{36}$/.test(ref)){
+        const err=Error('invalid_redirect')
+        err.code='invalid_redirect'
+        throw err
+      }
+      if((await call('plan',null,{'X-Checkout-Ref':ref})).receiptStatus!=='pending'){
+        const err=Error('receipt_unconfirmed')
+        err.code='receipt_unconfirmed'
+        throw err
+      }
       sessionStorage.setItem('loopbatch.waffo.ref.v1',ref)
       location.assign(target.href)
-    }catch{say('Could not start checkout. Reload to check your account and purchases.')}
+    }catch(err){
+      const code=typeof err?.code==='string'?err.code:''
+      if(code==='sign_in_required')reportAccountEvent('auth_required','session_expired')
+      else reportAccountEvent('checkout_error',CHECKOUT_ERROR_REASONS.has(code)?code:'network_error')
+      say('Could not start checkout. Reload to check your account and purchases.')
+    }
   }
 }
 window.onpageshow=e=>{if(e.persisted)location.reload()}
 start().catch(()=>say('Account unavailable. Reload to retry.'))
 </script></section>`}
 </main>
-<footer><div class="footer-in"><a href="${landing}">Return to site</a><a href="/api/pay/privacy">Privacy</a></div></footer></html>`
+<footer><div class="footer-in"><a id="back" href="${landing}">Return to site</a><a href="/api/pay/privacy">Privacy</a></div></footer></html>`
 }

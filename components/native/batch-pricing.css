@@ -917,12 +917,14 @@ main#main.Pricing table.bp-spec-table tbody td:nth-child(3) {
   border-left: 1px solid #2a3040;
   border-radius: 10px;
   background: #10141e;
-  scroll-margin-block: 5.5rem;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 5.5rem;
   overflow: hidden;
 }
 
 .bp-batch-pro.is-limit-hit,
-.bp-batch-pro:target {
+.bp-batch-pro:target,
+.bp-batch-pro.is-target {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px rgba(255, 90, 31, 0.35);
 }
@@ -942,10 +944,18 @@ main#main.Pricing table.bp-spec-table tbody td:nth-child(3) {
 
 .bp-batch-pro-head h2 {
   margin: 0;
+  scroll-margin-top: 112px;
   font-size: clamp(1.08rem, 1.5vw, 1.25rem);
   font-weight: 750;
   color: #ffffff;
   line-height: 1.2;
+}
+
+.bp-batch-pro-head h2:focus,
+.bp-batch-unavailable h2:focus {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .bp-batch-pro-head p {
@@ -1050,12 +1060,97 @@ main#main.Batch table.bp-diff-ledger code {
 }
 
 .bp-batch-unavailable {
-  padding: 12px 14px;
-  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
   border: 1px solid #252b39;
   background: #0b0e15;
+  scroll-margin-top: 96px;
   font-size: 0.88rem;
   color: #a9b2c2;
+}
+
+.bp-batch-unavailable h2 {
+  margin: 0;
+  scroll-margin-top: 112px;
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.bp-batch-unavailable p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.bp-batch-unavailable-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.bp-batch-pro-collapsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #2a3040;
+  border-left: 3px solid var(--accent);
+  background: #10141e;
+  scroll-margin-top: 96px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.bp-batch-pro-collapsed .ss-secondary {
+  min-height: 40px;
+  padding: 7px 14px;
+  font-size: 0.86rem;
+}
+
+.bp-buy-note {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.4;
+  color: #aeb5c4;
+}
+
+.bp-checkout-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.bp-free-link {
+  appearance: none;
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 4px 0;
+  min-height: 36px;
+  font: 600 0.83rem/1.3 var(--ps);
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bp-free-link:hover,
+.bp-free-link:focus-visible {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
 }
 
 /* Fallback ProCard on /, /bpm-key-detector/, and /batch/ when checkout is not yet ready */
