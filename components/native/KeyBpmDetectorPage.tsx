@@ -22,7 +22,7 @@ export default function KeyBpmDetectorPage({content,route,config}:NativeRoutePro
  <p>Even if an AI song key and BPM finder suggests C major, check where the phrase resolves. C major and A minor share notes. If the bass and melody settle on A minor, choose 8A. If they resolve to C major, choose 8B. If neither sounds like home, leave the key and code out.</p>
  <p>For Loop.wav at 127.5 BPM in A minor, the preview puts the Camelot code before the short key. If you sort by key first, swap them manually.</p>
  <dl><dt>Detector preview</dt><dd>Loop_127.5BPM_8A_Am.wav</dd><dt>Manual alternative</dt><dd>Loop_127.5BPM_Am_8A.wav</dd></dl>
- <p>Copying the preview only copies text. It doesn’t rename the file or change embedded tags.</p></div></Section>)}
+ <p>Copying the preview only copies text. It doesn’t rename the file or change embedded tags.</p><p>Comparing browser analyzers? Read <a href="/vs-tunebat/">LoopBatch vs Tunebat</a> for an honest workflow breakdown, or batch-rename up to 3 loops free in <a href="/batch/">Batch Rename</a>.</p></div></Section>)}
  <Section title="Camelot codes by key"><div className="ss-scroll"><table><thead><tr><th>Minor</th><th>Code</th><th>Relative major</th><th>Code</th></tr></thead><tbody>
  {keys.filter(k=>k.m).sort((a,b)=>parseInt(a.camelot)-parseInt(b.camelot)).map(k=><tr key={k.camelot}><td>{k.key}</td><td>{k.camelot}</td><td>{k.relative}</td><td>{k.relativeCamelot}</td></tr>)}
  </tbody></table></div></Section>
