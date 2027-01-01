@@ -6,6 +6,7 @@ import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
 import PackValidatorPage from "./PackValidatorPage";
+import AudioBatchSplitterPage from "./AudioBatchSplitterPage";
 import MethodologyPage from "./MethodologyPage";
 import type { ComponentType } from "react";
 
@@ -66,6 +67,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/half-time-double-time/": CalculatorPage,
   "/sample-name-generator/": CalculatorPage,
   "/sample-pack-validator/": PackValidatorPage,
+  "/audio-batch-splitter/": AudioBatchSplitterPage,
   "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
   "/bpm-key-detector/": KeyBpmDetectorPage,
