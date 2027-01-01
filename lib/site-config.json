@@ -682,6 +682,26 @@
       "lastModified": "2026-12-30"
     },
     {
+      "path": "/vs-tunebat/",
+      "contentKey": "vs-tunebat",
+      "title": "LoopBatch vs Tunebat: Tunebat Alternative for Batch BPM",
+      "description": "Honest LoopBatch vs Tunebat comparison. Keep Tunebat for full-song energy & mood, or use LoopBatch for local half-time fixes and batch ZIP renaming.",
+      "index": true,
+      "canonical": "/vs-tunebat/",
+      "navLabel": "LoopBatch vs Tunebat",
+      "role": "comparison",
+      "routeArchetype": "comparison",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "tunebat alternative",
+        "tunebat analyzer alternative",
+        "tunebat key finder alternative",
+        "batch bpm finder"
+      ],
+      "lastModified": "2027-01-01"
+    },
+    {
       "path": "/help/",
       "contentKey": "help",
       "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
@@ -1404,6 +1424,10 @@
         {
           "label": "LoopBatch vs Mixed In Key",
           "href": "/vs-mixed-in-key/"
+        },
+        {
+          "label": "LoopBatch vs Tunebat",
+          "href": "/vs-tunebat/"
         }
       ]
     },
