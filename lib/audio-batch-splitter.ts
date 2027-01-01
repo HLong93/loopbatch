@@ -420,6 +420,21 @@ function buildPattern(batches: PlannedBatch[]): string {
   return batches.map((b) => String(b.items.length)).join(' + ')
 }
 
+export function formatCompactSplitPattern(batches: readonly PlannedBatch[], maxVisible = 6): string {
+  if (!batches.length) return '0'
+  const sizes = batches.map((b) => b.items.length)
+  if (sizes.length <= maxVisible) {
+    return sizes.join(' + ')
+  }
+  if (sizes.every((n) => n === sizes[0])) {
+    return `${sizes.length}×${sizes[0]}`
+  }
+  if (sizes.slice(0, -1).every((n) => n === sizes[0])) {
+    return `${sizes.length - 1}×${sizes[0]} + ${sizes[sizes.length - 1]}`
+  }
+  return `${sizes.slice(0, 3).join(' + ')} + … + ${sizes[sizes.length - 1]} (${sizes.length} batches)`
+}
+
 export function planAudioBatches(items: readonly PlannerInputItem[]): BatchPlanResult {
   const ordered = [...items].sort((a, b) => a.order - b.order)
   const classified = ordered.map(classifyPackItem)

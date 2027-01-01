@@ -14,6 +14,7 @@ import {
   buildBatchPlanText,
   classifyPackItem,
   csvQuote,
+  formatCompactSplitPattern,
   inspectAudioHeaderBytes,
   parseWavHeaderMetadata,
   planAudioBatches,
@@ -227,6 +228,32 @@ test('CSV and plain-text exporters protect against formula injection and list ex
   assert.match(txt, /\$4\.99 once/)
 })
 
+test('formatCompactSplitPattern summarizes long batch splits without losing short patterns', () => {
+  assert.equal(formatCompactSplitPattern([]), '0')
+
+  const starter = planAudioBatches(PLANNER_FIXTURES.find((f) => f.id === 'starter-7').items)
+  assert.equal(formatCompactSplitPattern(starter.freeBatches), '3 + 3 + 1')
+  assert.equal(formatCompactSplitPattern(starter.proBatches), '7')
+
+  const sample28 = planAudioBatches(PLANNER_FIXTURES.find((f) => f.id === 'sample-28').items)
+  assert.equal(formatCompactSplitPattern(sample28.freeBatches), '8×3 + 1')
+
+  const lib56 = planAudioBatches(PLANNER_FIXTURES.find((f) => f.id === 'library-56').items)
+  assert.equal(formatCompactSplitPattern(lib56.freeBatches), '18×3')
+  assert.equal(formatCompactSplitPattern(lib56.proBatches), '50 + 4')
+
+  const heterogeneous = [3, 2, 1, 3, 2, 3, 1, 2].map((count, idx) => ({
+    index: idx + 1,
+    tier: 'free',
+    items: Array.from({ length: count }, (_, j) => ({ id: `${idx}-${j}` })),
+    totalBytes: count * 1000,
+    bytePct: 10,
+    countPct: 50,
+    splitReason: idx === 0 ? 'initial' : 'free_count_cap',
+  }))
+  assert.equal(formatCompactSplitPattern(heterogeneous), '3 + 2 + 1 + … + 2 (8 batches)')
+})
+
 test('route, registry, PrivacyChoices, inbound links, llms.txt, pricing truth, and CSS guards hold', () => {
   const path = '/audio-batch-splitter/'
   const matches = siteConfig.routes.filter((r) => r.path === path)
@@ -267,4 +294,17 @@ test('route, registry, PrivacyChoices, inbound links, llms.txt, pricing truth, a
   assert.ok(css.includes(':not(:global(.ss-primary))'))
   assert.ok(css.includes('.heroActions :global(.ss-primary)'))
   assert.ok(css.includes('.ctaRow :global(.ss-primary)'))
+
+  // HLO-1163 layout guards: prevent .patternBadge overflow and keep mobile remove button in row 1
+  const columnHeadBlock = css.match(/\.columnHead\s*\{[^}]*\}/)?.[0] ?? ''
+  assert.match(columnHeadBlock, /flex-wrap:\s*wrap;/)
+  const patternBadgeBlock = css.match(/\.patternBadge\s*\{[^}]*\}/)?.[0] ?? ''
+  assert.match(patternBadgeBlock, /flex:\s*0 1 auto;/)
+  assert.match(patternBadgeBlock, /max-width:\s*100%;/)
+  assert.match(patternBadgeBlock, /overflow-wrap:\s*anywhere;/)
+  assert.doesNotMatch(patternBadgeBlock, /flex:\s*none;/)
+
+  const mobileBlock = css.slice(css.indexOf('@media (max-width: 640px)'))
+  assert.match(mobileBlock, /\.itemSpecs\s*\{[^}]*grid-column:\s*2\s*\/\s*3;/)
+  assert.match(mobileBlock, /\.itemRow\s+\.removeBtn\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1;/)
 })

@@ -171,6 +171,7 @@
   border-radius: 99px;
   padding: 0.35rem 0.8rem;
   max-width: 100%;
+  box-sizing: border-box;
 }
 
 .privacyDot {
@@ -552,9 +553,16 @@
 
 .columnHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.columnHead > div {
+  flex: 1 1 13rem;
+  min-width: 0;
 }
 
 .columnHead p {
@@ -564,14 +572,17 @@
 }
 
 .patternBadge {
-  flex: none;
+  flex: 0 1 auto;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.25rem 0.55rem;
   border-radius: 7px;
   background: #171b24;
   border: 1px solid #303748;
   color: #dbe2ee;
-  font: 700 0.76rem/1.2 var(--pm, ui-monospace, Consolas, monospace);
+  font: 700 0.76rem/1.3 var(--pm, ui-monospace, Consolas, monospace);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .patternBadgePro {
@@ -792,6 +803,7 @@
 
 .excludedMeta {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   font: 600 0.78rem/1.2 var(--pm, ui-monospace, Consolas, monospace);
@@ -959,8 +971,14 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .itemSpecs {
-    grid-column: 2 / 4;
+    grid-column: 2 / 3;
+    grid-row: 2;
     white-space: normal;
+  }
+  .itemRow .removeBtn {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
   }
   .reasonItem {
     grid-template-columns: minmax(0, 1fr);

@@ -13,6 +13,7 @@ import {
   detectAudioFormat,
   formatBatchSize,
   formatBytesExact,
+  formatCompactSplitPattern,
   formatDuration,
   inspectAudioHeaderBytes,
   planAudioBatches,
@@ -166,6 +167,8 @@ export default function AudioBatchSplitterTool() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const plan = useMemo(() => planAudioBatches(items), [items])
+  const freeBadgePattern = formatCompactSplitPattern(plan.freeBatches)
+  const proBadgePattern = formatCompactSplitPattern(plan.proBatches)
 
   function applyPreset(preset: PlannerFixture) {
     setItems(preset.items.map((item) => ({ ...item })))
@@ -434,8 +437,8 @@ export default function AudioBatchSplitterTool() {
                   {plan.freeBatches.length === 1 ? 'batch' : 'batches'}
                 </span>
               </strong>
-              <span className={styles.kpiMeta}>
-                Split: {plan.freeSplitPattern} · BPM-only ZIP
+              <span className={styles.kpiMeta} title={`Full split: ${plan.freeSplitPattern}`}>
+                Split: {freeBadgePattern} · BPM-only ZIP
               </span>
             </div>
 
@@ -447,8 +450,8 @@ export default function AudioBatchSplitterTool() {
                   {plan.proBatches.length === 1 ? 'batch' : 'batches'}
                 </span>
               </strong>
-              <span className={styles.kpiMeta}>
-                Split: {plan.proSplitPattern} · {proByteNote}
+              <span className={styles.kpiMeta} title={`Full split: ${plan.proSplitPattern}`}>
+                Split: {proBadgePattern} · {proByteNote}
               </span>
             </div>
           </div>
@@ -481,8 +484,8 @@ export default function AudioBatchSplitterTool() {
               <p>
                 <strong>
                   {plan.eligible.length} eligible loops split into {plan.freeBatches.length} Free batches (
-                  {plan.freeSplitPattern}) or {plan.proBatches.length} Pro{' '}
-                  {plan.proBatches.length === 1 ? 'batch' : 'batches'} ({plan.proSplitPattern}).
+                  {freeBadgePattern}) or {plan.proBatches.length} Pro{' '}
+                  {plan.proBatches.length === 1 ? 'batch' : 'batches'} ({proBadgePattern}).
                 </strong>{' '}
                 Start by testing Batch 1 (your first {FREE_MAX_LOOPS} loops) free in <a href="/batch/">Batch Rename</a>.
                 If you want fewer ZIP runs (up to {PRO_MAX_LOOPS} loops and 64 MB per batch), Key/Camelot tags, and{' '}
@@ -538,7 +541,13 @@ export default function AudioBatchSplitterTool() {
                     <h3>Free batches</h3>
                     <p>Max {FREE_MAX_LOOPS} loops/batch · BPM-only filenames · $0</p>
                   </div>
-                  <span className={styles.patternBadge}>{plan.freeSplitPattern}</span>
+                  <span
+                    className={styles.patternBadge}
+                    title={plan.freeSplitPattern}
+                    aria-label={`Batch split pattern: ${plan.freeSplitPattern}`}
+                  >
+                    {freeBadgePattern}
+                  </span>
                 </div>
                 {plan.freeBatches.length === 0 ? (
                   <p className={styles.mutedNote}>No eligible files for Free batches.</p>
@@ -592,8 +601,12 @@ export default function AudioBatchSplitterTool() {
                     <h3>Pro batches ($4.99 once)</h3>
                     <p>Max {PRO_MAX_LOOPS} loops &amp; 64 MB/batch · Key/Camelot + mapping.csv</p>
                   </div>
-                  <span className={`${styles.patternBadge} ${styles.patternBadgePro}`}>
-                    {plan.proSplitPattern}
+                  <span
+                    className={`${styles.patternBadge} ${styles.patternBadgePro}`}
+                    title={plan.proSplitPattern}
+                    aria-label={`Batch split pattern: ${plan.proSplitPattern}`}
+                  >
+                    {proBadgePattern}
                   </span>
                 </div>
                 {plan.proBatches.length === 0 ? (
