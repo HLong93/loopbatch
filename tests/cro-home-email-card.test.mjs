@@ -1,36 +1,120 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { DatabaseSync } from 'node:sqlite'
 import ts from 'typescript'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import homeContent from '../content/home.json' with { type: 'json' }
+import siteConfig from '../lib/site-config.json' with { type: 'json' }
 import { handleEmailReport } from '../worker.mjs'
 
 const require = createRequire(import.meta.url)
+const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
+const countOccurrences = (haystack, needle) => haystack.split(needle).length - 1
+
+function resolveTsFile(basePath) {
+  for (const candidate of [
+    basePath,
+    `${basePath}.tsx`,
+    `${basePath}.ts`,
+    `${basePath}.mjs`,
+    `${basePath}.js`,
+    `${basePath}.json`,
+  ]) {
+    if (existsSync(candidate)) return candidate
+  }
+  return null
+}
+
+function createTsxLoader(stubs = {}) {
+  const cache = new Map()
+  function load(filePath) {
+    const absPath = path.resolve(filePath)
+    if (cache.has(absPath)) return cache.get(absPath).exports
+    if (absPath.endsWith('.json')) {
+      const json = JSON.parse(readFileSync(absPath, 'utf8'))
+      const mod = { exports: Object.assign({ default: json }, json) }
+      cache.set(absPath, mod)
+      return mod.exports
+    }
+    const source = readFileSync(absPath, 'utf8')
+    const { outputText } = ts.transpileModule(source, {
+      fileName: path.basename(absPath),
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        jsx: ts.JsxEmit.ReactJSX,
+        target: ts.ScriptTarget.ES2022,
+        esModuleInterop: true,
+      },
+    })
+    const mod = { exports: {} }
+    cache.set(absPath, mod)
+    const dir = path.dirname(absPath)
+    const localRequire = (specifier) => {
+      if (specifier.endsWith('.css')) return {}
+      if (Object.hasOwn(stubs, specifier)) return stubs[specifier]
+      if (specifier.startsWith('@/')) {
+        const resolved = resolveTsFile(path.join(repoRoot, specifier.slice(2)))
+        if (resolved) {
+          const relKey = `@/${path.relative(repoRoot, resolved).replace(/\\/g, '/').replace(/\.(?:tsx?|mjs|js)$/, '')}`
+          if (Object.hasOwn(stubs, relKey)) return stubs[relKey]
+          return load(resolved)
+        }
+      }
+      if (specifier.startsWith('.')) {
+        const resolved = resolveTsFile(path.resolve(dir, specifier))
+        if (resolved) {
+          const relKey = path.relative(repoRoot, resolved).replace(/\\/g, '/').replace(/\.(?:tsx?|mjs|js)$/, '')
+          if (Object.hasOwn(stubs, relKey)) return stubs[relKey]
+          return load(resolved)
+        }
+      }
+      return require(specifier)
+    }
+    const fn = new vm.Script(
+      `(function (exports, require, module) {\n${outputText}\n})`,
+      { filename: absPath },
+    ).runInThisContext()
+    fn(mod.exports, localRequire, mod)
+    return mod.exports
+  }
+  return load
+}
 
 function loadEmailReportCardModule() {
-  const source = read('../components/native/EmailReportCard.tsx')
-  const { outputText } = ts.transpileModule(source, {
-    fileName: 'EmailReportCard.tsx',
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      jsx: ts.JsxEmit.ReactJSX,
-      target: ts.ScriptTarget.ES2022,
-      esModuleInterop: true,
+  return createTsxLoader()(path.join(repoRoot, 'components/native/EmailReportCard.tsx'))
+}
+
+function loadHomeModules() {
+  const noop = () => null
+  const load = createTsxLoader({
+    'next/navigation': { usePathname: () => '/' },
+    'components/site/LanguageSwitcher': { LanguageSwitcher: noop, LocaleHint: noop },
+    'components/site/SiteChrome': {
+      SiteHeader: noop,
+      SiteFooter: ({ children }) => React.createElement('footer', null, children),
     },
+    'components/native/CalculatorPage': { CalculatorLinks: noop },
+    'components/native/AudioWaveform': { __esModule: true, default: noop },
+    'components/native/ProCard': { __esModule: true, default: noop },
+    'components/PageIndex': { PageIndex: noop },
+    'components/ShipsitePlanAction': {
+      ShipsitePlanAction: ({ children }) => React.createElement(React.Fragment, null, children),
+    },
+    'components/SiteEvents': { SiteEvents: noop },
+    '@/lib/batch': { testLoop: () => null },
+    '@/lib/decode': { readAudio: async () => null, issue: () => ({ code: '', message: '' }) },
   })
-  const mod = { exports: {} }
-  const fn = new vm.Script(
-    `(function (exports, require, module) {\n${outputText}\n})`,
-    { filename: 'EmailReportCard.tsx' },
-  ).runInThisContext()
-  fn(mod.exports, require, mod)
-  return mod.exports
+  return {
+    HomePage: load(path.join(repoRoot, 'components/native/HomePage.tsx')).default,
+    Analyzer: load(path.join(repoRoot, 'components/native/Analyzer.tsx')).default,
+  }
 }
 
 function makeDb() {
@@ -82,8 +166,13 @@ test('HLO-947 homepage hero A->B copy matches approved spec while preserving SEO
 
   // Strict zero-$12 guardrail across changed files
   const emailCardSrc = read('../components/native/EmailReportCard.tsx')
+  const homePageSrc = read('../components/native/HomePage.tsx')
+  const analyzerSrc = read('../components/native/Analyzer.tsx')
   assert.equal(/\$12\b/.test(JSON.stringify(homeContent)), false, 'content/home.json must never contain $12')
   assert.equal(/\$12\b/.test(emailCardSrc), false, 'EmailReportCard.tsx must never contain $12')
+  assert.equal(/\$12\b/.test(homePageSrc), false, 'HomePage.tsx must never contain $12')
+  assert.equal(/\$12\b/.test(analyzerSrc), false, 'Analyzer.tsx must never contain $12')
+  assert.match(emailCardSrc, /data-email-copy-checklist="true"[\s\S]*?minHeight:\s*'44px'/, 'Copy checklist button must meet 44px touch target height')
 })
 
 test('HLO-966 LB3 EmailReportCard removes queued-for-delivery copy, adds Copy checklist fallback, and preserves a11y & anti-spam hooks', () => {
@@ -239,4 +328,53 @@ test('EmailReportCard SSR renders pre-submit filename disclosure, default-unchec
   assert.equal(uiStatus.kind, 'unsent')
   assert.equal(uiStatus.text, "Your request was saved, but the email wasn't sent yet. Copy your checklist below.")
   sqlite.close()
+})
+
+test('HLO-1072 HomePage & Analyzer SSR render content.ctas (Choose a loop + Compare 3 vs. 50 loops), keep Batch rename 3 loops free, and eliminate Check my loop', () => {
+  const { HomePage, Analyzer } = loadHomeModules()
+  const homeRoute = siteConfig.routes.find((r) => r.path === '/')
+  assert.ok(homeRoute, 'home route "/" must exist in site-config.json')
+
+  // Default Analyzer without choose prop falls back to loopWords.choose
+  const defaultAnalyzerHtml = renderToStaticMarkup(React.createElement(Analyzer))
+  assert.match(defaultAnalyzerHtml, /<label class="ss-file ss-secondary">Choose audio file<input[^>]*aria-label="Choose audio file"/)
+
+  // Real HomePage SSR with content/home.json
+  const html = renderToStaticMarkup(
+    React.createElement(HomePage, { content: homeContent, route: homeRoute, config: siteConfig }),
+  )
+
+  assert.match(html, /<h1[^>]*>Find the BPM of a loop before you rename it<\/h1>/)
+  assert.match(html, /<label class="ss-file ss-secondary">Choose a loop<input[^>]*aria-label="Choose a loop"/)
+  assert.match(html, /<nav[^>]*class="ss-quick-links"[^>]*>[\s\S]*?<a href="\/batch\/">Batch rename 3 loops free<\/a>[\s\S]*?<a href="\/pricing\/">Compare 3 vs\. 50 loops<\/a>[\s\S]*?<\/nav>/)
+  assert.match(html, /<section id="return"[\s\S]*?<a class="ss-primary" href="\/#tool">Choose a loop<\/a>/)
+
+  assert.ok(countOccurrences(html, 'Choose a loop') >= 2, 'SSR HTML must render "Choose a loop" at least twice (tool button + #return)')
+  assert.ok(countOccurrences(html, 'Compare 3 vs. 50 loops') >= 1, 'SSR HTML must render "Compare 3 vs. 50 loops"')
+  assert.ok(countOccurrences(html, 'Batch rename 3 loops free') >= 1, 'SSR HTML must preserve "Batch rename 3 loops free"')
+  assert.equal(countOccurrences(html, 'Check my loop'), 0, 'SSR HTML must not render legacy "Check my loop" copy')
+  assert.equal(/\$12\b/.test(html), false, 'SSR HTML must never contain $12')
+
+  // Fallback behavior when content.ctas is empty
+  const fallbackHtml = renderToStaticMarkup(
+    React.createElement(HomePage, { content: { ...homeContent, ctas: [] }, route: homeRoute, config: siteConfig }),
+  )
+  assert.match(fallbackHtml, /<label class="ss-file ss-secondary">Choose audio file<input[^>]*aria-label="Choose audio file"/)
+  assert.match(fallbackHtml, /<section id="return"[\s\S]*?<a class="ss-primary" href="#tool">Check my loop<\/a>/)
+})
+
+test('HLO-1072 built dist/index.html renders wired CTAs and eliminates Check my loop when build output exists', (t) => {
+  const distIndexPath = path.join(repoRoot, 'dist/index.html')
+  if (!existsSync(distIndexPath)) {
+    t.skip('dist/index.html not present before build')
+    return
+  }
+  const distHtml = readFileSync(distIndexPath, 'utf8')
+  assert.ok(countOccurrences(distHtml, 'Choose a loop') >= 2, 'dist/index.html must contain "Choose a loop" >= 2 times')
+  assert.ok(countOccurrences(distHtml, 'Compare 3 vs. 50 loops') >= 1, 'dist/index.html must contain "Compare 3 vs. 50 loops" >= 1 time')
+  assert.ok(countOccurrences(distHtml, 'Batch rename 3 loops free') >= 1, 'dist/index.html must preserve "Batch rename 3 loops free"')
+  assert.match(distHtml, /<a href="\/pricing\/">Compare 3 vs\. 50 loops<\/a>/)
+  assert.match(distHtml, /<a class="ss-primary" href="\/#tool">Choose a loop<\/a>/)
+  assert.equal(countOccurrences(distHtml, 'Check my loop'), 0, 'dist/index.html must contain "Check my loop" 0 times')
+  assert.equal(/\$12\b/.test(distHtml), false, 'dist/index.html must never contain $12')
 })

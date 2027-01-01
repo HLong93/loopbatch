@@ -345,7 +345,7 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
                 className="ss-secondary"
                 data-email-copy-checklist="true"
                 onClick={onCopyChecklist}
-                style={{ minHeight: '38px', padding: '7px 14px', fontSize: '0.84rem' }}
+                style={{ minHeight: '44px', padding: '10px 14px', fontSize: '0.84rem' }}
               >
                 {copyState === 'copied' ? 'Checklist copied' : 'Copy checklist'}
               </button>
