@@ -3,6 +3,7 @@ import { payment } from './billing/payment.mjs';
 import {handleShipsiteRelay} from "./lib/shipsite-relay.mjs";
 import {handleShipsiteAuth} from './lib/shipsite-auth.mjs';
 import {api} from "./backend/api.mjs";
+import {handleAiSetFlow} from "./backend/aiSetFlow.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -449,7 +450,7 @@ async function serve(request, env, ctx) {
         indexes: ['batch'],
       });
     }
-    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503})) : await pageAsset(request, env, ctx);
+    const response = incoming.pathname.startsWith("/api/pay/") ? await payment(request, env) : new URL(request.url).pathname.startsWith("/api/") ? await handleShipsiteAuth(request, env) ?? await handleShipsiteRelay(request, env) ?? (incoming.pathname === "/api/ai-set-flow" ? await handleAiSetFlow(request, env) : await api(request,env).catch(()=>Response.json({error:"storage_unavailable"},{status:503}))) : await pageAsset(request, env, ctx);
     if (incoming.pathname.startsWith("/api/pay/") && response.headers.has("Content-Security-Policy")) return response;
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

@@ -4,10 +4,12 @@ import {Section,Points,Faq} from '../Layout'
 import {Copy} from './Copy'
 import OwnerTesting from './OwnerTesting'
 import BatchTool from './BatchTool'
+import AiDjSetFlowPanel from './AiDjSetFlowPanel'
 import './batch-pricing.css'
 
 export default function BatchPage({config,content,route}:NativeRouteProps){return <><SiteHeader config={config} route={route}/><main id="main" className="inside Batch">
 <Section title={content.h1} level={1} band ><p><Copy text={content.heroText||''}/></p><BatchTool/><OwnerTesting/></Section>
+<Section id="ai-set-flow"><AiDjSetFlowPanel sourcePath="/batch/"/></Section>
 {content.sections.map((s,i)=><Section id={s.id} key={s.id} title={s.title} band={i===1}>
 {s.body&&<p><Copy text={s.body}/></p>}
 {s.items&&<Points items={s.items.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}{s.steps&&<Points items={s.steps.map(({title,body})=>({title,text:<Copy text={body}/>}))} ordered/>}
