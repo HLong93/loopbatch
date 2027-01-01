@@ -33,7 +33,7 @@ export default function TunebatComparison({ config, content, route }: NativeRout
       <main id="main" className={styles.page}>
         <article className={styles.article}>
           <header className={styles.hero}>
-            <span className={styles.heroKicker}>Honest comparison · Battlecard 06 workflow guide</span>
+            <span className={styles.heroKicker}>Honest comparison · Workflow guide</span>
             <h1>{content.h1}</h1>
             <p className={styles.heroLead}>{content.heroText}</p>
             <div className={styles.heroActions}>

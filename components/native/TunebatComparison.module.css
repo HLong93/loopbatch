@@ -42,7 +42,7 @@
   color: #b8bfcc;
 }
 
-.article a:not(.ss-primary):not(.secondaryLink):not(.ctaSecondary) {
+.article a:not(:global(.ss-primary)):not(.secondaryLink):not(.ctaSecondary) {
   color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 0.22em;
@@ -92,7 +92,7 @@
   margin-top: 0.35rem;
 }
 
-.heroActions .ss-primary {
+.heroActions :global(.ss-primary) {
   margin-top: 0;
   min-height: 46px;
   padding-inline: 22px;
@@ -677,7 +677,7 @@
   gap: 10px;
 }
 
-.honestyActions .ss-primary {
+.honestyActions :global(.ss-primary) {
   margin-top: 0;
   min-height: 44px;
   display: inline-flex;
@@ -872,6 +872,13 @@
 
   .templateField {
     max-width: none;
+  }
+
+  .fileNameAfter {
+    font-size: 0.78rem;
+    white-space: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
   }
 
   .tableWrap {

@@ -130,4 +130,15 @@ test('vs-tunebat content respects Battlecard 06 honesty, pricing truth, unique H
 
   const css = read('../components/native/TunebatComparison.module.css')
   assert.equal(/#(?:6366f1|7c3aed|8b5cf6|a855f7|4f46e5)/i.test(css), false, 'must avoid purple/indigo gradients')
+  assert.equal(
+    /(?<!:global\()\.ss-primary\b/.test(css),
+    false,
+    'TunebatComparison.module.css must wrap .ss-primary in :global(.ss-primary)',
+  )
+  assert.ok(css.includes(':not(:global(.ss-primary))'), 'must exclude :global(.ss-primary) from .article a')
+  assert.ok(css.includes('.heroActions :global(.ss-primary)'), 'must style .heroActions :global(.ss-primary)')
+  assert.ok(css.includes('.honestyActions :global(.ss-primary)'), 'must style .honestyActions :global(.ss-primary)')
+
+  const pageTsx = read('../components/native/TunebatComparison.tsx')
+  assert.equal(/Battlecard\s*06/i.test(pageTsx), false, 'must not expose internal Battlecard 06 label')
 })
