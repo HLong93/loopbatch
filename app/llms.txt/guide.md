@@ -45,6 +45,7 @@
 - [Half-time and double-time](https://audiobpmcalculator.com/half-time-double-time/): Compare alternate tempo readings.
 - [Sample name generator](https://audiobpmcalculator.com/sample-name-generator/): Preview a filename with tempo and key.
 - [Ableton clip BPM](https://audiobpmcalculator.com/guides/ableton-original-clip-bpm/): Check the original tempo of a clip.
+- [Ableton auto-detect BPM](https://audiobpmcalculator.com/guides/ableton-auto-detect-bpm/): Fix Ableton Live Warp half/double-time BPM misreads and batch-tag loops offline with one-click Fix 2×.
 - [LoopBatch vs Mixed In Key](https://audiobpmcalculator.com/vs-mixed-in-key/): Compare workflows.
 - [Help](https://audiobpmcalculator.com/help/): Troubleshoot analysis and export.
 - [LoopBatch for beatmakers](https://audiobpmcalculator.com/for-beatmakers/): Organize loops for a session.

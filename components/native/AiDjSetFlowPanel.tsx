@@ -747,6 +747,10 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
               <a href="/samples-to-ms/" className="asf-inline-link">
                 Samples to ms &amp; DAW Latency Calculator →
               </a>
+              {' · '}
+              <a href="/guides/ableton-auto-detect-bpm/" className="asf-inline-link">
+                Ableton Auto-Detect BPM Guide →
+              </a>
             </span>
           </div>
         </div>
