@@ -497,8 +497,8 @@
     {
       "path": "/samples-to-ms/",
       "contentKey": "samples-to-ms",
-      "title": "Samples to Milliseconds Calculator | LoopBatch",
-      "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
+      "title": "Samples to ms Calculator & DAW Latency Guide | LoopBatch",
+      "description": "Convert samples to ms at 44.1, 48, 88.2, 96 & 192 kHz. Calculate DAW buffer & PDC latency compensation, check frame tables, then batch-tag loops.",
       "index": true,
       "canonical": "/samples-to-ms/",
       "navLabel": "Samples to Milliseconds Calculator",
@@ -507,9 +507,12 @@
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
+        "samples to ms",
+        "DAW latency calculator",
+        "plug-in delay compensation",
         "Samples to Milliseconds Calculator"
       ],
-      "lastModified": "2026-12-22"
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/metronome/",

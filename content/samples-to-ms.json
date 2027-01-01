@@ -1,31 +1,67 @@
 {
-  "title": "Samples to Milliseconds Calculator | LoopBatch",
-  "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
-  "h1": "Samples to Milliseconds Calculator",
-  "heroText": "Match a time offset to the sample grid of your session.",
+  "title": "Samples to ms Calculator & DAW Latency Guide | LoopBatch",
+  "description": "Convert samples to ms at 44.1, 48, 88.2, 96 & 192 kHz. Calculate DAW buffer & PDC latency compensation, check frame tables, then batch-tag loops.",
+  "h1": "Samples to Milliseconds & DAW Latency Calculator",
+  "heroText": "Convert sample frames to milliseconds at 44.1–192 kHz, estimate DAW buffer and plug-in delay compensation, and align stems before batch renaming.",
   "ctas": [],
   "sections": [
     {
       "id": "method",
-      "title": "Align a late microphone track",
-      "body": "Count frames per channel: a stereo frame contains one sample from each channel at the same instant. Divide frames by the session rate in Hz and multiply by 1,000 to read the gap in milliseconds."
+      "title": "How samples to milliseconds conversion works",
+      "body": "Count frames per channel, not total interleaved samples: one stereo frame holds a single left-and-right sample pair at the exact same instant. To convert frames to milliseconds, divide frames by your session sample rate in Hz and multiply by 1,000. At 48 kHz, a 480-frame block spans 480 × 1,000 ÷ 48,000 = 10 ms. To reverse the calculation for a microphone trailing by 1 ms at 44.1 kHz, compute 1 × 44,100 ÷ 1,000 = 44.1 frames. Because DAWs nudge clips in whole samples, move the clip earlier by 44 frames. The rounding error is chosen minus requested: −0.1 frame, or about −0.00227 ms, meaning the mic remains negligibly late."
     },
     {
-      "id": "example",
-      "body": "For a mic that trails by 1 ms at 44.1 kHz, reverse the calculation: 1 × 44,100 ÷ 1,000 = 44.1 frames. Move the clip earlier by 44 frames. The error is the chosen offset minus the requested offset, or −0.1 frame (about −0.00227 ms). The mic is still slightly late."
+      "id": "daw-latency",
+      "title": "DAW delay compensation, buffers and plug-in PDC",
+      "body": "Total monitoring latency includes more than a single buffer block. Audio enters through the interface input buffer (1×), passes through the CPU and any non-bypassed look-ahead plug-ins, and exits through the output buffer (another 1×) plus hardware ADC/DAC converter and driver overhead. A 128-sample buffer at 48 kHz is 2.667 ms one-way, or 5.333 ms round-trip before converters and plug-ins. Adding a linear-phase EQ with 2,048 samples of plug-in delay compensation (PDC) adds another 42.667 ms at 48 kHz (46.44 ms at 44.1 kHz). While DAWs automatically delay parallel mixer channels to keep playback aligned during mixing, live tracking or uncompensated hardware inserts need manual offsets—enter the negative value in Ableton Live Track Delay, Region Delay in Logic Pro, Track Latency in FL Studio or Nudge in Pro Tools."
+    },
+    {
+      "id": "sample-rates",
+      "title": "Comparing 44.1, 48 and 96 kHz timing precision",
+      "body": "Raising the sample rate halves the duration of every sample buffer at the same frame count, trading extra CPU and disk bandwidth for tighter timing resolution. A 128-sample buffer lasts 2.9025 ms at 44.1 kHz, 2.6667 ms at 48 kHz and 1.3333 ms at 96 kHz. Notice why 48 kHz is popular for video, live playback and broadcast: 48 frames equals exactly 1 ms, 192 frames equals 4 ms and 480 frames equals 10 ms with zero rounding error. By contrast, 1 ms at 44.1 kHz is 44.1 frames and 5 ms is 220.5 frames, which always rounds by half a sample. At 96 kHz, each individual frame is only 0.01042 ms, letting you nudge stacked drum mics with sub-centimeter spatial accuracy."
+    },
+    {
+      "id": "studio-workflows",
+      "title": "Real-world studio alignment workflows",
+      "body": "Use reverse mode (ms → frames) when a snare bottom or room mic sits a few milliseconds behind an overhead or close mic: measure the acoustic gap in your timeline, convert to whole frames, and nudge the clip earlier before applying EQ. For outboard hardware inserts like analog compressors or tape sends, record a sharp impulse through a loopback cable, read the sample gap between the original transient and the return, and paste that negative offset as your insert delay. Before bouncing loop packs for sale or DJ use, disable master look-ahead limiters or trim any pre-roll latency silence so the exported file begins cleanly on beat one."
+    },
+    {
+      "id": "next-steps",
+      "title": "From sample-accurate stems to organized DJ sets",
+      "body": "Once your stems and loops are trimmed cleanly on the sample grid, check bar-to-frame lengths with the [Loop Length in Samples Calculator](/loop-length-samples-calculator/) or match delay and reverb tails to tempo with the [BPM to Delay & Reverb Calculator](/bpm-to-ms/). Ready to organize a finished folder? Drop your bounced WAV, MP3 or M4A files into [Batch Rename Audio Files by BPM](/batch/) to detect tempo locally and export a collision-safe ZIP (free for up to 3 loops; Pro is $4.99 once for up to 50 loops and 64 MB total with Key, Camelot tags and a CSV manifest). When prepping a club set or sample pack transition sheet, open the [AI DJ Set-Flow & Mix-Prep Diagnostic](/batch/#ai-set-flow) to sequence tracks harmonically along the Camelot wheel, flag >4% Key-Lock shifts and audit DAW filenames with zero audio uploaded."
     }
   ],
   "faq": [
     {
       "question": "Is one buffer the full monitoring delay?",
-      "answer": "At 48 kHz, a 480-frame buffer spans 480 × 1,000 ÷ 48,000 = 10 ms. That is one block, not total system latency. Input and output buffering, converters and plug-ins can all add time. Use the session rate, not the bit depth."
+      "answer": "No. At 48 kHz, a 480-frame buffer spans 480 × 1,000 ÷ 48,000 = 10 ms—that is only one block. Round-trip monitoring latency adds both input and output buffering (2× buffer), hardware ADC/DAC converter time, OS driver safety buffers and any plug-in look-ahead delay. Use your session sample rate, never the bit depth."
+    },
+    {
+      "question": "How do I calculate DAW Track Delay from plug-in PDC samples?",
+      "answer": "Divide the plug-in's reported latency in samples by the session rate in Hz, multiply by 1,000, and apply a negative sign to pull the track earlier. For example, a 2,048-sample linear-phase EQ at 44.1 kHz equals 46.44 ms, so enter −46.44 ms in Ableton Live Track Delay or nudge the clip earlier by −2,048 samples."
+    },
+    {
+      "question": "Why does 96 kHz cut buffer latency in half compared to 48 kHz?",
+      "answer": "The DAW processes audio in fixed-size sample blocks such as 128 or 256 samples. Because 96,000 samples pass per second instead of 48,000, each 128-sample block fills twice as fast (1.33 ms instead of 2.67 ms). However, your CPU must process twice as many samples per second, and some plug-ins double their internal PDC sample count when oversampling."
+    },
+    {
+      "question": "Do stereo or surround tracks double the sample count for timing?",
+      "answer": "No. Timing always counts frames per channel. One stereo frame contains one left sample and one right sample recorded at the same instant, so 480 stereo frames at 48 kHz still equals 10 ms, not 20 ms."
+    },
+    {
+      "question": "How much audible error comes from rounding to the nearest frame?",
+      "answer": "Half a sample at 44.1 kHz is only 0.0113 ms (about 3.9 mm of air travel), and at 48 kHz it is 0.0104 ms. While negligible for single tracks or groove delays, summing duplicate parallel copies of the same signal off by even a few samples can introduce comb filtering."
+    },
+    {
+      "question": "What should I do after aligning my loops on the sample grid?",
+      "answer": "Bounce the aligned clips starting exactly on beat one, then run them through Batch Rename (/batch/) to detect BPM locally and export a clean ZIP—or use the AI DJ Set-Flow & Mix-Prep Diagnostic (/batch/#ai-set-flow) to plan Camelot harmonic order, Key-Lock warnings and filename standards."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Samples to Milliseconds Calculator",
-    "description": "Convert audio sample frames to milliseconds or back at five sample rates from 44.1 to 192 kHz. Check the nearest frame and rounding error.",
+    "name": "Samples to ms Calculator & DAW Latency Guide | LoopBatch",
+    "description": "Convert samples to ms at 44.1, 48, 88.2, 96 & 192 kHz. Calculate DAW buffer & PDC latency compensation, check frame tables, then batch-tag loops.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {

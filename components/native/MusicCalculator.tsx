@@ -13,6 +13,7 @@ import {
 } from '@/lib/tempo-change'
 import {PrintButton, StudioSheet} from './StudioSheet'
 import LoopLengthCalculator from './LoopLengthCalculator'
+import SamplesToMsStudio from './SamplesToMsStudio'
 
 const defaults = {bars:'4',meter:'4',bpm:'120',seconds:'8',rate:'48000',frames:'480',ms:'1',mode:'forward'}
 type Key = keyof typeof defaults
@@ -241,6 +242,7 @@ export default function MusicCalculator({path}:{path:string}){
 
   if(path==='/tempo-change-calculator/') return <TempoChangeCalculator/>
   if(path==='/loop-length-calculator/') return <LoopLengthCalculator/>
+  if(path==='/samples-to-ms/') return <SamplesToMsStudio/>
 
   const fields:Numeric[]=samples?[reverse?'ms':'frames']:['bars','bpm']
   const invalid=fields.some(k=>error(k,v[k]))
