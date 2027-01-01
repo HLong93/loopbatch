@@ -1188,6 +1188,12 @@
   color: var(--asf-muted);
 }
 
+.asf-inline-link {
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 /* ── Responsive Breakpoints (0px horizontal overflow at 390px) ────────── */
 @media (max-width: 1020px) {
   .asf-workspace,

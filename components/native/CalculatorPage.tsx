@@ -70,7 +70,7 @@ export default function CalculatorPage({config,content,route}:NativeRouteProps) 
  <p><Copy text={content.heroText||''}/></p>
  </Section>
  <Section title={content.sections[0].title}>
- {content.sections.map((s,i)=><div key={s.id} id={s.id}>{(studio || MixTool)&&i>0&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}
+ {content.sections.map((s,i)=><div key={s.id} id={s.id}>{i>0&&s.title&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}
  {content.faq && <Faq items={content.faq}/>}
  </Section>
  {route.path === '/bpm-to-ms/' && <Section id="embed" title="Add a delay calculator to your tutorial">

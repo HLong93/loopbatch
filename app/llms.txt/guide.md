@@ -39,7 +39,7 @@
 
 - [Loop length calculator](https://audiobpmcalculator.com/loop-length-calculator/): Convert bars to seconds or estimate BPM from duration.
 - [Tempo change calculator](https://audiobpmcalculator.com/tempo-change-calculator/): Compare duration and pitch after a speed change.
-- [Samples to milliseconds](https://audiobpmcalculator.com/samples-to-ms/): Convert sample offsets at a chosen sample rate.
+- [Samples to milliseconds](https://audiobpmcalculator.com/samples-to-ms/): Convert sample frames and milliseconds at 44.1–192 kHz, estimate DAW buffer and plug-in PDC latency compensation, and compare 44.1/48/96 kHz reference tables.
 - [Metronome](https://audiobpmcalculator.com/metronome/): Practice with a click.
 - [Swing calculator](https://audiobpmcalculator.com/swing-calculator/): Calculate offbeat timing.
 - [Half-time and double-time](https://audiobpmcalculator.com/half-time-double-time/): Compare alternate tempo readings.

@@ -741,6 +741,14 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
               </li>
             ))}
           </ul>
+          <div className="asf-privacy-foot">
+            <span>
+              Need to convert plug-in PDC samples or align DAW track latency before bouncing stems?{' '}
+              <a href="/samples-to-ms/" className="asf-inline-link">
+                Samples to ms &amp; DAW Latency Calculator →
+              </a>
+            </span>
+          </div>
         </div>
 
         <div className="asf-prep-card">
