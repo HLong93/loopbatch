@@ -1,5 +1,5 @@
 // Worker API endpoint for LoopBatch's AI Producer DJ Set-Flow & Mix-Prep Diagnostic.
-// Strict zero-PII & zero-audio contract: analyzes ONLY BPM, Camelot key, energy, and short track labels.
+// Track identity is the input array position. Never accept client labels, IDs or filenames.
 
 export const MAX_PAYLOAD_BYTES = 20 * 1024;
 export const MIN_TRACKS = 2;
@@ -39,6 +39,8 @@ const FORBIDDEN_AUDIO_KEYS = new Set([
   'blob', 'buffer', 'pcm', 'wav', 'mp3', 'm4a', 'samples', 'waveform', 'dataurl', 'bytes',
 ]);
 
+const TRACK_FIELDS = new Set(['bpm', 'camelot', 'energy']);
+const CONTACT_OR_FILE_RE = /(?:\d[\s().-]*){9,15}|\.(?:wav|aiff?|flac|mp3|m4a|ogg|aac)\b|https?:\/\//i;
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const WINDOWS_PATH_RE = /(?:^|[\s"'`])[a-zA-Z]:\\[^\s]+/;
 const UNC_PATH_RE = /(?:^|[\s"'`])\\\\[^\s\\]+\\[^\s]+/;
@@ -101,6 +103,7 @@ function checkUnsafeString(str) {
   if (WINDOWS_PATH_RE.test(str) || UNC_PATH_RE.test(str) || UNIX_PATH_RE.test(str)) {
     return 'file_path_detected';
   }
+  if (CONTACT_OR_FILE_RE.test(str)) return 'contact_or_filename_detected';
   return null;
 }
 
@@ -121,28 +124,14 @@ export function validatePayload(body) {
     if (FORBIDDEN_AUDIO_KEYS.has(key.toLowerCase())) {
       return { error: 'audio_payload_forbidden', message: 'Audio bytes or files must never be uploaded to this endpoint.' };
     }
+    if (!['tracks', 'energyCurve', 'dawTarget'].includes(key)) return { error: 'unexpected_field' };
   }
 
-  const allowedTop = new Set(['tracks', 'energyCurve', 'dawTarget']);
-  for (const key of Object.keys(body)) {
-    if (!allowedTop.has(key)) {
-      const val = body[key];
-      if (typeof val === 'string' && val.length > 512) {
-        return { error: 'audio_payload_forbidden', message: 'Unexpected large field rejected.' };
-      }
-      if (typeof val === 'string') {
-        const unsafe = checkUnsafeString(val);
-        if (unsafe) return { error: unsafe === 'audio_payload_forbidden' ? unsafe : 'pii_or_path_rejected', reason: unsafe };
-      }
-    }
-  }
-
-  const energyCurve = body.energyCurve === undefined ? 'warmup' : String(body.energyCurve).trim().toLowerCase();
+  const { energyCurve = 'warmup', dawTarget = 'rekordbox' } = body;
   if (!ENERGY_CURVES.has(energyCurve)) {
     return { error: 'invalid_energy_curve', message: 'energyCurve must be warmup, peak, journey, or cooldown.' };
   }
 
-  const dawTarget = body.dawTarget === undefined ? 'rekordbox' : String(body.dawTarget).trim().toLowerCase();
   if (!DAW_TARGETS.has(dawTarget)) {
     return { error: 'invalid_daw_target', message: 'dawTarget must be ableton, rekordbox, serato, or flstudio.' };
   }
@@ -152,7 +141,6 @@ export function validatePayload(body) {
   }
 
   const tracks = [];
-  const seenIds = new Set();
 
   for (let i = 0; i < body.tracks.length; i++) {
     const raw = body.tracks[i];
@@ -163,77 +151,30 @@ export function validatePayload(body) {
       if (FORBIDDEN_AUDIO_KEYS.has(k.toLowerCase())) {
         return { error: 'audio_payload_forbidden', message: 'Audio data is forbidden on track objects.' };
       }
-      if (typeof raw[k] === 'string' && raw[k].length > 256) {
-        return { error: 'audio_payload_forbidden', message: 'Track text field exceeds safe metadata size.' };
-      }
+      const reason = checkUnsafeString(raw[k]);
+      if (reason) return { error: reason === 'audio_payload_forbidden' ? reason : 'pii_or_path_rejected', reason };
     }
+    if (Object.keys(raw).some((key) => !TRACK_FIELDS.has(key))) return { error: 'unexpected_track_field' };
 
-    for (const field of ['id', 'label', 'camelot', 'keyName']) {
-      if (raw[field] !== undefined && raw[field] !== null) {
-        const unsafe = checkUnsafeString(String(raw[field]));
-        if (unsafe) {
-          return {
-            error: unsafe === 'audio_payload_forbidden' ? unsafe : 'pii_or_path_rejected',
-            reason: unsafe,
-            message: unsafe === 'email_detected'
-              ? 'Email addresses are not allowed in track metadata.'
-              : unsafe === 'file_path_detected'
-                ? 'Full device file paths are not allowed. Send short track labels only.'
-                : 'Audio blobs and data URIs are forbidden.',
-          };
-        }
-      }
-    }
-
-    const id = cleanText(raw.id || `t${i + 1}`, 48).replace(/[^a-zA-Z0-9_-]/g, '_');
-    if (!id || seenIds.has(id)) {
-      return { error: 'invalid_track_id', message: `Duplicate or invalid track id at index ${i}.` };
-    }
-    seenIds.add(id);
-
-    const label = cleanText(raw.label, 120);
-    if (!label) {
-      return { error: 'invalid_track_label', message: `Track ${i + 1} needs a short title or filename label.` };
-    }
-
-    const bpm = Number(raw.bpm);
+    const label = `Track ${i + 1}`;
+    const { bpm, camelot, energy = 3 } = raw;
     if (!Number.isFinite(bpm) || bpm < 30 || bpm > 300) {
-      return { error: 'invalid_bpm', message: `Track "${label}" BPM must be between 30 and 300.` };
+      return { error: 'invalid_bpm', message: `${label} BPM must be between 30 and 300.` };
     }
-
-    const camelot = cleanText(raw.camelot, 4).toUpperCase();
+    if (typeof camelot !== 'string' || !Object.hasOwn(CAMELOT_META, camelot)) {
+      return { error: 'invalid_camelot', message: `${label} has an invalid Camelot key.` };
+    }
+    if (!Number.isInteger(energy) || energy < 1 || energy > 5) {
+      return { error: 'invalid_energy', message: `${label} energy must be 1–5.` };
+    }
     const meta = CAMELOT_META[camelot];
-    if (!meta) {
-      return { error: 'invalid_camelot', message: `Track "${label}" has invalid Camelot key "${camelot}".` };
-    }
-
-    const keyName = raw.keyName ? cleanText(raw.keyName, 40) : meta.keyName;
-    let durationSec;
-    if (raw.durationSec !== undefined && raw.durationSec !== null && raw.durationSec !== '') {
-      const dur = Number(raw.durationSec);
-      if (!Number.isFinite(dur) || dur < 5 || dur > 3600) {
-        return { error: 'invalid_duration', message: `Track "${label}" durationSec must be between 5 and 3600.` };
-      }
-      durationSec = Math.round(dur);
-    }
-
-    let energy = 3;
-    if (raw.energy !== undefined && raw.energy !== null && raw.energy !== '') {
-      const e = Math.round(Number(raw.energy));
-      if (!Number.isFinite(e)) {
-        return { error: 'invalid_energy', message: `Track "${label}" energy must be 1–5.` };
-      }
-      energy = Math.min(5, Math.max(1, e));
-    }
-
     tracks.push({
-      id,
+      id: `t${i + 1}`,
       label,
       bpm: roundTo(bpm, 2),
       camelot,
-      keyName,
+      keyName: meta.keyName,
       shortKey: meta.shortKey,
-      ...(durationSec !== undefined ? { durationSec } : {}),
       energy,
     });
   }
@@ -886,7 +827,7 @@ export function buildDeterministicSetFlow(input) {
   return {
     ok: true,
     mode: 'deterministic',
-    privacyNotice: 'Zero audio uploaded — analyzed BPM, Camelot key, and short track labels only.',
+    privacyNotice: 'Only ordered BPM, Camelot key, energy level, energy curve and DAW target are sent. Audio, titles and filenames stay on your device.',
     energyCurve,
     dawTarget,
     dawName: dawPrep.name,
@@ -913,7 +854,6 @@ export function buildDeterministicSetFlow(input) {
       keyName: t.keyName,
       shortKey: t.shortKey,
       energy: t.energy,
-      ...(t.durationSec !== undefined ? { durationSec: t.durationSec } : {}),
       hasTempoOutlier: t.hasTempoOutlier,
     })),
     transitions,
@@ -972,6 +912,7 @@ function validateAndMergeLlmOutput(parsed, baseline) {
     if (!override) return tr;
     return {
       ...tr,
+      aiEnhanced: true,
       producerTip: override.producerTip,
       blendWindow: override.blendWindow || tr.blendWindow,
     };
@@ -996,14 +937,14 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
     dawTarget: baseline.dawTarget,
     metrics: baseline.metrics,
     outliers: baseline.outliers.map((o) => ({
-      label: o.label,
+      trackId: o.trackId,
       detectedBpm: o.detectedBpm,
       suggestedBpm: o.suggestedBpm,
       direction: o.direction,
     })),
     orderedTracks: baseline.orderedTracks.map((t) => ({
       position: t.position,
-      label: t.label,
+      id: t.id,
       bpm: t.bpm,
       effectiveBpm: t.effectiveBpm,
       camelot: t.camelot,
@@ -1011,8 +952,8 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
     })),
     transitions: baseline.transitions.map((tr) => ({
       index: tr.index,
-      from: `${tr.fromLabel} (${tr.fromEffectiveBpm} BPM, ${tr.fromCamelot})`,
-      to: `${tr.toLabel} (${tr.toEffectiveBpm} BPM, ${tr.toCamelot})`,
+      from: tr.fromId,
+      to: tr.toId,
       compatibility: tr.compatibilityLabel,
       pitchShiftPct: tr.pitchShiftPct,
       keyLockWarning: tr.keyLockWarning,
@@ -1040,7 +981,7 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
             '- "summary": string (max 240 chars, actionable producer overview referencing exact BPM range and harmonic flow)',
             '- "transitionTips": array of { "index": number, "blendWindow": string (max 40 chars), "producerTip": string (max 200 chars, specific EQ/filter/key-lock cue) }',
             '- "dawProTip": { "title": string (max 64 chars), "detail": string (max 180 chars) } tailored to the requested dawTarget.',
-            'Never include emails, URLs, file paths, or markdown fences.',
+            'Use only anonymous track IDs. Never include personal details, filenames, URLs, file paths, or markdown fences.',
           ].join(' '),
         },
         {

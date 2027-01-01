@@ -25,12 +25,12 @@ function makeRequest(body, { method = 'POST', origin = ORIGIN, headers = {}, raw
 }
 
 const SAMPLE_CRATE = [
-  { id: 't1', label: 'Velvet_Sub_Intro.wav', bpm: 122, camelot: '8A', energy: 2 },
-  { id: 't2', label: '124BPM_8A_Rhodes_Drift.wav', bpm: 124, camelot: '8A', energy: 3 },
-  { id: 't3', label: 'Midnight_Dub_Perc.wav', bpm: 63, camelot: '9A', energy: 3 },
-  { id: 't4', label: 'Terrace_Chord_Lift.wav', bpm: 126, camelot: '9B', energy: 4 },
-  { id: 't5', label: '127.5BPM_10A_Acid_Pulse.wav', bpm: 127.5, camelot: '10A', energy: 4 },
-  { id: 't6', label: 'Afterhours_Warehouse_Vox.wav', bpm: 128, camelot: '11A', energy: 5 },
+  { bpm: 122, camelot: '8A', energy: 2 },
+  { bpm: 124, camelot: '8A', energy: 3 },
+  { bpm: 63, camelot: '9A', energy: 3 },
+  { bpm: 126, camelot: '9B', energy: 4 },
+  { bpm: 127.5, camelot: '10A', energy: 4 },
+  { bpm: 128, camelot: '11A', energy: 5 },
 ];
 
 beforeEach(() => {
@@ -262,44 +262,43 @@ test('Camelot wheel scoring, energy curve ordering, Key-Lock >4% warning, DAW ch
   // Verify Key-Lock > 4% trigger on wider tempo jump
   const validated = validatePayload({
     tracks: [
-      { id: 'a', label: 'Slow_Opener.wav', bpm: 120, camelot: '8A', energy: 2 },
-      { id: 'b', label: 'Fast_Peak.wav', bpm: 128, camelot: '8A', energy: 5 },
+      { bpm: 120, camelot: '8A', energy: 2 },
+      { bpm: 128, camelot: '8A', energy: 5 },
     ],
     energyCurve: 'warmup',
     dawTarget: 'ableton',
   });
   assert.equal(validated.ok, true);
   const res = buildDeterministicSetFlow(validated.data);
-  assert.equal(res.orderedTracks[0].id, 'a');
-  assert.equal(res.orderedTracks[1].id, 'b');
+  assert.equal(res.orderedTracks[0].id, 't1');
+  assert.equal(res.orderedTracks[1].id, 't2');
   assert.equal(res.transitions[0].pitchShiftPct, 6.67);
   assert.equal(res.transitions[0].keyLockWarning, true);
   assert.match(res.transitions[0].producerTip, /Key-Lock/i);
   assert.equal(res.dawName, 'Ableton Live');
   assert.ok(res.dawChecklist.some((c) => /Complex Pro/i.test(c.detail)));
   assert.equal(res.filenameAudit.standard, 'BPM_Key_Title');
-  assert.equal(res.filenameAudit.items[0].suggestedFilename, '120BPM_8A_Slow_Opener.wav');
+  assert.equal(res.orderedTracks[0].label, 'Track 1');
+  assert.equal(res.orderedTracks[0].keyName, 'A minor');
 
   // Verify cooldown reverses direction cleanly
   const coolValidated = validatePayload({
     tracks: [
-      { id: 'low', label: 'Low_120.wav', bpm: 120, camelot: '8A', energy: 1 },
-      { id: 'mid', label: 'Mid_124.wav', bpm: 124, camelot: '9A', energy: 3 },
-      { id: 'high', label: 'High_128.wav', bpm: 128, camelot: '10A', energy: 5 },
+      { bpm: 120, camelot: '8A', energy: 1 },
+      { bpm: 124, camelot: '9A', energy: 3 },
+      { bpm: 128, camelot: '10A', energy: 5 },
     ],
     energyCurve: 'cooldown',
     dawTarget: 'flstudio',
   });
   const coolRes = buildDeterministicSetFlow(coolValidated.data);
-  assert.equal(coolRes.orderedTracks[0].id, 'high');
-  assert.equal(coolRes.orderedTracks[2].id, 'low');
+  assert.equal(coolRes.orderedTracks[0].id, 't3');
+  assert.equal(coolRes.orderedTracks[2].id, 't1');
   assert.equal(coolRes.dawName, 'FL Studio');
   assert.ok(coolRes.dawChecklist.some((c) => /Stretch/i.test(c.title)));
 
   // Verify larger crate (15 tracks) uses greedy + 2-opt path cleanly
   const fifteen = Array.from({ length: 15 }, (_, i) => ({
-    id: `f${i + 1}`,
-    label: `Crate_${i + 1}.wav`,
     bpm: 120 + (i % 6) * 1.5,
     camelot: `${(i % 12) + 1}A`,
     energy: (i % 5) + 1,
@@ -336,7 +335,7 @@ test('pluggable OpenAI-compatible LLM returns mode:"ai" when valid JSON succeeds
               {
                 index: 1,
                 blendWindow: '32-bar warm bass-swap',
-                producerTip: 'Hold Velvet_Sub_Intro hats through bar 16, swap low EQ cleanly at phrase boundary.',
+                producerTip: 'Hold the opening hats through bar 16, swap low EQ cleanly at phrase boundary.',
               },
             ],
             dawProTip: {
@@ -403,6 +402,9 @@ test('UI mount integrity: AiDjSetFlowPanel mounted on BatchPage and KeyBpmDetect
   assert.match(keyPage, /id="ai-set-flow"/);
   assert.match(panel, /import '\.\/ai-set-flow\.css'/);
   assert.match(panel, /Zero audio uploaded/i);
+  assert.match(panel, /BPM, Camelot key, energy level, energy curve and DAW target/i);
+  assert.match(panel, /titles and filenames stay on your device/i);
+  assert.doesNotMatch(panel, /Camelot tags only|Only BPM/i);
   assert.match(css, /\.asf-deck\b/);
   assert.equal(/purple|violet|indigo/i.test(css), false, 'avoid generic dark-purple SaaS styling');
 });

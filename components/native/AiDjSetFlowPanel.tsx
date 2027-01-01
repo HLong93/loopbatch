@@ -236,6 +236,13 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
   const [energyCurve, setEnergyCurve] = useState<EnergyCurve>(initialPreset.energyCurve)
   const [dawTarget, setDawTarget] = useState<DawTarget>(initialPreset.dawTarget)
   const [apiResult, setApiResult] = useState<SetFlowResponse | null>(null)
+  const crateRevision = useRef(0)
+
+  function invalidateDiagnostic() {
+    crateRevision.current++
+    setApiResult(null)
+    setStatusMsg('')
+  }
   const [busy, setBusy] = useState(false)
   const [statusMsg, setStatusMsg] = useState('')
   const [copied, setCopied] = useState(false)
@@ -257,18 +264,18 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
     setTracks(preset.tracks.map((t) => ({ ...t })))
     setEnergyCurve(preset.energyCurve)
     setDawTarget(preset.dawTarget)
-    setApiResult(null)
+    invalidateDiagnostic()
     setStatusMsg(`Loaded ${preset.title}`)
   }
 
   function updateTrack(id: string, patch: Partial<CrateTrackInput>) {
     setActivePresetId('custom')
-    setApiResult(null)
+    invalidateDiagnostic()
     setTracks((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)))
   }
 
   function fixOutlier(trackId: string, suggestedBpm: number) {
-    setApiResult(null)
+    invalidateDiagnostic()
     setTracks((prev) => prev.map((t) => (t.id === trackId ? { ...t, bpm: suggestedBpm } : t)))
     setStatusMsg(`Corrected BPM to ${suggestedBpm} BPM and re-sequenced set.`)
   }
@@ -276,7 +283,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
   function fixAllOutliers() {
     if (!result.outliers.length) return
     const fixes = new Map(result.outliers.map((o) => [o.trackId, o.suggestedBpm]))
-    setApiResult(null)
+    invalidateDiagnostic()
     setTracks((prev) => prev.map((t) => (fixes.has(t.id) ? { ...t, bpm: fixes.get(t.id)! } : t)))
     setStatusMsg(`Resolved ${fixes.size} half/double-time BPM outlier${fixes.size === 1 ? '' : 's'}.`)
   }
@@ -287,7 +294,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
     const anchor = result.metrics.anchorBpm || 124
     const key = NEW_TRACK_KEYS[num % NEW_TRACK_KEYS.length]
     setActivePresetId('custom')
-    setApiResult(null)
+    invalidateDiagnostic()
     setTracks((prev) => [
       ...prev,
       {
@@ -303,16 +310,18 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
   function removeTrack(id: string) {
     if (tracks.length <= 2) return
     setActivePresetId('custom')
-    setApiResult(null)
+    invalidateDiagnostic()
     setTracks((prev) => prev.filter((t) => t.id !== id))
   }
 
   async function runDiagnostic() {
     if (busy || tracks.length < 2) return
+    const revision = crateRevision.current
     setBusy(true)
-    setStatusMsg('Running harmonic graph & mix-prep diagnostic...')
+    setStatusMsg('Running harmonic graph & mix-prep diagnostic…')
     try {
       const { result: fresh, source } = await requestAiSetFlow(tracks, energyCurve, dawTarget)
+      if (revision !== crateRevision.current) return
       setApiResult(fresh)
       setStatusMsg(
         fresh.mode === 'ai'
@@ -365,7 +374,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
         <div className="asf-topbar-meters">
           <span className="asf-privacy-badge">
             <span className="asf-led is-emerald" aria-hidden="true" />
-            Zero audio uploaded — BPM &amp; Camelot tags only
+            Zero audio uploaded · Titles stay local
           </span>
           <div className="asf-score-dial" aria-label={`Set flow score ${result.metrics.flowScore} out of 100`}>
             <span className="asf-score-label">FLOW</span>
@@ -481,7 +490,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
                       aria-pressed={energyCurve === opt.value}
                       onClick={() => {
                         setEnergyCurve(opt.value)
-                        setApiResult(null)
+                        invalidateDiagnostic()
                       }}
                     >
                       {opt.label}
@@ -501,7 +510,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
                       aria-pressed={dawTarget === opt.value}
                       onClick={() => {
                         setDawTarget(opt.value)
-                        setApiResult(null)
+                        invalidateDiagnostic()
                       }}
                     >
                       {opt.label}
@@ -511,14 +520,18 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
               </div>
             </div>
 
+            <p className="asf-status-note" id="asf-data-notice">
+              Running the diagnostic sends BPM, Camelot key, energy level, energy curve and DAW target to the server. An AI provider may also receive these settings and calculated mix data. Tracks are numbered in input order. Audio, titles and filenames stay on your device.
+            </p>
             <div className="asf-analyze-bar">
               <button
                 type="button"
                 className="asf-analyze-btn"
+                aria-describedby="asf-data-notice"
                 disabled={busy || tracks.length < 2}
                 onClick={() => void runDiagnostic()}
               >
-                {busy ? 'Analyzing crate...' : 'Run AI Set-Flow Diagnostic'}
+                {busy ? 'Analyzing crate…' : 'Run AI Set-Flow Diagnostic'}
               </button>
               <span className="asf-status-note" role="status">
                 {statusMsg || 'Live harmonic preview · Click for full producer mix notes'}
@@ -564,6 +577,8 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
                       type="text"
                       className="asf-input asf-input-title"
                       aria-label={`Track ${idx + 1} title`}
+                      autoComplete="off"
+                      spellCheck={false}
                       value={track.label}
                       maxLength={120}
                       onChange={(e) => updateTrack(track.id, { label: e.target.value })}
@@ -749,7 +764,7 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
             ))}
           </ul>
           <div className="asf-privacy-foot">
-            <span>Only BPM &amp; Camelot tags are analyzed — your audio never leaves your device.</span>
+            <span>Filename checks run locally. Copied and downloaded cue sheets include your track titles.</span>
           </div>
         </div>
       </div>

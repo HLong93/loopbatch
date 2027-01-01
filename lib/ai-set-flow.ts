@@ -61,6 +61,7 @@ export interface TransitionCueCard {
   keyLockWarning: boolean
   blendWindow: string
   producerTip: string
+  aiEnhanced?: boolean
   needsTempoFix: boolean
 }
 
@@ -232,13 +233,10 @@ export const CRATE_PRESETS: ReadonlyArray<CratePreset> = [
   },
 ]
 
-const EMAIL_STRIP_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
-
 export function sanitizeTrackLabel(raw: string): string {
   // Strip any accidental pasted OS path prefixes so only a safe basename remains.
   let cleaned = String(raw ?? '').trim()
   cleaned = cleaned.replace(/^.*[\\/]/, '')
-  cleaned = cleaned.replace(EMAIL_STRIP_RE, 'track')
   cleaned = cleaned.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ').replace(/\s+/g, ' ').trim()
   return cleaned.slice(0, 120) || 'Untitled_Loop'
 }
@@ -892,7 +890,7 @@ export function analyzeCrateLocally(
   return {
     ok: true,
     mode: 'deterministic',
-    privacyNotice: 'Zero audio uploaded — analyzed BPM, Camelot key, and short track labels only.',
+    privacyNotice: 'Only ordered BPM, Camelot key, energy level, energy curve and DAW target are sent. Audio, titles and filenames stay on your device.',
     energyCurve,
     dawTarget,
     dawName: dawNames[dawTarget],
@@ -934,43 +932,67 @@ export async function requestAiSetFlow(
   dawTarget: DawTarget,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ result: SetFlowResponse; source: 'api' | 'local-fallback' }> {
-  const sanitizedTracks = tracks.slice(0, 30).map((t, i) => ({
-    id: t.id || `t${i + 1}`,
-    label: sanitizeTrackLabel(t.label),
-    bpm: roundTo(Number(t.bpm) || 124, 2),
+  const snapshot = tracks.slice(0, 30)
+  const localResult = analyzeCrateLocally(snapshot, energyCurve, dawTarget)
+  const fallback = { result: localResult, source: 'local-fallback' as const }
+  // Only input order links the two sides. Never serialize a local track or display string.
+  const wireTracks = snapshot.map((t) => ({
+    bpm: roundTo(t.bpm, 2),
     camelot: t.camelot.toUpperCase(),
-    ...(t.keyName ? { keyName: t.keyName } : {}),
-    ...(t.durationSec !== undefined ? { durationSec: Math.round(t.durationSec) } : {}),
     energy: Math.min(5, Math.max(1, Math.round(t.energy ?? 3))),
   }))
-
-  const localResult = analyzeCrateLocally(sanitizedTracks, energyCurve, dawTarget)
+  if (
+    !ENERGY_CURVE_OPTIONS.some((opt) => opt.value === energyCurve) ||
+    !DAW_TARGET_OPTIONS.some((opt) => opt.value === dawTarget) ||
+    wireTracks.some((t) => !CAMELOT_LOOKUP.has(t.camelot) || !Number.isFinite(t.energy)) ||
+    localResult.orderedTracks.length !== snapshot.length
+  ) return fallback
+  const localIds = new Map(snapshot.map((t, i) => [`t${i + 1}`, t.id || `t${i + 1}`]))
 
   try {
     const res = await fetchImpl('/api/ai-set-flow', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        tracks: sanitizedTracks,
+        tracks: wireTracks,
         energyCurve,
         dawTarget,
       }),
     })
-    if (!res.ok) return { result: localResult, source: 'local-fallback' }
+    if (!res.ok) return fallback
     const payload = (await res.json()) as Partial<SetFlowResponse>
+    const { orderedTracks, transitions, dawChecklist } = payload
     if (
-      payload &&
-      payload.ok === true &&
-      Array.isArray(payload.orderedTracks) &&
-      payload.orderedTracks.length === sanitizedTracks.length &&
-      Array.isArray(payload.transitions) &&
-      Array.isArray(payload.dawChecklist)
-    ) {
-      return { result: payload as SetFlowResponse, source: 'api' }
+      payload.ok !== true || payload.energyCurve !== energyCurve || payload.dawTarget !== dawTarget ||
+      !Array.isArray(orderedTracks) || orderedTracks.length !== snapshot.length ||
+      orderedTracks.some((t, i) => localIds.get(t.id) !== localResult.orderedTracks[i].id) ||
+      !Array.isArray(transitions) || transitions.length !== localResult.transitions.length ||
+      transitions.some((tr, i) => tr.fromId !== orderedTracks[i].id || tr.toId !== orderedTracks[i + 1].id) ||
+      !Array.isArray(dawChecklist)
+    ) return fallback
+
+    // Local cues, filename audit and fixes already contain the original IDs and titles.
+    // Only merge new model advice after verifying the same anonymous sequence.
+    if (payload.mode === 'deterministic') return { result: localResult, source: 'api' }
+    if (payload.mode !== 'ai' || typeof payload.summary !== 'string') return fallback
+    const extraTip = dawChecklist.find((item) => item.id === 'ai-producer-tip')
+    return {
+      source: 'api',
+      result: {
+        ...localResult,
+        mode: 'ai',
+        summary: payload.summary,
+        transitions: localResult.transitions.map((cue, i) => {
+          const remote = transitions[i]
+          return remote.aiEnhanced
+            ? { ...cue, producerTip: remote.producerTip, blendWindow: remote.blendWindow }
+            : cue
+        }),
+        dawChecklist: extraTip ? [...localResult.dawChecklist, extraTip] : localResult.dawChecklist,
+      },
     }
-    return { result: localResult, source: 'local-fallback' }
   } catch {
-    return { result: localResult, source: 'local-fallback' }
+    return fallback
   }
 }
 
