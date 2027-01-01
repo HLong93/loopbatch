@@ -1,13 +1,18 @@
 {
   "title": "Audio BPM Calculator (WAV, MP3 & M4A, No Upload) | LoopBatch",
   "description": "Use this free audio BPM calculator to check a WAV, MP3 or M4A loop, review tempo confidence and preview a filename with the BPM you choose.",
-  "h1": "Audio BPM Calculator",
-  "heroText": "Use this free audio BPM calculator to put the tempo you confirm into a filename preview. Check one WAV, MP3 or M4A loop at a time without signing in.",
+  "h1": "Find the BPM of a loop before you rename it",
+  "heroText": "Choose a WAV, MP3 or M4A file. Check the tempo for free and preview the filename. Your audio stays on this device.",
   "ctas": [
     {
-      "label": "Check my loop",
+      "label": "Choose a loop",
       "href": "/#tool",
       "primary": true
+    },
+    {
+      "label": "Compare 3 vs. 50 loops",
+      "href": "/pricing/",
+      "primary": false
     }
   ],
   "sections": [

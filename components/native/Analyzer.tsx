@@ -73,7 +73,8 @@ export function TimingComparison({beats}:{beats:16|64}) {
  </table></div>
 }
 
-export default function Analyzer(){
+export default function Analyzer({ choose }: { choose?: string } = {}){
+ const chooseLabel=choose||t.choose
  const drawer=useRef<HTMLDetailsElement>(null)
  useEffect(()=>{
   const node=drawer.current
@@ -174,7 +175,7 @@ export default function Analyzer(){
  {!result&&<IdleScreen preview={hoverPad}/>}
  <div className={result?"console-deck is-result":"console-deck"}><div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files)}}>
- <Dropzone over={over} choose={file?t.change:t.choose} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3,.m4a,audio/mp4" aria-label={t.choose} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
+ <Dropzone over={over} choose={file?t.change:chooseLabel} file={<input data-clarity-mask="true" type="file" ref={input} accept=".wav,.mp3,.m4a,audio/mp4" aria-label={chooseLabel} name="audio" data-tool-input="audio" onChange={e=>{pick(e.target.files);e.target.value=''}}/>}>
  {!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong>{file?.name||t.drop}</strong></Dropzone></div>
  {error&&<p role="alert">{error}</p>}
  {file&&stage!==3&&<PrimaryAction aria-disabled={!file||working} data-tool-action="run" onClick={()=>!working&&analyze()}>{working?stage===1?t.wait:t.count:t.run}</PrimaryAction>}

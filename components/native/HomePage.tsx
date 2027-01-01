@@ -2,13 +2,46 @@ import {languageSwitcherLinks} from '@/lib/site-config'
 import {LanguageSwitcher,LocaleHint} from '../site/LanguageSwitcher'
 import {CalculatorLinks} from './CalculatorPage'
 import {SiteHeader,SiteFooter} from '../site/SiteChrome'
-import {HeroTool,Section} from '../Layout'
+import {HeroTool,Section,Points,Faq} from '../Layout'
 import type {NativeRouteProps} from './registry'
-import {Points,Faq} from '../Layout'
 import {Copy} from './Copy'
 import {loopWords as t} from '@/lib/ui-strings'
 import Analyzer,{TimingComparison} from './Analyzer'
 import EmailReportCard from './EmailReportCard'
+
 export default function HomePage({content,route,config}:NativeRouteProps){
  const links=languageSwitcherLinks(route.path)
- return <><LocaleHint links={links}/><SiteHeader config={config} route={route}/><main id="main"><HeroTool id="tool" title={content.h1} intro={content.heroText?<Copy text={content.heroText}/>:undefined}><Analyzer/><nav aria-label="Related tempo tools" className="ss-quick-links"><a href="/bpm-key-detector/">Detect key &amp; BPM</a><a href="/batch/">Batch rename 3 loops free</a><a href="/tap-tempo/">Tap tempo</a></nav></HeroTool><section className="ss-section email-report-band" aria-label="Email batch checklist"><div className="ss-container"><EmailReportCard sourcePath="/"/></div></section><CalculatorLinks/>{content.sections.map(s=><Section key={s.id} id={s.id==="tool"?"original":s.id} title={s.title}>{s.body&&<p><Copy text={s.body}/></p>}{s.items&&<Points items={s.items.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}{s.steps&&<Points ordered items={s.steps.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}{s.id==='late-stop'&&<TimingComparison beats={16}/>}{s.id==='longer-count'&&<TimingComparison beats={64}/>}{s.id==='faq'&&content.faq&&<Faq items={content.faq}/>}{s.id==='return'&&<a className="ss-primary" href="#tool">{t.again}</a>}</Section>)}</main><SiteFooter config={config}><LanguageSwitcher links={links}/></SiteFooter></>}
+ const primaryCta=content.ctas?.find(c=>c.primary)??content.ctas?.[0]
+ const secondaryCta=content.ctas?.find(c=>!c.primary&&c!==primaryCta)??content.ctas?.[1]
+ return <>
+  <LocaleHint links={links}/>
+  <SiteHeader config={config} route={route}/>
+  <main id="main">
+   <HeroTool id="tool" title={content.h1} intro={content.heroText?<Copy text={content.heroText}/>:undefined}>
+    <Analyzer choose={primaryCta?.label}/>
+    <nav aria-label="Related tempo tools" className="ss-quick-links">
+     <a href="/bpm-key-detector/">Detect key &amp; BPM</a>
+     <a href="/batch/">Batch rename 3 loops free</a>
+     <a href="/tap-tempo/">Tap tempo</a>
+     {secondaryCta&&<a href={secondaryCta.href}>{secondaryCta.label}</a>}
+    </nav>
+   </HeroTool>
+   <section className="ss-section email-report-band" aria-label="Email batch checklist">
+    <div className="ss-container"><EmailReportCard sourcePath="/"/></div>
+   </section>
+   <CalculatorLinks/>
+   {content.sections.map(s=>(
+    <Section key={s.id} id={s.id==="tool"?"original":s.id} title={s.title}>
+     {s.body&&<p><Copy text={s.body}/></p>}
+     {s.items&&<Points items={s.items.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}
+     {s.steps&&<Points ordered items={s.steps.map(({title,body})=>({title,text:<Copy text={body}/>}))}/>}
+     {s.id==='late-stop'&&<TimingComparison beats={16}/>}
+     {s.id==='longer-count'&&<TimingComparison beats={64}/>}
+     {s.id==='faq'&&content.faq&&<Faq items={content.faq}/>}
+     {s.id==='return'&&<a className="ss-primary" href={primaryCta?.href??'#tool'}>{primaryCta?.label??t.again}</a>}
+    </Section>
+   ))}
+  </main>
+  <SiteFooter config={config}><LanguageSwitcher links={links}/></SiteFooter>
+ </>
+}
