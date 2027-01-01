@@ -649,6 +649,25 @@
       "lastModified": "2026-12-25"
     },
     {
+      "path": "/guides/ableton-auto-detect-bpm/",
+      "contentKey": "ableton-auto-detect-bpm",
+      "title": "Ableton Auto-Detect BPM: Fix Warp Half/Double-Time | LoopBatch",
+      "description": "Fix Ableton Live auto-detect BPM and Warp half/double-time errors. Compare Seg. BPM fixes, run offline batch BPM detection, and one-click Fix 2× in LoopBatch.",
+      "index": true,
+      "canonical": "/guides/ableton-auto-detect-bpm/",
+      "navLabel": "Ableton Auto-Detect BPM",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "ableton auto detect bpm",
+        "ableton auto warp wrong bpm",
+        "ableton half time double time bpm fix"
+      ],
+      "lastModified": "2027-01-01"
+    },
+    {
       "path": "/vs-mixed-in-key/",
       "contentKey": "vs-mixed-in-key",
       "title": "LoopBatch vs Mixed In Key: Loop Renaming or DJ Prep?",
@@ -1377,6 +1396,10 @@
         {
           "label": "Ableton Clip BPM Guide",
           "href": "/guides/ableton-original-clip-bpm/"
+        },
+        {
+          "label": "Ableton Auto-Detect BPM",
+          "href": "/guides/ableton-auto-detect-bpm/"
         },
         {
           "label": "LoopBatch vs Mixed In Key",

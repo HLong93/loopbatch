@@ -1,0 +1,164 @@
+{
+  "title": "Ableton Auto-Detect BPM: Fix Warp Half/Double-Time | LoopBatch",
+  "description": "Fix Ableton Live auto-detect BPM and Warp half/double-time errors. Compare Seg. BPM fixes, run offline batch BPM detection, and one-click Fix 2× in LoopBatch.",
+  "h1": "Ableton Auto-Detect BPM: Fix Warp Half/Double-Time & Batch-Tag Loops",
+  "heroText": "Ableton Live’s Auto-Warp Long Samples guesses tempo from transient density, so half-time trap loops, fast DnB breaks, and ambient intros routinely land at 0.5× or 2× BPM. Diagnose your Seg. BPM reading below, apply the exact Clip View fix, or batch-detect and tag an entire folder offline before importing into Live.",
+  "ctas": [
+    {
+      "label": "Batch-detect 3 loops free",
+      "href": "/batch/",
+      "primary": true
+    },
+    {
+      "label": "Open AI DJ Set-Flow (Fix 2×)",
+      "href": "/batch/#ai-set-flow",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-auto-warp-works",
+      "title": "How Ableton Live auto-detects BPM on import",
+      "body": "When you drop audio into Live, Settings → Record/Warp/Launch controls whether Auto-Warp Long Samples runs automatically. Live scans incoming transients and beat spacing, places Warp Markers, and writes its best tempo guess into Clip View’s Seg. BPM box without altering your Set tempo. Short one-shot loops and heavily compressed stems behave differently from full tracks: if a clip has sparse kicks, loud hi-hat subdivisions, or an untrimmed intro, Live’s detector locks onto the wrong metric level—producing 70 instead of 140 BPM or 180 instead of 90 BPM."
+    },
+    {
+      "id": "warp-misreads",
+      "title": "Why Ableton Warp guesses half-time or double-time BPM",
+      "body": "Most wrong readings are exact 0.5× or 2× octave errors rather than random drift. Sparse half-time snares pull trap and DnB breaks down by half, while busy swung hi-hats push boom bap kits up to double-time. Reverb tails and leading silence nudge bar lengths slightly off integer values. Compare the most common Ableton Auto-Warp failures and their one-click fixes below."
+    },
+    {
+      "id": "fix-in-ableton",
+      "title": "5-step fix for wrong auto-detected BPM in Ableton Live",
+      "body": "Disable Auto-Warp Long Samples in Settings → Record/Warp/Launch when importing large crates or DJ folders so Live stops guessing slow tempos across dozens of tracks at once.\nOpen Clip View, read Seg. BPM, and click *2 if the track feels twice as fast as the metronome or :2 if Live counted double-time subdivisions.\nFind the first true downbeat kick, right-click its transient marker, choose Set 1.1.1 Here, and select Warp From Here (Straight) for steady electronic loops.\nPick the right Warp Mode: use Beats (Preserve Transients) for drum loops, and switch to Complex or Complex Pro for full mixes, vocals, and harmonic stems.\nIf a single unlabelled clip still drifts with no clear transient grid, turn Warp off and time complete bars using our [Ableton Original Clip BPM guide](/guides/ableton-original-clip-bpm/)."
+    },
+    {
+      "id": "loopbatch-offline-workflow",
+      "title": "Skip manual Clip View edits: offline batch BPM detection & Fix 2×",
+      "body": "Instead of fixing Seg. BPM clip by clip inside Ableton Live, audit your entire sample folder in the browser before importing. LoopBatch decodes WAV, MP3, and M4A files locally on your device—audio is never uploaded to a server. Drop loops in Batch Rename to check waveforms, click ½× or 2×, and download a collision-safe ZIP, or open AI DJ Set-Flow to flag half/double-time outliers across an Ableton crate with one-click Fix 2×. Core single-loop tools and up to 3 loops per batch ZIP (each up to 8 MB and 30s) are free. LoopBatch Pro is $4.99 once with no subscription, unlocking up to 50 loops and 64 MB per batch, editable Key and Camelot tags, and a mapping.csv manifest."
+    },
+    {
+      "id": "which-ableton-guide",
+      "title": "Auto-detect troubleshooting vs. manual unwarped bar measurement",
+      "body": "These two Ableton guides solve different stages of your workflow so you never waste time guessing. Start here when fixing Live’s automatic BPM guesses, disabling Auto-Warp Long Samples, or batch-tagging folders offline. Switch to our companion manual clip guide when one specific audio file refuses to warp cleanly and needs Warp-off bar-length math."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I get Ableton Live to auto-detect BPM accurately?",
+      "answer": "Drop the clip into a Set with Auto-Warp Long Samples enabled, then verify the first downbeat and click *2 or :2 in Clip View if Live picked a half-time or double-time pulse. For whole folders, pre-tag files offline with LoopBatch before importing into Live."
+    },
+    {
+      "question": "Should I turn off Auto-Warp Long Samples for sample packs and DJ crates?",
+      "answer": "Yes. Turning off Auto-Warp Long Samples in Settings → Record/Warp/Launch prevents Live from adding warped markers and misread Seg. BPM values across every long stem or full track you drag into a Set."
+    },
+    {
+      "question": "What do the :2 and *2 buttons in Ableton Clip View do?",
+      "answer": "They halve (:2) or double (*2) the clip’s Seg. BPM and warp marker spacing instantly without re-analyzing the audio. Use *2 for a 70 BPM trap loop that should be 140 BPM, and :2 for a 180 BPM boom bap kit that belongs at 90 BPM."
+    },
+    {
+      "question": "Can I batch auto-detect BPM for Ableton loops offline?",
+      "answer": "Yes. LoopBatch runs BPM detection and ZIP packaging locally in your browser with zero uploads. Rename up to 3 WAV, MP3, or M4A loops per batch for free (up to 8 MB and 30s each), or upgrade to Pro ($4.99 once) for 50-loop / 64 MB batches, editable Key/Camelot tags, and mapping.csv."
+    },
+    {
+      "question": "Does LoopBatch upload my Ableton stems or unreleased tracks?",
+      "answer": "No. Audio decoding, waveform previews, BPM/key estimation, ½×/2× corrections, and ZIP creation run strictly inside your browser on your device."
+    },
+    {
+      "question": "What is the difference between this guide and the Ableton Original Clip BPM guide?",
+      "answer": "This guide focuses on Ableton auto-detect BPM troubleshooting, Auto-Warp Long Samples, Seg. BPM octave errors, and offline batch detection with Fix 2×. The Ableton Original Clip BPM guide focuses on turning Warp off to manually measure 4 or 8 bars of a single clip by seconds."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Ableton Auto-Detect BPM: Fix Warp Half/Double-Time & Batch-Tag Loops",
+        "description": "Fix Ableton Live auto-detect BPM and Warp half/double-time errors. Compare Seg. BPM fixes, run offline batch BPM detection, and one-click Fix 2× in LoopBatch.",
+        "url": "https://audiobpmcalculator.com/guides/ableton-auto-detect-bpm/",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "author": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "LoopBatch",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Ableton Auto-Detect BPM Guide",
+            "item": "https://audiobpmcalculator.com/guides/ableton-auto-detect-bpm/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I get Ableton Live to auto-detect BPM accurately?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drop the clip into a Set with Auto-Warp Long Samples enabled, then verify the first downbeat and click *2 or :2 in Clip View if Live picked a half-time or double-time pulse. For whole folders, pre-tag files offline with LoopBatch before importing into Live."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I turn off Auto-Warp Long Samples for sample packs and DJ crates?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Turning off Auto-Warp Long Samples in Settings → Record/Warp/Launch prevents Live from adding warped markers and misread Seg. BPM values across every long stem or full track you drag into a Set."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the :2 and *2 buttons in Ableton Clip View do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They halve (:2) or double (*2) the clip’s Seg. BPM and warp marker spacing instantly without re-analyzing the audio. Use *2 for a 70 BPM trap loop that should be 140 BPM, and :2 for a 180 BPM boom bap kit that belongs at 90 BPM."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I batch auto-detect BPM for Ableton loops offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. LoopBatch runs BPM detection and ZIP packaging locally in your browser with zero uploads. Rename up to 3 WAV, MP3, or M4A loops per batch for free (up to 8 MB and 30s each), or upgrade to Pro ($4.99 once) for 50-loop / 64 MB batches, editable Key/Camelot tags, and mapping.csv."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does LoopBatch upload my Ableton stems or unreleased tracks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Audio decoding, waveform previews, BPM/key estimation, ½×/2× corrections, and ZIP creation run strictly inside your browser on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between this guide and the Ableton Original Clip BPM guide?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This guide focuses on Ableton auto-detect BPM troubleshooting, Auto-Warp Long Samples, Seg. BPM octave errors, and offline batch detection with Fix 2×. The Ableton Original Clip BPM guide focuses on turning Warp off to manually measure 4 or 8 bars of a single clip by seconds."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
