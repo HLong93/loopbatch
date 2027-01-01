@@ -1,0 +1,6 @@
+/pinterest/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=1800
+
+/pinterest/*.png
+  Cache-Control: public, max-age=86400

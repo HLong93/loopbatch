@@ -393,6 +393,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {isHome && typeof config.googleSiteVerification === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(config.googleSiteVerification)
           ? <meta name="google-site-verification" content={config.googleSiteVerification} />
           : null}
+        {isHome && typeof config.pinterestDomainVerify === "string" && /^[A-Za-z0-9_-]{8,200}$/.test(config.pinterestDomainVerify)
+          ? <meta name="p:domain_verify" content={config.pinterestDomainVerify} />
+          : null}
         {!preview && typeof config.analyticsTags?.ga4 === "string" && /^G-[A-Z0-9]+$/.test(config.analyticsTags.ga4)
           ? (
             <template

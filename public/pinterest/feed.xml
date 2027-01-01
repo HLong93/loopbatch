@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>LoopBatch BPM &amp; DAW Visual Cheat Sheets</title>
+    <link>https://audiobpmcalculator.com/</link>
+    <description>Offline-first audio BPM calculators, half-time and double-time pulse grids, 44.1 vs. 48 kHz sample-frame tables, pitch-shift semitone ratios, and browser batch sample-pack renaming guides from LoopBatch. Free core calculators and up to 3 loops/batch; LoopBatch Pro is $4.99 one-time for up to 50 loops/batch with ZIP + CSV manifest.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 01 Jan 2027 13:50:00 +0000</lastBuildDate>
+    <atom:link href="https://audiobpmcalculator.com/pinterest/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Sample Pack Batch Rename Checklist: 3 Steps for Clean DAW Loops</title>
+      <link>https://audiobpmcalculator.com/batch/</link>
+      <guid isPermaLink="false">loopbatch-pin-sample-pack-batch-rename-checklist-20270101</guid>
+      <description>Detect BPM locally in your browser without uploading unreleased audio, audit half-time vs. double-time takes, and export collision-safe ZIP archives. Free for up to 3 loops/batch; LoopBatch Pro ($4.99 one-time) unlocks up to 50 loops/batch with Key, Camelot tags, and a CSV manifest.</description>
+      <pubDate>Fri, 01 Jan 2027 13:50:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/sample-pack-batch-rename-checklist.png" length="193523" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/sample-pack-batch-rename-checklist.png" type="image/png" medium="image" fileSize="193523" width="1000" height="1500">
+        <media:title>Sample Pack Batch Rename Checklist: 3 Steps for Clean DAW Loops</media:title>
+        <media:description>Detect BPM locally in your browser without uploading unreleased audio, audit half-time vs. double-time takes, and export collision-safe ZIP archives. Free for up to 3 loops/batch; LoopBatch Pro ($4.99 one-time) unlocks up to 50 loops/batch with Key, Camelot tags, and a CSV manifest.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>2027 Music Genre BPM Range Reference: Hip-Hop, House, Techno &amp; DnB</title>
+      <link>https://audiobpmcalculator.com/</link>
+      <guid isPermaLink="false">loopbatch-pin-genre-bpm-range-reference-2027-20270101</guid>
+      <description>Quick visual tempo spectrum from 65 to 180 BPM covering Lo-Fi, Hip-Hop, R&amp;B, Afrobeats, House, UK Garage, Techno, Trap, Jungle, and Drum &amp; Bass with sweet-spot BPM markers and DJ transition tips. Check WAV, MP3, and M4A loop BPM free in your browser at LoopBatch.</description>
+      <pubDate>Fri, 01 Jan 2027 13:40:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/genre-bpm-range-reference-2027.png" length="179382" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/genre-bpm-range-reference-2027.png" type="image/png" medium="image" fileSize="179382" width="1000" height="1500">
+        <media:title>2027 Music Genre BPM Range Reference: Hip-Hop, House, Techno &amp; DnB</media:title>
+        <media:description>Quick visual tempo spectrum from 65 to 180 BPM covering Lo-Fi, Hip-Hop, R&amp;B, Afrobeats, House, UK Garage, Techno, Trap, Jungle, and Drum &amp; Bass with sweet-spot BPM markers and DJ transition tips. Check WAV, MP3, and M4A loop BPM free in your browser at LoopBatch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>Pitch Shift to BPM Semitone Table: Repitch &amp; Varispeed Cheat Sheet</title>
+      <link>https://audiobpmcalculator.com/pitch-shift-bpm-calculator/</link>
+      <guid isPermaLink="false">loopbatch-pin-pitch-shift-semitones-bpm-table-20270101</guid>
+      <description>Convert semitones and cents to exact playback speed %, time-stretch duration %, and new BPM with key lock off. Includes -12 to +12 semitones from 120 BPM (+2 st = 134.70 BPM) and the exact 2^(semitones/12) formula. Try the free pitch-shift BPM calculator at LoopBatch.</description>
+      <pubDate>Fri, 01 Jan 2027 13:30:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/pitch-shift-semitones-bpm-table.png" length="187735" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/pitch-shift-semitones-bpm-table.png" type="image/png" medium="image" fileSize="187735" width="1000" height="1500">
+        <media:title>Pitch Shift to BPM Semitone Table: Repitch &amp; Varispeed Cheat Sheet</media:title>
+        <media:description>Convert semitones and cents to exact playback speed %, time-stretch duration %, and new BPM with key lock off. Includes -12 to +12 semitones from 120 BPM (+2 st = 134.70 BPM) and the exact 2^(semitones/12) formula. Try the free pitch-shift BPM calculator at LoopBatch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>44.1 kHz vs. 48 kHz 8-Bar Sample Frames Cheat Sheet for DAW Loops</title>
+      <link>https://audiobpmcalculator.com/loop-length-samples-calculator/</link>
+      <guid isPermaLink="false">loopbatch-pin-44100-vs-48000-sample-frames-cheat-sheet-20270101</guid>
+      <description>Compare exact 8-bar (32-beat) sample frame totals at 44.1 kHz vs. 48 kHz across 90 to 174 BPM, visualize the +8.84% sample-rate mismatch offset, and avoid cumulative 1-bar rounding drift (+4 frames at 128 BPM / 44.1 kHz). Calculate exact loop frames free at LoopBatch.</description>
+      <pubDate>Fri, 01 Jan 2027 13:20:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/44100-vs-48000-sample-frames-cheat-sheet.png" length="219371" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/44100-vs-48000-sample-frames-cheat-sheet.png" type="image/png" medium="image" fileSize="219371" width="1000" height="1500">
+        <media:title>44.1 kHz vs. 48 kHz 8-Bar Sample Frames Cheat Sheet for DAW Loops</media:title>
+        <media:description>Compare exact 8-bar (32-beat) sample frame totals at 44.1 kHz vs. 48 kHz across 90 to 174 BPM, visualize the +8.84% sample-rate mismatch offset, and avoid cumulative 1-bar rounding drift (+4 frames at 128 BPM / 44.1 kHz). Calculate exact loop frames free at LoopBatch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>Half-Time vs. Double-Time BPM Chart: 70/140, 80/160 &amp; 85/170 Guide</title>
+      <link>https://audiobpmcalculator.com/half-time-double-time/</link>
+      <guid isPermaLink="false">loopbatch-pin-half-time-double-time-bpm-chart-20270101</guid>
+      <description>Decide whether a beat belongs at 70 or 140 BPM, 80 or 160 BPM, or 85 or 170 BPM with exact beat spacing in milliseconds, snare backbeat rules, and bar-line alignment. Compare half, original, and double pulses free on LoopBatch.</description>
+      <pubDate>Fri, 01 Jan 2027 13:10:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/half-time-double-time-bpm-chart.png" length="186824" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/half-time-double-time-bpm-chart.png" type="image/png" medium="image" fileSize="186824" width="1000" height="1500">
+        <media:title>Half-Time vs. Double-Time BPM Chart: 70/140, 80/160 &amp; 85/170 Guide</media:title>
+        <media:description>Decide whether a beat belongs at 70 or 140 BPM, 80 or 160 BPM, or 85 or 170 BPM with exact beat spacing in milliseconds, snare backbeat rules, and bar-line alignment. Compare half, original, and double pulses free on LoopBatch.</media:description>
+      </media:content>
+    </item>
+  </channel>
+</rss>
