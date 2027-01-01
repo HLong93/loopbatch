@@ -1,5 +1,5 @@
 'use client'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 export type EmailReportTrackSummary = {
   original: string
@@ -14,22 +14,171 @@ export type EmailReportCardProps = {
   pattern?: string
 }
 
+export type EmailReportPayload = {
+  email: string
+  website: string
+  sourcePath: '/' | '/batch/'
+  marketingOptIn: boolean
+  summary: {
+    sourcePath: '/' | '/batch/'
+    pattern: string
+    checklistOnly: boolean
+    trackCount: number
+    tracks: EmailReportTrackSummary[]
+  }
+}
+
+export type EmailReportStatus = {
+  kind: 'ok' | 'unsent' | 'error'
+  text: string
+}
+
+export const UNSENT_STATUS_MESSAGE =
+  "Your request was saved, but the email wasn't sent yet. Copy your checklist below."
+
+export const SENT_STATUS_MESSAGE =
+  'Sent! Check your inbox for your LoopBatch BPM/Key checklist & summary.'
+
+export const CHECKLIST_STEPS = [
+  '1. Confirm half-time vs double-time against your DAW bar grid before renaming.',
+  '2. Keep filenames collision-safe ({name}_{bpm}BPM) so repeated stems never overwrite each other.',
+  '3. For full 50-loop packs with Key, Camelot codes, and mapping.csv, open https://audiobpmcalculator.com/batch/',
+] as const
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+export function buildEmailReportPayload({
+  email,
+  website,
+  sourcePath,
+  marketingOptIn,
+  checklistOnly,
+  pattern,
+  tracks = [],
+}: {
+  email: string
+  website: string
+  sourcePath: '/' | '/batch/'
+  marketingOptIn: boolean
+  checklistOnly: boolean
+  pattern?: string
+  tracks?: EmailReportTrackSummary[]
+}): EmailReportPayload {
+  const includedTracks = checklistOnly
+    ? []
+    : tracks.slice(0, 50).map((t) => ({
+        original: t.original,
+        filename: t.filename,
+        bpm: t.bpm,
+        confirmed: Boolean(t.confirmed),
+      }))
+  return {
+    email: email.trim(),
+    website,
+    sourcePath,
+    marketingOptIn,
+    summary: {
+      sourcePath,
+      pattern: pattern || 'suffix',
+      checklistOnly,
+      trackCount: includedTracks.length,
+      tracks: includedTracks,
+    },
+  }
+}
+
+export function formatEmailReportOutcome(emailed: boolean): EmailReportStatus {
+  return emailed
+    ? { kind: 'ok', text: SENT_STATUS_MESSAGE }
+    : { kind: 'unsent', text: UNSENT_STATUS_MESSAGE }
+}
+
+export function buildLocalChecklistText({
+  sourcePath,
+  tracks = [],
+  checklistOnly = false,
+}: {
+  sourcePath: '/' | '/batch/'
+  tracks?: EmailReportTrackSummary[]
+  checklistOnly?: boolean
+}): string {
+  const lines: string[] = [
+    'Your LoopBatch BPM & Key Batch Checklist',
+    '',
+    ...CHECKLIST_STEPS,
+  ]
+  const included = checklistOnly ? [] : tracks.slice(0, 50)
+  if (included.length > 0) {
+    lines.push('', `Session summary (${included.length} loop${included.length === 1 ? '' : 's'} from ${sourcePath}):`)
+    for (const item of included) {
+      const orig = typeof item.original === 'string' ? item.original.slice(0, 120) : ''
+      const out = typeof item.filename === 'string' ? item.filename.slice(0, 120) : ''
+      const bpm = Number.isFinite(Number(item.bpm)) ? `${Number(item.bpm)} BPM` : ''
+      if (orig || out) {
+        lines.push(`- ${orig}${out ? ` -> ${out}` : ''}${bpm ? ` (${bpm})` : ''}`)
+      }
+    }
+  }
+  lines.push('', 'Audio stays locally in your browser — LoopBatch never uploads your audio files.')
+  return lines.join('\n')
+}
 
 export default function EmailReportCard({ sourcePath, tracks = [], pattern }: EmailReportCardProps) {
   const emailId = useId()
+  const checklistOnlyId = useId()
   const optInId = useId()
   const hpId = useId()
+  const copyTimerRef = useRef<number | null>(null)
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
+  const [checklistOnly, setChecklistOnly] = useState(false)
   const [marketingOptIn, setMarketingOptIn] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [status, setStatus] = useState<EmailReportStatus | null>(null)
+  const [showFallback, setShowFallback] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   const trackCount = tracks.length
+  const loopWord = trackCount === 1 ? 'track filename & BPM' : 'track filenames & BPMs'
   const subtitle = trackCount > 0
-    ? `Includes your ${trackCount} analyzed ${trackCount === 1 ? 'loop' : 'loops'} plus the BPM & Key naming checklist.`
-    : 'Get the local BPM & Key batch renaming checklist sent to your inbox.'
+    ? checklistOnly
+      ? `Checklist only: omits your ${trackCount} analyzed ${trackCount === 1 ? 'track filename' : 'track filenames'} and sends only the BPM & Key naming checklist.`
+      : `Sends the BPM & Key naming checklist plus your ${trackCount} analyzed ${loopWord}.`
+    : checklistOnly
+      ? 'Checklist only: sends only the local BPM & Key batch renaming checklist with no track filenames.'
+      : 'Get the local BPM & Key batch renaming checklist sent to your inbox.'
+
+  const disclosure = checklistOnly
+    ? 'Audio files stay on this device. Checklist-only mode sends only your email address—no analyzed track filenames or BPM values.'
+    : trackCount > 0
+      ? `Audio files stay on this device. Submitting sends your email address along with your ${trackCount} analyzed ${trackCount === 1 ? 'track filename and BPM' : 'track filenames and BPMs'}.`
+      : 'Audio files stay on this device. Submitting sends your email address and any analyzed track filenames and BPM values unless Checklist only is checked.'
+
+  const checklistText = buildLocalChecklistText({ sourcePath, tracks, checklistOnly })
+
+  async function onCopyChecklist() {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = null
+    }
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard_unavailable')
+      await navigator.clipboard.writeText(checklistText)
+      setCopyState('copied')
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopyState('idle')
+        copyTimerRef.current = null
+      }, 2400)
+    } catch {
+      setCopyState('failed')
+    }
+  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -40,49 +189,46 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
     }
     setSubmitting(true)
     setStatus(null)
+    setCopyState('idle')
     try {
+      const payload = buildEmailReportPayload({
+        email: trimmed,
+        website,
+        sourcePath,
+        marketingOptIn,
+        checklistOnly,
+        pattern,
+        tracks,
+      })
       const response = await fetch('/api/email-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: trimmed,
-          website,
-          sourcePath,
-          marketingOptIn,
-          summary: {
-            sourcePath,
-            pattern: pattern || 'suffix',
-            trackCount,
-            tracks: tracks.slice(0, 50).map((t) => ({
-              original: t.original,
-              filename: t.filename,
-              bpm: t.bpm,
-              confirmed: Boolean(t.confirmed),
-            })),
-          },
-        }),
+        body: JSON.stringify(payload),
       })
       const data = await response.json().catch(() => null) as { ok?: boolean; emailed?: boolean; error?: string } | null
       if (!response.ok || !data?.ok) {
+        const isInvalidEmail = data?.error === 'invalid_email'
         setStatus({
           kind: 'error',
-          text: data?.error === 'invalid_email'
+          text: isInvalidEmail
             ? 'Please check the email address format and try again.'
-            : 'Could not save your request right now. Please try again in a moment.',
+            : 'Could not save your request right now. Copy your checklist below or try again in a moment.',
         })
+        if (!isInvalidEmail) setShowFallback(true)
         return
       }
-      setStatus({
-        kind: 'ok',
-        text: data.emailed
-          ? 'Sent! Check your inbox for your LoopBatch BPM/Key checklist & summary.'
-          : 'Saved! Your LoopBatch BPM/Key checklist & summary request is queued for delivery.',
-      })
+      const emailed = Boolean(data.emailed)
+      setStatus(formatEmailReportOutcome(emailed))
+      setShowFallback(!emailed)
       setEmail('')
       setWebsite('')
       setMarketingOptIn(false)
     } catch {
-      setStatus({ kind: 'error', text: 'Network error while sending. Check your connection and try again.' })
+      setStatus({
+        kind: 'error',
+        text: 'Network error while sending. Copy your checklist below or check your connection and try again.',
+      })
+      setShowFallback(true)
     } finally {
       setSubmitting(false)
     }
@@ -133,9 +279,21 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
             {submitting ? 'Sending…' : 'Email my checklist'}
           </button>
         </div>
+        <label className="email-report-optin" htmlFor={checklistOnlyId}>
+          <input
+            id={checklistOnlyId}
+            name="checklistOnly"
+            type="checkbox"
+            checked={checklistOnly}
+            disabled={submitting}
+            onChange={(e) => setChecklistOnly(e.target.checked)}
+          />
+          <span>Checklist only (omit track filenames)</span>
+        </label>
         <label className="email-report-optin" htmlFor={optInId}>
           <input
             id={optInId}
+            name="marketingOptIn"
             type="checkbox"
             checked={marketingOptIn}
             disabled={submitting}
@@ -143,16 +301,89 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
           />
           <span>Send me occasional LoopBatch workflow tips (unsubscribe anytime)</span>
         </label>
-        <p className="email-report-privacy">
-          Audio files never leave your browser. Only the email address and text summary you submit are sent.
-        </p>
+        <p className="email-report-privacy">{disclosure}</p>
         {status && (
           <p
             className={`email-report-status is-${status.kind}`}
             role={status.kind === 'error' ? 'alert' : 'status'}
+            style={
+              status.kind === 'unsent'
+                ? { background: '#231b0d', border: '1px solid #854d0e', color: '#fde68a' }
+                : undefined
+            }
           >
             {status.text}
           </p>
+        )}
+        {showFallback && (
+          <div
+            data-checklist-fallback="true"
+            data-clarity-mask="true"
+            style={{
+              display: 'grid',
+              gap: '10px',
+              padding: '12px',
+              borderRadius: '10px',
+              background: '#090b10',
+              border: '1px solid #262c3a',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <strong style={{ fontSize: '0.84rem', color: '#e5e7eb' }}>
+                Local checklist{!checklistOnly && trackCount > 0 ? ` (${trackCount} ${trackCount === 1 ? 'loop' : 'loops'})` : ''}
+              </strong>
+              <button
+                type="button"
+                className="ss-secondary"
+                data-email-copy-checklist="true"
+                onClick={onCopyChecklist}
+                style={{ minHeight: '38px', padding: '7px 14px', fontSize: '0.84rem' }}
+              >
+                {copyState === 'copied' ? 'Checklist copied' : 'Copy checklist'}
+              </button>
+            </div>
+            <pre
+              style={{
+                margin: 0,
+                padding: '10px',
+                borderRadius: '8px',
+                background: '#0e1118',
+                border: '1px solid #1f2430',
+                fontFamily: 'var(--pm)',
+                fontSize: '0.78rem',
+                lineHeight: 1.5,
+                color: '#cbd5e1',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+                maxHeight: '14rem',
+                overflowY: 'auto',
+              }}
+            >
+              {checklistText}
+            </pre>
+            {copyState !== 'idle' && (
+              <p
+                role={copyState === 'failed' ? 'alert' : 'status'}
+                style={{
+                  margin: 0,
+                  fontSize: '0.8rem',
+                  color: copyState === 'failed' ? '#fca5a5' : '#6ee7b7',
+                }}
+              >
+                {copyState === 'copied'
+                  ? 'Checklist copied to your clipboard.'
+                  : 'Clipboard access was blocked. Select and copy the checklist above.'}
+              </p>
+            )}
+          </div>
         )}
       </form>
     </aside>
