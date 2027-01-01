@@ -16,7 +16,7 @@ export default function PackValidatorPage({ config, content, route }: NativeRout
         <p>{rules.body}</p>
         {rules.items && <Points items={rules.items.map(item => ({ title: item.title, text: item.body }))} />}
         {content.faq && <Faq items={content.faq} />}
-        <p><a href="/sample-name-generator/">Build a sample name</a> · <a href="/bpm-key-detector/">Check a loop’s BPM and key</a> · <a href="/batch/">Batch rename audio files</a></p>
+        <p><a href="/sample-name-generator/">Build a sample name</a> · <a href="/audio-batch-splitter/">Plan batch sizes</a> · <a href="/bpm-key-detector/">Check a loop’s BPM and key</a> · <a href="/batch/">Batch rename audio files</a></p>
       </Section>
     </main>
     <SiteFooter config={config} />

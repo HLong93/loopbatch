@@ -341,40 +341,88 @@
       "lastModified": "2027-01-01"
     },
     {
-      "path": "/audio-file-size-calculator/", "canonical": "/audio-file-size-calculator/", "contentKey": "audio-file-size-calculator",
+      "path": "/audio-file-size-calculator/",
+      "canonical": "/audio-file-size-calculator/",
+      "contentKey": "audio-file-size-calculator",
       "title": "Audio File Size Calculator: WAV, AIFF, FLAC & MP3 | LoopBatch",
       "description": "Convert recording time to MB or GB, or find how much audio fits on a drive. Calculate WAV and AIFF audio bytes and estimate FLAC and MP3 sizes.",
-      "navLabel": "Audio file size calculator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Audio file size calculator",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
-      "path": "/bpm-delay-chart/", "canonical": "/bpm-delay-chart/", "contentKey": "bpm-delay-chart",
+      "path": "/bpm-delay-chart/",
+      "canonical": "/bpm-delay-chart/",
+      "contentKey": "bpm-delay-chart",
       "title": "BPM Delay Chart: 60–200 BPM in Milliseconds | LoopBatch",
       "description": "Look up straight, dotted and triplet delay times in ms for every whole BPM from 60 to 200. Filter by tempo range and choose whole notes through 1/64.",
-      "navLabel": "BPM delay chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "BPM delay chart",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
-      "path": "/note-to-frequency-chart/", "canonical": "/note-to-frequency-chart/", "contentKey": "note-to-frequency-chart",
+      "path": "/note-to-frequency-chart/",
+      "canonical": "/note-to-frequency-chart/",
+      "contentKey": "note-to-frequency-chart",
       "title": "Note to Frequency Chart: C0–B8 & 808 Tuning | LoopBatch",
       "description": "Find the frequency of any note from C0 to B8 or enter Hz to see the nearest note and cents offset. Tune 808 sub-bass at A4 = 440 Hz or 432 Hz.",
-      "navLabel": "Note to frequency chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Note to frequency chart",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
-      "path": "/bpm-to-hz-lfo-calculator/", "canonical": "/bpm-to-hz-lfo-calculator/", "contentKey": "bpm-to-hz-lfo-calculator",
+      "path": "/bpm-to-hz-lfo-calculator/",
+      "canonical": "/bpm-to-hz-lfo-calculator/",
+      "contentKey": "bpm-to-hz-lfo-calculator",
       "title": "BPM to Hz: LFO Rate & Reverb Timing Calculator | LoopBatch",
       "description": "Convert BPM to LFO frequency in Hz for straight, dotted and triplet notes. Choose a pre-delay and read the remaining reverb decay time in milliseconds.",
-      "navLabel": "BPM to LFO Hz", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "BPM to LFO Hz",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
-      "path": "/tempo-map-calculator/", "canonical": "/tempo-map-calculator/", "contentKey": "tempo-map-calculator",
+      "path": "/tempo-map-calculator/",
+      "canonical": "/tempo-map-calculator/",
+      "contentKey": "tempo-map-calculator",
       "title": "Tempo Map Calculator: Bars to Cue Sheet & Duration | LoopBatch",
       "description": "Enter bars, meter and BPM for each section of a score or song. Calculate total duration and build a cue sheet with start and end times to the millisecond.",
-      "navLabel": "Tempo map calculator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Tempo map calculator",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
-      "path": "/vinyl-pitch-rpm-calculator/", "canonical": "/vinyl-pitch-rpm-calculator/", "contentKey": "vinyl-pitch-rpm-calculator",
+      "path": "/vinyl-pitch-rpm-calculator/",
+      "canonical": "/vinyl-pitch-rpm-calculator/",
+      "contentKey": "vinyl-pitch-rpm-calculator",
       "title": "Vinyl Pitch Calculator: RPM, BPM & Semitones | LoopBatch",
       "description": "Switch between 33⅓ and 45 RPM, adjust a turntable pitch fader or solve for a target BPM or semitone shift. Check ±8%, ±16% and ±50% ranges.",
-      "navLabel": "Vinyl pitch calculator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Vinyl pitch calculator",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/dj-transition-planner/",
@@ -382,7 +430,13 @@
       "contentKey": "dj-transition-planner",
       "title": "DJ Transition Planner: BPM, Pitch & Camelot Keys | LoopBatch",
       "description": "Enter two tracks’ BPM and Camelot keys to calculate pitch fader changes, check harmonic compatibility and plan a lift or cooldown in your DJ set.",
-      "navLabel": "DJ transition planner", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "DJ transition planner",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/sample-pack-naming-validator/",
@@ -390,7 +444,13 @@
       "contentKey": "sample-pack-naming-validator",
       "title": "Sample Pack Naming Validator: BPM & Key Tags | LoopBatch",
       "description": "Paste sample filenames to check BPM and key tags, catch conflicts and preview naming styles for Ableton Live, FL Studio and Rekordbox. No upload.",
-      "navLabel": "Sample pack naming validator", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Sample pack naming validator",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/loop-length-calculator/",
@@ -435,7 +495,13 @@
       "contentKey": "bpm-to-ms-delay-calculator",
       "title": "BPM to ms Delay Calculator & Genre Chart | LoopBatch",
       "description": "Compare delay taps and reverb pre-delay at your BPM with a printable note grid and genre examples.",
-      "navLabel": "Delay chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+      "navLabel": "Delay chart",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/pitch-shift-bpm-calculator/",
@@ -443,7 +509,13 @@
       "contentKey": "pitch-shift-bpm-calculator",
       "title": "Pitch Shift to BPM Calculator: Semitones & Cents | LoopBatch",
       "description": "Convert a pitch shift to BPM, playback speed and time stretch, or enter a target tempo to find the semitones and cents for resampling.",
-      "navLabel": "Pitch shift", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Pitch shift",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/half-time-double-time-bpm/",
@@ -451,7 +523,13 @@
       "contentKey": "half-time-double-time-bpm",
       "title": "Half-Time & Double-Time BPM Tag Checker | LoopBatch",
       "description": "Check whether a loop tagged at 87 BPM fits a 174 BPM grid. Compare half and double tempo, genre ranges and bar lengths before verifying a batch.",
-      "navLabel": "BPM tag checker", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "BPM tag checker",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/loop-length-samples-calculator/",
@@ -459,7 +537,13 @@
       "contentKey": "loop-length-samples-calculator",
       "title": "Loop Length in Samples Calculator: Bars to Frames | LoopBatch",
       "description": "Convert bars and beats to seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz. Enter a frame count to check the length in bars.",
-      "navLabel": "Loop samples", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2027-01-01"
+      "navLabel": "Loop samples",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/camelot-wheel-key-chart/",
@@ -467,7 +551,13 @@
       "contentKey": "camelot-wheel-key-chart",
       "title": "Camelot Wheel Key Chart for Harmonic Mixing | LoopBatch",
       "description": "Choose any major or minor key to find neighboring wheel codes, relative keys and parallel changes.",
-      "navLabel": "Camelot chart", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+      "navLabel": "Camelot chart",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/daw-bpm-batch-rename-guide/",
@@ -475,7 +565,13 @@
       "contentKey": "daw-bpm-batch-rename-guide",
       "title": "Batch Rename Samples by BPM: Live, FL Studio & Logic Pro",
       "description": "Preview three BPM filename conventions and organize loops for Ableton Live, FL Studio and Logic Pro without breaking project links.",
-      "navLabel": "DAW naming guide", "index": true, "role": "feature", "routeArchetype": "tool", "indexPolicy": "index", "publicExposure": true, "lastModified": "2026-12-31"
+      "navLabel": "DAW naming guide",
+      "index": true,
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2026-12-31"
     },
     {
       "path": "/tempo-change-calculator/",
@@ -578,6 +674,25 @@
       "publicExposure": true,
       "coverageMode": "inherited_template",
       "lastModified": "2026-12-30"
+    },
+    {
+      "path": "/audio-batch-splitter/",
+      "contentKey": "audio-batch-splitter",
+      "title": "Audio Batch Size Planner: Free vs Pro Split | LoopBatch",
+      "description": "Plan WAV, MP3, and M4A sample packs into LoopBatch Free (3/batch) or Pro ($4.99 once, 50/batch, 64 MB) batches locally with zero audio uploads.",
+      "index": true,
+      "canonical": "/audio-batch-splitter/",
+      "navLabel": "Audio Batch Size Planner",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "audio batch size planner",
+        "batch bpm finder",
+        "batch rename samples by bpm",
+        "sample pack batch splitter"
+      ],
+      "lastModified": "2027-01-01"
     },
     {
       "path": "/sample-name-generator/",
@@ -1333,12 +1448,30 @@
     {
       "title": "Loops",
       "links": [
-        {"label":"Audio file size", "href":"/audio-file-size-calculator/"},
-        {"label":"BPM delay chart", "href":"/bpm-delay-chart/"},
-        {"label":"Note frequencies", "href":"/note-to-frequency-chart/"},
-        {"label":"BPM to LFO Hz", "href":"/bpm-to-hz-lfo-calculator/"},
-        {"label":"Tempo map calculator", "href":"/tempo-map-calculator/"},
-        {"label":"Vinyl pitch calculator", "href":"/vinyl-pitch-rpm-calculator/"},
+        {
+          "label": "Audio file size",
+          "href": "/audio-file-size-calculator/"
+        },
+        {
+          "label": "BPM delay chart",
+          "href": "/bpm-delay-chart/"
+        },
+        {
+          "label": "Note frequencies",
+          "href": "/note-to-frequency-chart/"
+        },
+        {
+          "label": "BPM to LFO Hz",
+          "href": "/bpm-to-hz-lfo-calculator/"
+        },
+        {
+          "label": "Tempo map calculator",
+          "href": "/tempo-map-calculator/"
+        },
+        {
+          "label": "Vinyl pitch calculator",
+          "href": "/vinyl-pitch-rpm-calculator/"
+        },
         {
           "label": "BPM Calculator",
           "href": "/"
@@ -1408,6 +1541,10 @@
         {
           "label": "Sample Pack Validator",
           "href": "/sample-pack-validator/"
+        },
+        {
+          "label": "Audio Batch Size Planner",
+          "href": "/audio-batch-splitter/"
         },
         {
           "label": "Embed a delay calculator",

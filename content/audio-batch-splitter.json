@@ -1,0 +1,235 @@
+{
+  "title": "Audio Batch Size Planner: Free vs Pro Split | LoopBatch",
+  "description": "Plan WAV, MP3, and M4A sample packs into LoopBatch Free (3/batch) or Pro ($4.99 once, 50/batch, 64 MB) batches locally with zero audio uploads.",
+  "h1": "Audio Batch Size Planner",
+  "heroText": "Check a sample pack locally before renaming it. Inspect file size, format, and RIFF/WAVE or browser duration metadata in original order, compare Free (3 loops/batch) against Pro ($4.99 once, up to 50 loops and 64 MB total/batch), and review excluded files separately — with zero audio uploads and no online trimming.",
+  "ctas": [
+    {
+      "label": "Open Batch Rename (3 free)",
+      "href": "/batch/",
+      "primary": true
+    },
+    {
+      "label": "Compare Free vs Pro ($4.99 once)",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How sequential batch splitting works",
+      "body": "LoopBatch packs eligible recordings in the exact order you selected them. Per-file eligibility runs first so oversized, over-length, empty, or unsupported items never pollute a batch estimate.",
+      "items": [
+        {
+          "title": "1. Original-order Free grouping",
+          "body": "Free exports up to 3 eligible loops per ZIP. A pack of 7 small WAV or MP3 loops splits into 3 + 3 + 1 (3 separate runs) with BPM-only filenames."
+        },
+        {
+          "title": "2. Count vs. 64 MB Pro cap",
+          "body": "Pro ($4.99 once) allows up to 50 loops AND 64 MB total per batch — whichever limit arrives first opens the next batch. For example, 25 loops averaging 3.1 MB (~77.5 MB) split into 2 Pro batches because of size, not count."
+        },
+        {
+          "title": "3. Separate excluded queue",
+          "body": "Any file over 8 MB, longer than 30s, 0 bytes, damaged, or outside WAV/MP3/M4A is listed separately with every failing reason so you can prep it locally before opening Batch Rename."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "LoopBatch Free vs Pro real batch limits",
+      "body": "Both tiers share the exact same browser-local per-file limits and zero-upload guarantee. Upgrade to Pro ($4.99 once, no subscription) only when you want larger batches, editable Key/Camelot tags, custom templates, or mapping.csv.",
+      "table": {
+        "columns": [
+          "Limit / Capability",
+          "Free ($0)",
+          "Pro ($4.99 once)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Max loops per batch",
+              "3 loops",
+              "50 loops"
+            ]
+          },
+          {
+            "cells": [
+              "Max batch total size",
+              "Up to 24 MB practical (3 × 8 MB)",
+              "64 MB total"
+            ]
+          },
+          {
+            "cells": [
+              "Max single file size",
+              "8 MB (8,000,000 bytes)",
+              "8 MB (8,000,000 bytes)"
+            ]
+          },
+          {
+            "cells": [
+              "Max single loop length",
+              "30 seconds",
+              "30 seconds"
+            ]
+          },
+          {
+            "cells": [
+              "Accepted formats",
+              "WAV, MP3, M4A",
+              "WAV, MP3, M4A"
+            ]
+          },
+          {
+            "cells": [
+              "Output & tags",
+              "BPM-only renamed copies (LoopBatch.zip)",
+              "BPM, Key, Camelot, custom templates & mapping.csv"
+            ]
+          },
+          {
+            "cells": [
+              "Audio privacy",
+              "100% browser-local, zero uploads",
+              "100% browser-local, zero uploads"
+            ]
+          },
+          {
+            "cells": [
+              "Price",
+              "Free",
+              "$4.99 once (no subscription)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "honesty",
+      "title": "What this planner does not do",
+      "body": "This page is a lightweight pre-flight planner for organizing your sample pack batches before you commit time or buy Pro. It keeps its scope deliberately honest:",
+      "items": [
+        {
+          "title": "Does not trim or split audio",
+          "body": "Clips longer than 30s are flagged for local trimming in your DAW. LoopBatch does not slice stems or edit waveforms here."
+        },
+        {
+          "title": "Does not convert or compress files",
+          "body": "FLAC, AIFF, OGG, and WAV files over 8 MB are excluded with clear reasons. Renaming a file extension will not convert audio."
+        },
+        {
+          "title": "Does not detect BPM or key on this page",
+          "body": "Only file size and metadata headers are read. Use [BPM & Key Detector](/bpm-key-detector/) for a single clip or [Batch Rename](/batch/) to detect and export up to 3 loops free."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do 7 small eligible audio files split between Free and Pro?",
+      "answer": "In exact original order, Free packs up to 3 loops per batch, so 7 eligible files become 3 + 3 + 1 across 3 separate ZIP runs (BPM-only filenames). Pro ($4.99 once) fits all 7 loops in 1 batch as long as the combined size stays at or under 64 MB."
+    },
+    {
+      "question": "Why can a Pro batch stop before 50 loops?",
+      "answer": "Pro enforces two batch ceilings simultaneously: 50 loops max AND 64 MB (64,000,000 bytes) total. Uncompressed 24-bit stereo WAV loops around 3 MB each cross 64 MB at roughly 20 files, so the planner opens Pro Batch 2 early to match LoopBatch’s real validator."
+    },
+    {
+      "question": "What happens to files over 8 MB, over 30 seconds, or in FLAC format?",
+      "answer": "They appear in the separate Excluded queue with every reason that failed and how to prepare them locally. Neither Free nor Pro accepts files over 8 MB, longer than 30s, empty files, or formats outside WAV, MP3, and M4A. This planner never claims to compress, trim, or repair them online."
+    },
+    {
+      "question": "Are my audio files uploaded anywhere when I drop them here?",
+      "answer": "No. Selecting local files only reads file size, extension, RIFF/WAVE header bytes (or basic MP3/M4A magic bytes), and browser duration metadata inside your tab. Zero audio bytes leave your device."
+    },
+    {
+      "question": "Do I need Pro to use this planner or export the CSV batch plan?",
+      "answer": "No. Planning, loading presets, copying the plain-text plan, and downloading the .txt or .csv batch checklist are completely free. Pro is a one-time $4.99 payment (no subscription) only for running larger renamed audio ZIPs with Key/Camelot tags and mapping.csv inside Batch Rename."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Audio Batch Size Planner",
+        "url": "https://audiobpmcalculator.com/audio-batch-splitter/",
+        "description": "Browser-local sample pack batch planner comparing LoopBatch Free (3 loops/batch) and Pro ($4.99 once, 50 loops & 64 MB/batch) limits with zero audio uploads.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": 0,
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "LoopBatch",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Batch Rename",
+            "item": "https://audiobpmcalculator.com/batch/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Audio Batch Size Planner",
+            "item": "https://audiobpmcalculator.com/audio-batch-splitter/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do 7 small eligible audio files split between Free and Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In exact original order, Free packs up to 3 loops per batch, so 7 eligible files become 3 + 3 + 1 across 3 separate ZIP runs (BPM-only filenames). Pro ($4.99 once) fits all 7 loops in 1 batch as long as the combined size stays at or under 64 MB."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why can a Pro batch stop before 50 loops?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pro enforces two batch ceilings simultaneously: 50 loops max AND 64 MB (64,000,000 bytes) total. Uncompressed 24-bit stereo WAV loops around 3 MB each cross 64 MB at roughly 20 files, so the planner opens Pro Batch 2 early to match LoopBatch’s real validator."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to files over 8 MB, over 30 seconds, or in FLAC format?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They appear in the separate Excluded queue with every reason that failed and how to prepare them locally. Neither Free nor Pro accepts files over 8 MB, longer than 30s, empty files, or formats outside WAV, MP3, and M4A. This planner never claims to compress, trim, or repair them online."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my audio files uploaded anywhere when I drop them here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Selecting local files only reads file size, extension, RIFF/WAVE header bytes (or basic MP3/M4A magic bytes), and browser duration metadata inside your tab. Zero audio bytes leave your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need Pro to use this planner or export the CSV batch plan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Planning, loading presets, copying the plain-text plan, and downloading the .txt or .csv batch checklist are completely free. Pro is a one-time $4.99 payment (no subscription) only for running larger renamed audio ZIPs with Key/Camelot tags and mapping.csv inside Batch Rename."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
