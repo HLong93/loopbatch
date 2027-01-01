@@ -3,10 +3,12 @@ import {SiteHeader,SiteFooter} from '../site/SiteChrome'
 import type {NativeRouteProps} from './registry'
 import {CalculatorLinks} from './CalculatorPage'
 import KeyBpmDetector from './KeyBpmDetector'
+import AiDjSetFlowPanel from './AiDjSetFlowPanel'
 import {keys} from '@/lib/key'
 export default function KeyBpmDetectorPage({content,route,config}:NativeRouteProps){
  return <><SiteHeader config={config} route={route}/><main id="main">
  <HeroTool id="tool" title={content.h1}><KeyBpmDetector/></HeroTool>
+ <Section id="ai-set-flow" band><AiDjSetFlowPanel sourcePath="/bpm-key-detector/"/></Section>
  {content.sections.map(s=><Section key={s.id} title={s.title}><div className="ss-flow"><p>{s.body}</p>
  <p>Looking for an AI BPM key finder? Before you put a rounded tempo in a filename, check how long the loop takes to repeat.</p>
  <h3>Should you label it 127.5 or 128 BPM?</h3>
