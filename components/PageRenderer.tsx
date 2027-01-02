@@ -18,6 +18,20 @@ import { nativeRoutes } from "./native/registry";
 // on a tool action includes keyboard activation and taps on a nested icon.
 const CHUNK_RELOAD_SCRIPT = `(function(){try{var k="shipsite-chunk-reload:"+location.pathname;var edited=false;function edit(){edited=true}["input","change","drop","paste"].forEach(function(type){addEventListener(type,edit,true)});addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest('[data-operation] button,[data-operation] [role="button"],[data-tool-action],[data-export]'))edit()},true);function once(){if(edited)return;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}location.reload()}addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;if(String(t.src||t.href||"").indexOf("/_next/static/")>=0)once()},true);addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&(r.name==="ChunkLoadError"||/ChunkLoadError|Loading chunk .+ failed/.test(String((r&&r.message)||r))))once()})}catch(e){}})();`;
 
+const FOUNDER_SAME_AS = [
+  "https://www.youtube.com/@jamiehubuilds",
+  "https://bsky.app/profile/jamiehubuilds.bsky.social",
+  "https://x.com/jamiehubuilds",
+  "https://dev.to/jamiehubuilds",
+  "https://www.pinterest.com/jamiehubuilds/",
+  "https://github.com/HLong93",
+];
+
+const ORG_SAME_AS = [
+  ...FOUNDER_SAME_AS,
+  "https://hlongstudio.hashnode.dev/",
+];
+
 function isPlaceholderHost(host: string): boolean {
   return /\.example(?:\.com)?$/i.test(host) || host.endsWith(".example");
 }
@@ -329,7 +343,22 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     email: "hello@audiobpmcalculator.com",
     name: config.brandName,
     url: homeUrl,
+    description: "Offline-first browser BPM, sample-frame loop length, pitch-shift & batch sample-pack tools for music producers.",
     ...(config.brandLogo ? { logo: absoluteSiteUrl(config.brandLogo) } : {}),
+    sameAs: ORG_SAME_AS,
+    founder: {
+      "@type": "Person",
+      "@id": `${homeUrl}#founder`,
+      name: "Jamie Hu",
+      alternateName: "@jamiehubuilds",
+      sameAs: FOUNDER_SAME_AS,
+    },
+    parentOrganization: {
+      "@type": "Organization",
+      name: "HLong Studio",
+      alternateName: "@jamiehubuilds",
+      sameAs: ORG_SAME_AS,
+    },
   } : null;
   const websiteSchema = isHome ? {
     "@context": "https://schema.org",
