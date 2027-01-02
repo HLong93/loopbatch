@@ -64,19 +64,26 @@ test('Worker rejects free text, unknown fields and non-scalar metadata without r
 test('anonymous model prompt and response map back to the right local tracks after reordering and 2× fixes', async () => {
   let modelBody, responseBody;
   const { result, source } = await requestAiSetFlow(tracks, 'cooldown', 'ableton', async (url, init) => {
-    const response = await handleAiSetFlow(new Request(origin + url, init), mockEnv, async (_, opts) => {
-      modelBody = opts.body;
-      return modelReply({ summary: 'Cool down gradually.', transitionTips: [{ index: 1, producerTip: 'Swap bass at bar 9.' }],
-        dawProTip: { title: 'Warp', detail: 'Review the grid.' } });
-    });
+    const response = await handleAiSetFlow(
+      new Request(origin + url, { ...init, headers: { ...init?.headers, origin } }),
+      mockEnv,
+      async (_, opts) => {
+        modelBody = opts.body;
+        return modelReply({ summary: 'Cool down gradually.', transitionTips: [{ index: 1, producerTip: 'Swap bass at bar 9.' }],
+          dawProTip: { title: 'Warp', detail: 'Review the grid.' } });
+      },
+    );
     responseBody = await response.clone().text();
     return response;
   });
   assert.equal(source, 'api');
   for (const body of [modelBody, responseBody]) {
-    assert.doesNotMatch(body, /202-555|Studio|local-only|private note|Rhodes_Drift|Midnight_Dub|Terrace_Chord|Acid_Pulse|Warehouse_Vox/);
+    assert.doesNotMatch(body, /202-555|(?<!FL )Studio|local-only|private note|Rhodes_Drift|Midnight_Dub|Terrace_Chord|Acid_Pulse|Warehouse_Vox/);
   }
-  const prompt = JSON.parse(JSON.parse(modelBody).messages[1].content);
+  const userContent = JSON.parse(modelBody).messages[1].content;
+  assert.doesNotMatch(userContent, /202-555|Studio|local-only|private note|Rhodes_Drift|Midnight_Dub|Terrace_Chord|Acid_Pulse|Warehouse_Vox/);
+  assert.match(userContent, /dawTarget=ableton, energyCurve=cooldown/);
+  const prompt = JSON.parse(userContent.slice(userContent.indexOf('\n') + 1));
   assert.equal(prompt.outliers[0].trackId, 't3');
   assert.equal(prompt.transitions[0].from, prompt.orderedTracks[0].id);
   assert.notEqual(prompt.orderedTracks[0].id, 't1');
@@ -105,7 +112,9 @@ test('deterministic results keep local audits and all Trap fixes; mismatched ano
   const preset = CRATE_PRESETS[1];
   const input = preset.tracks.map((t, i) => i ? t : { ...t, label: '140BPM_4A_DJ@example.test.wav' });
   const run = (fetchImpl) => requestAiSetFlow(input, preset.energyCurve, preset.dawTarget, fetchImpl);
-  const { source, result } = await run((url, init) => handleAiSetFlow(new Request(origin + url, init)));
+  const { source, result } = await run((url, init) =>
+    handleAiSetFlow(new Request(origin + url, { ...init, headers: { ...init?.headers, origin } })),
+  );
   assert.equal(source, 'api');
   assert.equal(result.mode, 'deterministic');
   assert.ok(exportSetSheetCsv(result).includes(input[0].label));
@@ -114,7 +123,7 @@ test('deterministic results keep local audits and all Trap fixes; mismatched ano
   const corrected = input.map(t => ({ ...t, bpm: fixes.get(t.id) ?? t.bpm }));
   assert.equal(analyzeCrateLocally(corrected, preset.energyCurve, preset.dawTarget).outliers.length, 0);
   const mismatched = await run(async (url, init) => {
-    const response = await handleAiSetFlow(new Request(origin + url, init));
+    const response = await handleAiSetFlow(new Request(origin + url, { ...init, headers: { ...init?.headers, origin } }));
     const data = await response.json();
     data.transitions[0].toId = 't99';
     return Response.json(data);

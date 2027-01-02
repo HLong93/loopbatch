@@ -648,7 +648,7 @@ export function analyzeCrateLocally(
     } else if (cam.tier === 'neighbor') {
       tipParts.push(`${from.camelot} → ${to.camelot} (${cam.label}): bring incoming highs in over a ${blendWindow} with pitch at ${dir}, then drop outgoing bass on phrase bar 9.`)
     } else if (cam.tier === 'relative') {
-      tipParts.push(`${from.camelot} → ${to.camelot} relative pivot: filter outgoing mids slightly and swap bassline on the drop to shift major/minor mood seamlessly.`)
+      tipParts.push(`${from.camelot} → ${to.camelot} relative pivot: filter outgoing mids slightly and swap bassline on the drop to shift major/minor mood cleanly without key clash.`)
     } else if (cam.tier === 'boost') {
       tipParts.push(`${from.camelot} → ${to.camelot} (${cam.label}): cue incoming drop directly after the breakdown for an intentional peak lift.`)
     } else {

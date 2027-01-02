@@ -525,7 +525,7 @@ function buildTransitionTip(fromTrack, toTrack, cam, pitchShiftPct, keyLockWarni
   } else if (cam.tier === 'neighbor') {
     parts.push(`${fromTrack.camelot} → ${toTrack.camelot} (${cam.label}): bring incoming highs in over a ${blendWindow} with pitch at ${dir}, then drop outgoing bass on phrase bar 9.`);
   } else if (cam.tier === 'relative') {
-    parts.push(`${fromTrack.camelot} → ${toTrack.camelot} relative pivot: filter outgoing mids slightly and swap bassline on the drop to shift major/minor mood seamlessly.`);
+    parts.push(`${fromTrack.camelot} → ${toTrack.camelot} relative pivot: filter outgoing mids slightly and swap bassline on the drop to shift major/minor mood cleanly without key clash.`);
   } else if (cam.tier === 'boost') {
     parts.push(`${fromTrack.camelot} → ${toTrack.camelot} (${cam.label}): cue incoming drop directly after the breakdown for an intentional peak lift.`);
   } else {
@@ -538,57 +538,7 @@ function buildTransitionTip(fromTrack, toTrack, cam, pitchShiftPct, keyLockWarni
   return parts.join(' ');
 }
 
-function buildFilenameAudit(orderedTracks, outlierMap) {
-  const bpmTokenRe = /(?:^|[_\-\s(\[])\d{2,3}(?:\.\d+)?\s*bpm(?:$|[_\-\s)\].])/i;
-  const camelotTokenRe = /(?:^|[_\-\s(\[])(?:1[0-2]|[1-9])[AB](?:$|[_\-\s)\].])/i;
-
-  const items = orderedTracks.map((track) => {
-    const outlier = outlierMap.get(track.id);
-    const effectiveBpm = outlier ? outlier.suggestedBpm : track.bpm;
-    const hasBpm = bpmTokenRe.test(track.label);
-    const hasKey = camelotTokenRe.test(track.label);
-    const cleanTitle = track.label
-      .replace(/\.(wav|mp3|m4a|aiff|flac)$/i, '')
-      .replace(/(?:^|[_\-\s])(?:\d{2,3}(?:\.\d+)?\s*bpm|(?:1[0-2]|[1-9])[AB])(?=$|[_\-\s])/gi, ' ')
-      .replace(/[^a-zA-Z0-9\s_-]/g, ' ')
-      .replace(/[\s_-]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 36) || 'Track';
-    const suggestedFilename = `${effectiveBpm}BPM_${track.camelot}_${cleanTitle}.wav`;
-
-    let status = 'pass';
-    let issue = 'Matches BPM_Key_Title studio naming standard.';
-    if (outlier) {
-      status = 'fix-bpm';
-      issue = `Outlier BPM (${track.bpm} → ${effectiveBpm} BPM) will mis-sort in CDJ/DAW browsers.`;
-    } else if (!hasBpm || !hasKey) {
-      status = 'rename';
-      issue = !hasBpm && !hasKey
-        ? 'Missing both BPM and Camelot key tags in title.'
-        : !hasBpm
-          ? 'Missing explicit BPM tag for fast crate sorting.'
-          : 'Missing Camelot key code for harmonic wheel lookup.';
-    }
-
-    return {
-      trackId: track.id,
-      currentLabel: track.label,
-      suggestedFilename,
-      status,
-      issue,
-    };
-  });
-
-  const needsRenameCount = items.filter((i) => i.status !== 'pass').length;
-  return {
-    standard: 'BPM_Key_Title',
-    compliantCount: items.length - needsRenameCount,
-    needsRenameCount,
-    items,
-  };
-}
-
-function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions, filenameAudit) {
+function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions) {
   const keyLockCount = transitions.filter((t) => t.keyLockWarning).length;
   const maxAbsPitch = transitions.reduce((m, t) => Math.max(m, Math.abs(t.pitchShiftPct)), 0);
   const startTrack = orderedTracks[0];
@@ -623,10 +573,8 @@ function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions, file
         {
           id: 'ableton-naming',
           title: 'Standardize browser filenames (BPM_Key_Title)',
-          detail: filenameAudit.needsRenameCount > 0
-            ? `${filenameAudit.needsRenameCount} of ${orderedTracks.length} tracks lack full BPM_Key_Title tags — rename in LoopBatch before saving your Live Pack.`
-            : 'All track labels follow BPM_Key_Title conventions for instant Live Browser search.',
-          priority: filenameAudit.needsRenameCount > 0 ? 'medium' : 'normal',
+          detail: `Run the local filename audit on your ${orderedTracks.length} tracks and batch-rename with LoopBatch before saving your Live Pack.`,
+          priority: 'medium',
         },
       ],
     },
@@ -658,10 +606,8 @@ function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions, file
         {
           id: 'rb-naming',
           title: 'Audit USB filename & Camelot display',
-          detail: filenameAudit.needsRenameCount > 0
-            ? `${filenameAudit.needsRenameCount} tracks should use BPM_Key_Title naming and Alphanumeric Key display (8A/9A) for quick CDJ browse.`
-            : 'Track titles already align with BPM_Key_Title USB sorting.',
-          priority: filenameAudit.needsRenameCount > 0 ? 'medium' : 'normal',
+          detail: `Check all ${orderedTracks.length} tracks locally for BPM_Key_Title naming and enable Alphanumeric Key display (8A/9A) for fast CDJ browse.`,
+          priority: 'medium',
         },
       ],
     },
@@ -693,10 +639,8 @@ function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions, file
         {
           id: 'serato-naming',
           title: 'Keep crate filenames BPM_Key_Title consistent',
-          detail: filenameAudit.needsRenameCount > 0
-            ? `${filenameAudit.needsRenameCount} tracks are missing BPM or Camelot prefixes — batch rename in LoopBatch before importing into your Serato crate.`
-            : 'Crate labels are clean and ready for Serato Key/BPM column sorting.',
-          priority: filenameAudit.needsRenameCount > 0 ? 'medium' : 'normal',
+          detail: `Review local filename tags across ${orderedTracks.length} tracks and batch-rename with LoopBatch before importing into your Serato crate.`,
+          priority: 'medium',
         },
       ],
     },
@@ -728,10 +672,8 @@ function buildDawChecklist(dawTarget, orderedTracks, outliers, transitions, file
         {
           id: 'fl-naming',
           title: 'Rename stems to BPM_Key_Title before export',
-          detail: filenameAudit.needsRenameCount > 0
-            ? `${filenameAudit.needsRenameCount} stems lack explicit BPM & Camelot tags — rename with LoopBatch so your FL Browser stays searchable.`
-            : 'Stem filenames match BPM_Key_Title studio naming conventions.',
-          priority: filenameAudit.needsRenameCount > 0 ? 'medium' : 'normal',
+          detail: `Run the local filename audit on your ${orderedTracks.length} stems and rename with LoopBatch so your FL Browser stays searchable.`,
+          priority: 'medium',
         },
       ],
     },
@@ -805,8 +747,7 @@ export function buildDeterministicSetFlow(input) {
     ),
   );
 
-  const filenameAudit = buildFilenameAudit(ordered, outlierMap);
-  const dawPrep = buildDawChecklist(dawTarget, ordered, outliers, transitions, filenameAudit);
+  const dawPrep = buildDawChecklist(dawTarget, ordered, outliers, transitions);
 
   const effectiveBpms = ordered.map((t) => t.effectiveBpm);
   const minBpm = Math.min(...effectiveBpms);
@@ -858,8 +799,86 @@ export function buildDeterministicSetFlow(input) {
     })),
     transitions,
     dawChecklist: dawPrep.items,
-    filenameAudit,
   };
+}
+
+export const BANNED_AI_WORDS_RE = /\b(?:seamless|seamlessly|delve|elevate|unleash|revolutionize|game-changer|tapestry|vibrant|embark|synergy|streamline|effortless|unlock\s+the\s+power)\b/i;
+
+export const MAX_LLM_TRANSITION_TIPS = 12;
+
+export const AI_SET_FLOW_SYSTEM_PROMPT = [
+  'You are a veteran touring club DJ and mastering prep engineer writing concise, booth-ready cue notes for LoopBatch.',
+  '',
+  'DOMAIN PRECISION RULES:',
+  '- Anchor EVERY note to the exact BPM, effectiveBpm, Camelot wheel code, pitchShiftPct, keyLockWarning, energy level (1-5), and requested dawTarget (rekordbox, ableton, serato, flstudio) in the user JSON.',
+  '- Give real booth mechanics—never fluff: specify exact bar counts (8/16/32-bar phrase), EQ action (HPF sweep at 180Hz, low-end swap on bar 17, 1/2-beat echo-out), and exact DAW/deck control names (Rekordbox Master Tempo + ±10% range, Ableton Warp Complex Pro + :2/*2 Seg BPM, Serato Pitch \'n Time + Alt+Up/Down, FL Studio Stretch Pro + Fit to Tempo).',
+  '- Prioritize flagged problems first: if outliers exist, call out the exact half/double-time fix before transition cues; if pitchShiftPct exceeds ±4%, specify tempo-ramp breakdown strategy.',
+  '- Conciseness: keep summary <= 210 chars, each producerTip <= 190 chars, average sentence <= 18 words.',
+  '',
+  'HARD COMPLIANCE & ANTI-CLICHE RULES:',
+  '- Zero audio / zero PII: use ONLY the anonymous track IDs (t1, t2...) provided. Never invent track titles, artist names, filenames, file paths, emails, phone numbers, or URLs.',
+  '- BANNED AI WORDS (output rejected if present): seamless, seamlessly, delve, elevate, unleash, revolutionize, game-changer, tapestry, vibrant, embark, synergy, streamline, effortless, unlock the power.',
+  '',
+  'OUTPUT CONTRACT:',
+  'Return ONE valid minified JSON object with no markdown fences:',
+  '{"summary":"<=210 chars crisp crate diagnosis citing exact BPM span, harmonic lock count, and top risk","transitionTips":[{"index":1,"blendWindow":"<=36 chars e.g. 16-bar EQ bass-swap","producerTip":"<=190 chars exact EQ/filter/phrase/key-lock cue referencing anonymous track IDs and Camelot move"}],"dawProTip":{"title":"<=60 chars specific to dawTarget","detail":"<=175 chars concrete DAW workflow shortcut or export trap to avoid"}}',
+  'Only include transitionTips for up to 12 highest-impact transitions (all outliers, key-lock warnings, non-adjacent bridges, and energy pivots first).',
+].join('\n');
+
+export function computeLlmMaxTokens(transitionCount) {
+  return Math.min(2200, 450 + Math.max(0, Number(transitionCount) || 0) * 95);
+}
+
+export function selectPriorityTransitions(baseline, limit = MAX_LLM_TRANSITION_TIPS) {
+  const transitions = baseline?.transitions || [];
+  if (transitions.length <= limit) return transitions;
+
+  const energyById = new Map(
+    (baseline?.orderedTracks || []).map((t) => [t.id, Number(t.energy) || 3]),
+  );
+
+  return transitions
+    .map((tr) => {
+      let priority = 0;
+      if (tr.needsTempoFix) priority += 100;
+      if (tr.keyLockWarning) priority += 80;
+      if (tr.compatibilityTier === 'bridge') priority += 60;
+      else if (tr.compatibilityTier === 'diagonal') priority += 40;
+      else if (tr.compatibilityTier === 'boost') priority += 25;
+
+      const fromEnergy = energyById.get(tr.fromId) ?? 3;
+      const toEnergy = energyById.get(tr.toId) ?? 3;
+      const energyDelta = Math.abs(toEnergy - fromEnergy);
+      if (energyDelta >= 2) priority += 20;
+      else if (energyDelta >= 1) priority += 8;
+
+      priority += Math.abs(Number(tr.pitchShiftPct) || 0) * 2;
+      if (tr.index === 1 || tr.index === transitions.length) priority += 5;
+
+      return { tr, priority };
+    })
+    .sort((a, b) => (b.priority - a.priority) || (a.tr.index - b.tr.index))
+    .slice(0, limit)
+    .sort((a, b) => a.tr.index - b.tr.index)
+    .map((entry) => entry.tr);
+}
+
+function containsBannedAiWord(str) {
+  return typeof str === 'string' && BANNED_AI_WORDS_RE.test(str);
+}
+
+function isAllowedSameOrigin(request, expectedOrigin) {
+  const reqOrigin = request.headers.get('origin');
+  if (reqOrigin !== null && reqOrigin.trim() !== '') {
+    return reqOrigin === expectedOrigin;
+  }
+  const referer = request.headers.get('referer');
+  if (!referer) return false;
+  try {
+    return new URL(referer).origin === expectedOrigin;
+  } catch {
+    return false;
+  }
 }
 
 function resolveLlmConfig(env) {
@@ -875,19 +894,20 @@ function resolveLlmConfig(env) {
 function validateAndMergeLlmOutput(parsed, baseline) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
 
-  const summary = typeof parsed.summary === 'string' ? cleanText(parsed.summary, 320) : '';
-  if (!summary || checkUnsafeString(summary)) return null;
+  const summary = typeof parsed.summary === 'string' ? cleanText(parsed.summary, 240) : '';
+  if (!summary || checkUnsafeString(summary) || containsBannedAiWord(summary)) return null;
 
-  // Validate transition tips array (optional partial override by transition index)
+  // Validate transition tips array (up to MAX_LLM_TRANSITION_TIPS overrides by transition index)
   const tipByIndex = new Map();
   if (Array.isArray(parsed.transitionTips)) {
-    for (const item of parsed.transitionTips) {
+    for (const item of parsed.transitionTips.slice(0, MAX_LLM_TRANSITION_TIPS)) {
       if (!item || typeof item !== 'object') return null;
       const idx = Number(item.index);
-      const tip = cleanText(item.producerTip, 260);
-      const blendWindow = item.blendWindow ? cleanText(item.blendWindow, 48) : '';
+      const tip = cleanText(item.producerTip, 220);
+      const blendWindow = item.blendWindow ? cleanText(item.blendWindow, 44) : '';
       if (!Number.isInteger(idx) || idx < 1 || idx > baseline.transitions.length || !tip) return null;
       if (checkUnsafeString(tip) || (blendWindow && checkUnsafeString(blendWindow))) return null;
+      if (containsBannedAiWord(tip) || (blendWindow && containsBannedAiWord(blendWindow))) return null;
       tipByIndex.set(idx, { producerTip: tip, blendWindow });
     }
   }
@@ -895,16 +915,17 @@ function validateAndMergeLlmOutput(parsed, baseline) {
   // Validate optional extra DAW tip
   let extraChecklistItem = null;
   if (parsed.dawProTip && typeof parsed.dawProTip === 'object') {
-    const title = cleanText(parsed.dawProTip.title, 80);
-    const detail = cleanText(parsed.dawProTip.detail, 220);
-    if (title && detail && !checkUnsafeString(title) && !checkUnsafeString(detail)) {
-      extraChecklistItem = {
-        id: 'ai-producer-tip',
-        title,
-        detail,
-        priority: 'medium',
-      };
-    }
+    const title = cleanText(parsed.dawProTip.title, 72);
+    const detail = cleanText(parsed.dawProTip.detail, 200);
+    if (!title || !detail) return null;
+    if (checkUnsafeString(title) || checkUnsafeString(detail)) return null;
+    if (containsBannedAiWord(title) || containsBannedAiWord(detail)) return null;
+    extraChecklistItem = {
+      id: 'ai-producer-tip',
+      title,
+      detail,
+      priority: 'medium',
+    };
   }
 
   const mergedTransitions = baseline.transitions.map((tr) => {
@@ -932,6 +953,9 @@ function validateAndMergeLlmOutput(parsed, baseline) {
 }
 
 async function enhanceWithLlm(baseline, config, fetchImpl) {
+  const energyById = new Map(baseline.orderedTracks.map((t) => [t.id, t.energy]));
+  const priorityTransitions = selectPriorityTransitions(baseline, MAX_LLM_TRANSITION_TIPS);
+
   const promptPayload = {
     energyCurve: baseline.energyCurve,
     dawTarget: baseline.dawTarget,
@@ -950,13 +974,21 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
       camelot: t.camelot,
       energy: t.energy,
     })),
-    transitions: baseline.transitions.map((tr) => ({
+    totalTransitions: baseline.transitions.length,
+    transitions: priorityTransitions.map((tr) => ({
       index: tr.index,
       from: tr.fromId,
       to: tr.toId,
+      fromBpm: tr.fromEffectiveBpm,
+      toBpm: tr.toEffectiveBpm,
+      fromCamelot: tr.fromCamelot,
+      toCamelot: tr.toCamelot,
+      fromEnergy: energyById.get(tr.fromId) ?? 3,
+      toEnergy: energyById.get(tr.toId) ?? 3,
       compatibility: tr.compatibilityLabel,
       pitchShiftPct: tr.pitchShiftPct,
       keyLockWarning: tr.keyLockWarning,
+      needsTempoFix: tr.needsTempoFix,
       blendWindow: tr.blendWindow,
     })),
   };
@@ -969,24 +1001,17 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
     },
     body: JSON.stringify({
       model: config.model,
-      temperature: 0.35,
-      max_tokens: 900,
+      temperature: 0.3,
+      max_tokens: computeLlmMaxTokens(baseline.transitions.length),
       response_format: { type: 'json_object' },
       messages: [
         {
           role: 'system',
-          content: [
-            'You are a touring club DJ and mastering engineer writing concise booth cue notes.',
-            'Return strict JSON with keys:',
-            '- "summary": string (max 240 chars, actionable producer overview referencing exact BPM range and harmonic flow)',
-            '- "transitionTips": array of { "index": number, "blendWindow": string (max 40 chars), "producerTip": string (max 200 chars, specific EQ/filter/key-lock cue) }',
-            '- "dawProTip": { "title": string (max 64 chars), "detail": string (max 180 chars) } tailored to the requested dawTarget.',
-            'Use only anonymous track IDs. Never include personal details, filenames, URLs, file paths, or markdown fences.',
-          ].join(' '),
+          content: AI_SET_FLOW_SYSTEM_PROMPT,
         },
         {
           role: 'user',
-          content: JSON.stringify(promptPayload),
+          content: `Generate booth cue notes JSON strictly for this anonymous crate telemetry (dawTarget=${baseline.dawTarget}, energyCurve=${baseline.energyCurve}):\n${JSON.stringify(promptPayload)}`,
         },
       ],
     }),
@@ -998,9 +1023,14 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
   const content = data?.choices?.[0]?.message?.content;
   if (typeof content !== 'string' || !content.trim()) return null;
 
+  const unfenced = content
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+
   let parsed;
   try {
-    parsed = JSON.parse(content);
+    parsed = JSON.parse(unfenced);
   } catch {
     return null;
   }
@@ -1014,9 +1044,14 @@ export async function handleAiSetFlow(request, env = {}, fetchImpl = fetch) {
     return apiJson({ error: 'method_not_allowed' }, 405, { Allow: 'POST' });
   }
 
-  const reqOrigin = request.headers.get('origin');
-  if (reqOrigin && reqOrigin !== incoming.origin) {
+  if (!isAllowedSameOrigin(request, incoming.origin)) {
     return apiJson({ error: 'invalid_origin' }, 403);
+  }
+
+  const rawContentType = request.headers.get('content-type') || '';
+  const mediaType = rawContentType.split(';', 1)[0].trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    return apiJson({ error: 'unsupported_media_type', message: 'Content-Type must be application/json.' }, 415);
   }
 
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';

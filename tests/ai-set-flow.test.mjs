@@ -8,8 +8,12 @@ import {
   scoreCamelotTransition,
   buildDeterministicSetFlow,
   validatePayload,
+  computeLlmMaxTokens,
+  selectPriorityTransitions,
+  BANNED_AI_WORDS_RE,
   _resetAiSetFlowRateLimit,
 } from '../backend/aiSetFlow.mjs';
+import { CRATE_PRESETS, analyzeCrateLocally } from '../lib/ai-set-flow.ts';
 
 const ORIGIN = 'https://audiobpmcalculator.com';
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -80,6 +84,66 @@ test('enforces HTTP method, same-origin, 20KB payload cap, track bounds (2..30),
   );
   assert.equal(crossRes.status, 403);
   assert.equal((await crossRes.json()).error, 'invalid_origin');
+
+  // Missing Origin and Referer rejection
+  const noOriginRes = await handleAiSetFlow(
+    makeRequest({ tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' }, { origin: null }),
+    {},
+  );
+  assert.equal(noOriginRes.status, 403);
+  assert.equal((await noOriginRes.json()).error, 'invalid_origin');
+
+  // Missing Origin + cross-origin Referer rejection
+  const badRefererRes = await handleAiSetFlow(
+    makeRequest(
+      { tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' },
+      { origin: null, headers: { referer: 'https://evil.example/batch/' } },
+    ),
+    {},
+  );
+  assert.equal(badRefererRes.status, 403);
+  assert.equal((await badRefererRes.json()).error, 'invalid_origin');
+
+  // Missing Origin + same-origin Referer allowed
+  const sameRefererRes = await handleAiSetFlow(
+    makeRequest(
+      { tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' },
+      { origin: null, headers: { referer: `${ORIGIN}/batch/` } },
+    ),
+    {},
+  );
+  assert.equal(sameRefererRes.status, 200);
+
+  // Content-Type enforcement (415 for text/plain or missing)
+  const textPlainRes = await handleAiSetFlow(
+    makeRequest(
+      { tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' },
+      { headers: { 'content-type': 'text/plain' } },
+    ),
+    {},
+  );
+  assert.equal(textPlainRes.status, 415);
+  assert.equal((await textPlainRes.json()).error, 'unsupported_media_type');
+
+  const noCtHeaders = new Headers({ origin: ORIGIN });
+  const missingCtRes = await handleAiSetFlow(
+    new Request(`${ORIGIN}/api/ai-set-flow`, {
+      method: 'POST',
+      headers: noCtHeaders,
+      body: JSON.stringify({ tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' }),
+    }),
+    {},
+  );
+  assert.equal(missingCtRes.status, 415);
+
+  const charsetJsonRes = await handleAiSetFlow(
+    makeRequest(
+      { tracks: SAMPLE_CRATE, energyCurve: 'warmup', dawTarget: 'ableton' },
+      { headers: { 'content-type': 'application/json; charset=utf-8' } },
+    ),
+    {},
+  );
+  assert.equal(charsetJsonRes.status, 200);
 
   // > 20KB payload rejection
   const oversized = JSON.stringify({
@@ -277,9 +341,12 @@ test('Camelot wheel scoring, energy curve ordering, Key-Lock >4% warning, DAW ch
   assert.match(res.transitions[0].producerTip, /Key-Lock/i);
   assert.equal(res.dawName, 'Ableton Live');
   assert.ok(res.dawChecklist.some((c) => /Complex Pro/i.test(c.detail)));
-  assert.equal(res.filenameAudit.standard, 'BPM_Key_Title');
+  assert.equal('filenameAudit' in res, false, 'server must not return dead anonymous filenameAudit payload');
   assert.equal(res.orderedTracks[0].label, 'Track 1');
   assert.equal(res.orderedTracks[0].keyName, 'A minor');
+
+  const localRes = analyzeCrateLocally(CRATE_PRESETS[0].tracks, 'warmup', 'ableton');
+  assert.equal(localRes.filenameAudit.standard, 'BPM_Key_Title');
 
   // Verify cooldown reverses direction cleanly
   const coolValidated = validatePayload({
@@ -340,7 +407,7 @@ test('pluggable OpenAI-compatible LLM returns mode:"ai" when valid JSON succeeds
             ],
             dawProTip: {
               title: 'Export Rekordbox MyTag Energy Colors',
-              detail: 'Assign amber color tags to 8A/9A warmups so booth browsing stays effortless under dim club lighting.',
+              detail: 'Assign amber color tags to 8A/9A warmups so booth browsing stays instant under dim club lighting.',
             },
           }),
         },
@@ -388,6 +455,123 @@ test('pluggable OpenAI-compatible LLM returns mode:"ai" when valid JSON succeeds
   const fallback3 = await handleAiSetFlow(makeRequest(payload), { AI_API_KEY: 'sk-test' }, unsafeFetch);
   assert.equal(fallback3.status, 200);
   assert.equal((await fallback3.json()).mode, 'deterministic');
+
+  // LLM returning banned AI cliché words -> rejected & falls back cleanly
+  for (const clichéPayload of [
+    { summary: 'Tracks blend seamlessly across 122-126 BPM.', transitionTips: [] },
+    { summary: 'Clean warmup set.', transitionTips: [{ index: 1, producerTip: 'Delve into the highs at bar 9.' }] },
+    { summary: 'Clean warmup set.', transitionTips: [], dawProTip: { title: 'Fast prep', detail: 'Streamline your booth USB export.' } },
+    { summary: 'Clean warmup set.', transitionTips: [], dawProTip: { title: 'Easy grid', detail: 'Keep warping effortless on beat 1.' } },
+  ]) {
+    const clichéFetch = async () => Response.json({
+      choices: [{ message: { content: JSON.stringify(clichéPayload) } }],
+    });
+    const fallbackCliche = await handleAiSetFlow(makeRequest(payload), { AI_API_KEY: 'sk-test' }, clichéFetch);
+    assert.equal(fallbackCliche.status, 200);
+    assert.equal((await fallbackCliche.json()).mode, 'deterministic');
+  }
+});
+
+test('deterministic outputs across all presets, DAWs, and curves contain zero banned AI words', () => {
+  const curves = ['warmup', 'peak', 'journey', 'cooldown'];
+  const daws = ['ableton', 'rekordbox', 'serato', 'flstudio'];
+
+  for (const preset of CRATE_PRESETS) {
+    for (const curve of curves) {
+      for (const daw of daws) {
+        const local = analyzeCrateLocally(preset.tracks, curve, daw);
+        const localText = JSON.stringify({
+          summary: local.summary,
+          tips: local.transitions.map((t) => t.producerTip),
+          checklist: local.dawChecklist,
+        });
+        assert.equal(BANNED_AI_WORDS_RE.test(localText), false, `local preset ${preset.id}/${curve}/${daw} matched banned word`);
+
+        const validated = validatePayload({
+          tracks: preset.tracks.map(({ bpm, camelot, energy }) => ({ bpm, camelot, energy })),
+          energyCurve: curve,
+          dawTarget: daw,
+        });
+        assert.equal(validated.ok, true);
+        const server = buildDeterministicSetFlow(validated.data);
+        assert.equal('filenameAudit' in server, false);
+        const serverText = JSON.stringify({
+          summary: server.summary,
+          tips: server.transitions.map((t) => t.producerTip),
+          checklist: server.dawChecklist,
+        });
+        assert.equal(BANNED_AI_WORDS_RE.test(serverText), false, `server preset ${preset.id}/${curve}/${daw} matched banned word`);
+      }
+    }
+  }
+});
+
+test('dynamic max_tokens, Top-12 priority transition selection, and upgraded Club DJ prompt work for 20-track crates', async () => {
+  assert.equal(computeLlmMaxTokens(5), 925);
+  assert.equal(computeLlmMaxTokens(12), 1590);
+  assert.equal(computeLlmMaxTokens(25), 2200);
+
+  const twentyTracks = Array.from({ length: 20 }, (_, i) => ({
+    bpm: i === 4 ? 62 : i === 15 ? 136 : 124 + (i % 4) * 0.5,
+    camelot: i === 10 ? '2B' : `${((i % 3) + 8)}A`,
+    energy: i === 15 ? 5 : (i % 3) + 2,
+  }));
+
+  const validated = validatePayload({ tracks: twentyTracks, energyCurve: 'journey', dawTarget: 'rekordbox' });
+  assert.equal(validated.ok, true);
+  const baseline = buildDeterministicSetFlow(validated.data);
+  const selected = selectPriorityTransitions(baseline, 12);
+  assert.equal(selected.length, 12);
+  assert.ok(selected.some((tr) => tr.needsTempoFix), 'outlier transition must be prioritized');
+  assert.ok(selected.some((tr) => tr.keyLockWarning), 'key-lock warning transition must be prioritized');
+
+  let capturedBody;
+  const res = await handleAiSetFlow(
+    makeRequest({ tracks: twentyTracks, energyCurve: 'journey', dawTarget: 'rekordbox' }),
+    { AI_API_KEY: 'sk-test-123' },
+    async (_, init) => {
+      capturedBody = JSON.parse(init.body);
+      return Response.json({
+        choices: [{
+          message: {
+            content: '```json\n' + JSON.stringify({
+              summary: '20-track crate from 124 to 136 BPM with half-time fix on t5 and key-lock ramp into t16.',
+              transitionTips: [
+                {
+                  index: selected[0].index,
+                  blendWindow: '16-bar HPF sweep',
+                  producerTip: 'Engage Master Tempo and cut lows on bar 17 before opening the 180Hz filter.',
+                },
+              ],
+              dawProTip: {
+                title: 'Rekordbox ±10% Pitch Range',
+                detail: 'Set CDJ pitch range to ±10% before exporting your USB crate so high-delta blends lock on grid.',
+              },
+            }) + '\n```',
+          },
+        }],
+      });
+    },
+  );
+
+  assert.equal(res.status, 200);
+  const json = await res.json();
+  assert.equal(json.mode, 'ai');
+  assert.equal(capturedBody.max_tokens, 2200);
+  assert.equal(capturedBody.temperature, 0.3);
+
+  const sysPrompt = capturedBody.messages[0].content;
+  assert.match(sysPrompt, /Master Tempo/);
+  assert.match(sysPrompt, /Complex Pro/);
+  assert.match(sysPrompt, /Pitch 'n Time/);
+  assert.match(sysPrompt, /Stretch Pro/);
+  assert.match(sysPrompt, /8\/16\/32-bar/);
+  assert.match(sysPrompt, /BANNED AI WORDS/);
+
+  const userContent = capturedBody.messages[1].content;
+  const userJson = JSON.parse(userContent.slice(userContent.indexOf('\n') + 1));
+  assert.equal(userJson.totalTransitions, 19);
+  assert.equal(userJson.transitions.length, 12);
 });
 
 test('UI mount integrity: AiDjSetFlowPanel mounted on BatchPage and KeyBpmDetectorPage with isolated CSS and zero forbidden edits', () => {
@@ -405,6 +589,15 @@ test('UI mount integrity: AiDjSetFlowPanel mounted on BatchPage and KeyBpmDetect
   assert.match(panel, /BPM, Camelot key, energy level, energy curve and DAW target/i);
   assert.match(panel, /titles and filenames stay on your device/i);
   assert.doesNotMatch(panel, /Camelot tags only|Only BPM/i);
+  assert.match(panel, /needsRenameCount > 3 \|\| tracks\.length > 3/);
+  assert.match(panel, /Review LoopBatch Pro — \$4\.99 once/);
+  assert.match(panel, /Keep exporting 3 loops at a time for free/);
+  assert.match(panel, /mapping\.csv/);
+  assert.match(panel, /50 loops\/batch/);
+  assert.match(panel, /100% offline Web Audio decoding/);
+  assert.match(panel, /One-time \$4\.99 USD before tax\. No subscription\./);
+  assert.equal(/\$12\b/.test(panel), false, 'never write forbidden $12 price');
   assert.match(css, /\.asf-deck\b/);
+  assert.match(css, /\.asf-pro-bridge\b/);
   assert.equal(/purple|violet|indigo/i.test(css), false, 'avoid generic dark-purple SaaS styling');
 });
