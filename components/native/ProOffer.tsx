@@ -13,6 +13,8 @@ import {
   type ProEntrySource,
 } from '@/lib/pro-funnel'
 import {describeBatchProOffer, type BatchLimitAssessment} from '@/lib/batch-offer'
+import {emitPricingMicroscope, notifyCheckoutIntent} from '@/lib/pricing-microscope'
+import PricingExitSurvey from './PricingExitSurvey'
 import config from '@/lib/site-config.json'
 import './batch-pricing.css'
 
@@ -101,12 +103,28 @@ export function PricingPro({title}: {title: string; body?: string}) {
   const billing = useBilling()
   const owned = billing.grants.includes('pro')
   const signedIn = !!billing.account
+  const viewReportedRef = useRef(false)
   const [funnel] = useState(() => makeProAnchorFunnel({
     surface: 'pricing_pro',
     source: 'pricing_pro',
     allowed,
     emit: (name, props) => track(name, props),
   }))
+
+  useEffect(() => {
+    if (!viewReportedRef.current) {
+      viewReportedRef.current = true
+      emitPricingMicroscope(
+        'pricing_view',
+        {sku: 'pro', surface: 'pricing_pro', source: 'pricing_pro'},
+        {path: '/pricing/'},
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    if (owned) notifyCheckoutIntent()
+  }, [owned])
 
   useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
@@ -151,7 +169,17 @@ export function PricingPro({title}: {title: string; body?: string}) {
         <p className="bp-action-note">Pro is active on your account. 100% browser-local audio.</p>
       </> : <>
         <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="nav" data-product="pro" {...proOfferTags}
-          onClick={e => { if (e.isTrusted && !e.defaultPrevented) funnel.trackOfferOpen() }}>
+          onClick={e => {
+            if (e.isTrusted && !e.defaultPrevented) {
+              funnel.trackOfferOpen()
+              notifyCheckoutIntent()
+              emitPricingMicroscope(
+                'checkout_click',
+                {sku: 'pro', surface: 'pricing_pro', source: 'pricing_pro'},
+                {path: '/pricing/'},
+              )
+            }
+          }}>
           Unlock 50-Loop Pro — $4.99 once
         </a>
         <p className="bp-action-note">
@@ -203,6 +231,7 @@ export function BatchPro({
   const headingRef = useRef<HTMLHeadingElement>(null)
   const visibleCheckRef = useRef<() => boolean>(() => false)
   const focusedSeqRef = useRef(0)
+  const viewReportedRef = useRef(false)
   const initialExplicitSeqRef = useRef(anchorMode === 'explicit' ? anchorSeq : 0)
   const [opening, setOpening] = useState(false)
   const [checkoutError, setCheckoutError] = useState('')
@@ -211,6 +240,16 @@ export function BatchPro({
   useEffect(() => {
     funnel.setSource(entrySource)
   }, [entrySource, funnel])
+
+  useEffect(() => {
+    if (!available || demo || collapsed || viewReportedRef.current) return
+    viewReportedRef.current = true
+    emitPricingMicroscope(
+      'pricing_view',
+      {sku: 'pro', surface: 'batch_pro', source: entrySource},
+      {path: '/batch/'},
+    )
+  }, [available, demo, collapsed, entrySource])
 
   useEffect(() => {
     const el = card.current
@@ -567,6 +606,12 @@ export function BatchPro({
           setOpening(true)
           setCheckoutError('')
           funnel.trackCtaClick(() => visibleCheckRef.current())
+          notifyCheckoutIntent()
+          emitPricingMicroscope(
+            'checkout_click',
+            {sku: 'pro', surface: 'batch_pro', source: entrySource},
+            {path: '/batch/'},
+          )
           const outcome = await checkout('pro', {silentAlert: true})
           if (outcome === 'storage_blocked') {
             reset()
@@ -591,5 +636,6 @@ export function BatchPro({
       </ul>
       {onDismissFree && <button type="button" className="bp-free-link" onClick={onDismissFree}>Keep using 3 loops free</button>}
     </div>
+    <PricingExitSurvey surface="batch_pro" path="/batch/" source="batch_exit_bubble" disabled={!available || demo || collapsed} />
   </aside>
 }

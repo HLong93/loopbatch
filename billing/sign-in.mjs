@@ -533,6 +533,7 @@ ${privacy?`<div class="auth-panel"><div class="accent-rule"></div><h1 id="headin
 const sku=${JSON.stringify(sku)}, el=id=>document.getElementById(id)
 const say=text=>el('msg').textContent=text
 const seenAuthReasons=new Set()
+const seenMicroscopeAuth=new Set()
 const CHECKOUT_ERROR_REASONS=new Set(['already_owned','account_changed','not_ready','invalid_checkout','temporarily_unavailable','invalid_redirect','receipt_unconfirmed'])
 async function call(path,data,headers={}){
   const r=await fetch('/api/pay/'+path,{cache:'no-store',headers:{'Content-Type':'application/json',...headers},method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(25000)})
@@ -561,12 +562,31 @@ function reportAccountEvent(name,reason){
       headers:{'Content-Type':'application/json'},body:JSON.stringify({name,path:'/api/pay/account',props})}).catch(()=>{})
   }catch{ /* Checkout and sign-in must work even when analytics is blocked. */ }
 }
+function reportMicroscope(name,extra={}){
+  // First-party /api/events microscope funnel (HLO-1438): zero PII, DNT/GPC aware,
+  // never aliases event names and never touches /api/_site/events contracts.
+  try{
+    if(!${aggregate} || sku!=='pro' || navigator.globalPrivacyControl || navigator.msDoNotTrack==='1' ||
+       window.doNotTrack==='1' || ['1','yes'].includes(navigator.doNotTrack))return
+    if(name==='auth_wall_hit'){
+      const reason=typeof extra.reason==='string'?extra.reason:''
+      if(reason){
+        if(seenMicroscopeAuth.has(reason))return
+        seenMicroscopeAuth.add(reason)
+      }
+    }
+    const props={sku:'pro',surface:'account_checkout',...extra,...(navigator.webdriver?{probe:1}:{})}
+    void fetch('/api/events',{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({name,path:'/api/pay/account',props})}).catch(()=>{})
+  }catch{ /* Measurement must never interrupt sign-in or Waffo redirect. */ }
+}
 async function start(){
   const p=await call('plan')
   if(!p.account){
     el('heading').textContent=sku?'Sign in to continue':'Sign in with Google'
     say('Loading Google sign-in…')
     reportAccountEvent('auth_required','sign_in_prompt')
+    reportMicroscope('auth_wall_hit',{reason:'sign_in_prompt'})
     const back=el('back')
     if(back)back.onclick=()=>reportAccountEvent('auth_required','sign_in_cancelled')
     const script=document.createElement('script')
@@ -614,10 +634,14 @@ async function start(){
         throw err
       }
       sessionStorage.setItem('loopbatch.waffo.ref.v1',ref)
+      reportMicroscope('waffo_redirect',{provider:'waffo'})
       location.assign(target.href)
     }catch(err){
       const code=typeof err?.code==='string'?err.code:''
-      if(code==='sign_in_required')reportAccountEvent('auth_required','session_expired')
+      if(code==='sign_in_required'){
+        reportAccountEvent('auth_required','session_expired')
+        reportMicroscope('auth_wall_hit',{reason:'session_expired'})
+      }
       else reportAccountEvent('checkout_error',CHECKOUT_ERROR_REASONS.has(code)?code:'network_error')
       say('Could not start checkout. Reload to check your account and purchases.')
     }

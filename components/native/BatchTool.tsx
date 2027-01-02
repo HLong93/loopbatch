@@ -14,6 +14,7 @@ import DecodeFallbackCard from './DecodeFallbackCard'
 import {download,preview,testLoop} from '@/lib/batch'
 import {assessBatchAttempt,describeFreeLimitNotice,type BatchLimitAssessment} from '@/lib/batch-offer'
 import {resolveBatchEntrySource,type ProAnchorMode,type ProEntrySource} from '@/lib/pro-funnel'
+import {emitPricingMicroscope} from '@/lib/pricing-microscope'
 
 type Row={id:string,duration?:number;peakDb?:number;peaks?:number[],demo:boolean, file:File, note:string, value:string, ready?:boolean, confirmed?:boolean, skipped?:boolean}
 const patterns={suffix:'{name}_{bpm}BPM',prefix:'{bpm}BPM_{name}',hyphen:'{name}-{bpm}bpm',bracket:'[{bpm}] {name}'}
@@ -182,6 +183,7 @@ export default function BatchTool(){
   setBusy(false);setMessage('')
  }
  function tryThreeTestLoops(){
+  emitPricingMicroscope('sample_open',{sku:'pro',surface:'batch_sample',source:'direct_batch'},{path:'/batch/'})
   void add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true,true)
  }
  const used=new Set<string>()
