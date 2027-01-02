@@ -783,6 +783,26 @@
       "lastModified": "2027-01-01"
     },
     {
+      "path": "/ableton-find-bpm-of-clip/",
+      "contentKey": "ableton-find-bpm-of-clip",
+      "title": "Ableton Find BPM of Clip: 4 Methods & Cheat Sheet | LoopBatch",
+      "description": "Find the BPM of any Ableton Live audio clip fast. Compare 4 workflows, compute clip BPM from bars or Seg. BPM locally, and batch-tag 50 loops ($4.99 once).",
+      "index": true,
+      "canonical": "/ableton-find-bpm-of-clip/",
+      "navLabel": "Ableton Find BPM of Clip",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "ableton find bpm of clip",
+        "find bpm of audio clip ableton",
+        "how to find bpm of a clip in ableton live",
+        "ableton clip bpm cheat sheet"
+      ],
+      "lastModified": "2027-01-02"
+    },
+    {
       "path": "/vs-mixed-in-key/",
       "contentKey": "vs-mixed-in-key",
       "title": "LoopBatch vs Mixed In Key: Browser Alternative ($4.99 Once)",
@@ -1557,6 +1577,10 @@
         {
           "label": "Ableton Auto-Detect BPM",
           "href": "/guides/ableton-auto-detect-bpm/"
+        },
+        {
+          "label": "Ableton Find BPM of Clip",
+          "href": "/ableton-find-bpm-of-clip/"
         },
         {
           "label": "LoopBatch vs Mixed In Key",

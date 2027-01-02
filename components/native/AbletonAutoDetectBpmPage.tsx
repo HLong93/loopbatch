@@ -131,6 +131,9 @@ export default function AbletonAutoDetectBpmPage({ config, content, route }: Nat
                     <a href="/half-time-double-time-bpm/">Verify half-time and double-time BPM candidates by genre</a>
                   </li>
                   <li>
+                    <a href="/ableton-find-bpm-of-clip/">Compare all 4 ways to find the BPM of a clip in Ableton Live</a>
+                  </li>
+                  <li>
                     <a href="/samples-to-ms/">Convert buffer samples to ms &amp; DAW PDC latency</a>
                   </li>
                 </ul>
