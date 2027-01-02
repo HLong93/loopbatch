@@ -5,6 +5,7 @@ import pricing from '../content/pricing.json' with { type: 'json' }
 import mik from '../content/vs-mixed-in-key.json' with { type: 'json' }
 import beatmakers from '../content/for-beatmakers.json' with { type: 'json' }
 import tunebat from '../content/vs-tunebat.json' with { type: 'json' }
+import tunebatVsMik from '../content/tunebat-vs-mixed-in-key.json' with { type: 'json' }
 import siteConfig from '../lib/site-config.json' with { type: 'json' }
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -14,6 +15,7 @@ test('HLO-1218 site-config routes match content JSON verbatim and stay within SE
     ['/pricing/', pricing],
     ['/vs-mixed-in-key/', mik],
     ['/for-beatmakers/', beatmakers],
+    ['/tunebat-vs-mixed-in-key/', tunebatVsMik],
   ]
   for (const [path, content] of checks) {
     const route = siteConfig.routes.find((r) => r.path === path)
@@ -32,9 +34,11 @@ test('HLO-1218 zero stale-price regressions and hesitant copy removed across all
     JSON.stringify(pricing),
     JSON.stringify(mik),
     JSON.stringify(beatmakers),
+    JSON.stringify(tunebatVsMik),
     read('../components/native/PricingPage.tsx'),
     read('../components/native/ProOffer.tsx'),
     read('../components/native/MixedInKeyComparison.tsx'),
+    read('../components/native/TunebatVsMixedInKeyPage.tsx'),
     read('../components/native/BeatmakersPage.tsx'),
   ]
   for (const text of texts) {
@@ -46,7 +50,7 @@ test('HLO-1218 zero stale-price regressions and hesitant copy removed across all
 })
 
 test('HLO-1218 unique H1s, PricingPro CTA/funnel hooks, and MixedInKey ExampleSheet Camelot rows', () => {
-  const h1s = [pricing.h1, mik.h1, beatmakers.h1, tunebat.h1].map((s) => s.trim().toLowerCase())
+  const h1s = [pricing.h1, mik.h1, beatmakers.h1, tunebat.h1, tunebatVsMik.h1].map((s) => s.trim().toLowerCase())
   assert.equal(new Set(h1s).size, h1s.length, 'H1s must be unique across BOFU pages')
 
   const proOffer = read('../components/native/ProOffer.tsx')
