@@ -50,6 +50,7 @@ export default function MixedInKeyComparison({ config, content, route }: NativeR
             <div className="comparison-faq-cta">
               <a className="ss-primary" href={batch.href}>{batch.label}</a>
               <a className="comparison-price" href="/vs-tunebat/">Compare LoopBatch vs Tunebat</a>
+              <a className="comparison-price" href="/tunebat-vs-mixed-in-key/">Tunebat vs Mixed In Key Guide</a>
             </div>
           </>}
           {table && <div className="workflow-table-wrap"><table className="workflow-table" aria-labelledby={`${id}-title`}>

@@ -1,0 +1,250 @@
+{
+  "title": "Tunebat vs Mixed In Key vs LoopBatch (2027 Honest Guide)",
+  "description": "Comparing Tunebat vs Mixed In Key — or a free browser alternative? Compare BPM/key detection, DJ cues, local privacy & $4.99 once batch ZIP renaming.",
+  "h1": "Tunebat vs. Mixed In Key (and When You Just Need Clean Sample-Pack Filenames)",
+  "heroText": "Tunebat is built for fast song lookups and single-track web analysis. Mixed In Key is built for working DJs managing full sets, energy levels, and cue points. If you’re a producer sitting on a folder of unreleased WAV loops that need verified BPM/Key filenames and a clean ZIP handoff — without installing desktop software or paying a recurring subscription — LoopBatch handles that exact step in your browser.",
+  "ctas": [
+    {
+      "label": "Try free batch rename (up to 3 loops)",
+      "href": "/batch/",
+      "primary": true
+    },
+    {
+      "label": "Check 1 file’s BPM & Key free",
+      "href": "/bpm-key-detector/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "jobs",
+      "title": "Why Producers Compare Tunebat and Mixed In Key — and Still Get Stuck",
+      "body": "Most “Tunebat vs. Mixed In Key” threads in producer and DJ forums mix together three completely different jobs. LoopBatch sits squarely in job #3 — and pairs with free browser calculators for tempo math, sample frames, and filename validation.",
+      "items": [
+        {
+          "title": "1. Looking up a released song’s BPM and key",
+          "body": "Prepping a mashup or cover? Tunebat’s catalog lookup shines here, though unreleased beats, live takes, and private stems aren’t in any Spotify catalog."
+        },
+        {
+          "title": "2. Prepping a 500-track DJ library with cue points & Energy Levels",
+          "body": "Mixed In Key is purpose-built for Rekordbox, Serato, and Traktor desktop libraries, but installing a paid desktop suite (with no free trial) is heavy if you just need to label 20 drum and synth loops for a collaborator."
+        },
+        {
+          "title": "3. Shipping a clean, consistently named sample pack or stem folder",
+          "body": "Knowing a loop is “probably 64 or 128 BPM” doesn’t rename the files, fix half-time guesses, prevent filename collisions on macOS/Windows, or give your collaborator a CSV log matching old names to new names."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Tunebat vs. Mixed In Key vs. LoopBatch: Honest Breakdown",
+      "body": "Documented capabilities and public pricing as of January 2027 across [Tunebat Analyzer](https://tunebat.com/Analyzer), [Mixed In Key](https://mixedinkey.com/shop/), and LoopBatch. Verify current vendor plans directly before purchasing.",
+      "table": {
+        "columns": ["Criteria", "Tunebat", "Mixed In Key", "LoopBatch"],
+        "rows": [
+          {
+            "cells": [
+              "Best built for",
+              "Looking up released songs & analyzing individual tracks in a browser",
+              "Pro DJ library prep (Camelot keys, Energy Levels, cue points, DAW/DJ tag sync)",
+              "Producers batch-checking, fixing half/double-time, and exporting cleanly renamed sample packs"
+            ]
+          },
+          {
+            "cells": [
+              "Platform",
+              "Web app",
+              "Paid desktop app (macOS / Windows)",
+              "Browser-native web app (zero install, zero account for free tier)"
+            ]
+          },
+          {
+            "cells": [
+              "Audio privacy / upload",
+              "Free Standard analyzer runs locally in browser; Pro High Accuracy mode sends audio to Tunebat servers (stated deleted after processing)",
+              "Desktop app; FAQ notes internet connection required for analysis/tag workflows (see vendor privacy policy for server-processed features)",
+              "100% browser-local Web Audio. Audio bytes, filenames, and BPMs stay on your device — nothing uploads"
+            ]
+          },
+          {
+            "cells": [
+              "Batch sample-pack ZIP + CSV export",
+              "Focused on analysis results, not collision-safe ZIP renaming + mapping.csv handoff",
+              "Writes ID3/metadata tags directly to library files; not designed as a lightweight browser ZIP packager",
+              "Core workflow: preview {name}_{bpm}BPM_{camelot}_{key}, catch duplicates, export byte-identical WAV/MP3/M4A copies in one ZIP + mapping.csv"
+            ]
+          },
+          {
+            "cells": [
+              "Half-time / double-time fix before export",
+              "Displays detected BPM; manual note-taking for renaming",
+              "Desktop library editing inside app",
+              "One-click /2 and ×2 override + editable Key/Camelot (or omit key on drums) before downloading"
+            ]
+          },
+          {
+            "cells": [
+              "Pricing & trial (Jan 2027)",
+              "Free catalog + free Standard analyzer; Analyzer Pro $7.99/mo or $35.88/yr (full suite $19.99/mo)",
+              "One-time paid desktop license (Standard / Pro); no free trial (30-day refund guarantee; check Mixed In Key’s live store for current US pricing)",
+              "Free: all calculators + single-file BPM/Key detector + batch rename up to 3 loops/batch (≤8 MB / ≤30 s each). Pro: $4.99 once (up to 50 loops/batch, ≤64 MB total, Key/Camelot tags + mapping.csv, no subscription)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "handoff",
+      "title": "What a 90-Second LoopBatch Handoff Looks Like",
+      "body": "Suppose you just bounced 18 short synth and drum loops (Break_Dry.wav, Break_Room.wav, Chord_A.wav...) for a co-producer. Already named a huge folder of stems and just want a quick sanity check? Paste up to 500 filenames into the free [Sample Pack Validator](/sample-pack-validator/) to flag missing BPM tags or case-insensitive duplicates without opening audio.",
+      "steps": [
+        {
+          "title": "Drop your loops straight into Batch Rename",
+          "body": "Open [Batch Rename](/batch/) in your browser tab. Everything decodes locally — nothing leaves your laptop."
+        },
+        {
+          "title": "Catch half-time estimates by ear before exporting",
+          "body": "Automatic BPM detectors on any platform are estimates; a 128 BPM halftime groove often reads as 64. Click ×2 to lock it to 128, and on Pro, edit or clear the key tag on drum hits so you never label a snare loop F#m."
+        },
+        {
+          "title": "Preview collision-safe names and download one ZIP",
+          "body": "Your audio stays byte-identical (LoopBatch never re-encodes or alters your WAV/MP3 data). Pro ($4.99 once) exports with your chosen template — like Chord_A_128BPM_11A_F#m.wav — plus a mapping.csv linking every original filename to its exported name, BPM, Key, and Camelot code."
+        }
+      ]
+    },
+    {
+      "id": "which-to-pick",
+      "title": "Which One Should You Actually Pick?",
+      "body": "All three tools solve real audio problems. Match the tool to what you are shipping today rather than paying for desktop DJ features or subscriptions you won’t open.",
+      "items": [
+        {
+          "title": "Pick Tunebat if…",
+          "body": "You mostly want to look up already-released tracks by artist/title, check Spotify-derived metrics (energy, danceability, loudness), or analyze full-length tracks on the web."
+        },
+        {
+          "title": "Pick Mixed In Key if…",
+          "body": "You DJ live and need automatic cue points, Energy Levels, Rekordbox/Serato/Traktor library integration, and a dedicated desktop workflow for hundreds or thousands of full-length songs."
+        },
+        {
+          "title": "Pick LoopBatch if…",
+          "body": "You’re a beatmaker, sound designer, or sample-pack creator who wants zero-upload browser BPM & Key detection plus fast, consistent ZIP + CSV pack delivery.\nYou only need to label short loops (free up to 3 loops/batch, or $4.99 once for up to 50 loops/batch) and don’t want a monthly subscription or heavy desktop installer.\nYou also want instant producer utilities in the same tab — like the [Tempo Change Calculator](/tempo-change-calculator/), [Loop Length Calculator](/loop-length-calculator/), and [BPM to Milliseconds](/bpm-to-ms/) tool."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently Asked Questions",
+      "body": "Disclosure: We publish LoopBatch. This independent comparison reflects publicly documented features of Tunebat and Mixed In Key as of January 2027. All product names and trademarks belong to their respective owners; LoopBatch is not affiliated with, sponsored by, or endorsed by Tunebat or Mixed In Key."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is there a truly free Mixed In Key alternative in the browser?",
+      "answer": "For single-loop BPM, musical key, and Camelot detection — yes. LoopBatch’s BPM & Key Detector is free with no account required, and /batch/ lets you rename up to 3 short loops per batch by BPM locally. For full DJ cue-point generation and Rekordbox/Serato library management, Mixed In Key remains the dedicated desktop tool."
+    },
+    {
+      "question": "Does LoopBatch upload my unreleased stems to a server?",
+      "answer": "No. Audio decoding, tempo/key estimation, and ZIP packaging run locally in your browser. Your exported ZIP contains byte-identical copies of your original audio files under the new filenames."
+    },
+    {
+      "question": "Are browser BPM and key estimates 100% infallible?",
+      "answer": "No analyzer — browser or desktop — gets every syncopated beat or modal progression right automatically. That’s why LoopBatch treats every readout as an editable estimate and gives you one-click half/double-time controls and manual key edits before you download."
+    },
+    {
+      "question": "What are the exact limits of Free vs. LoopBatch Pro?",
+      "answer": "Free ($0) includes all core calculators, the single-file BPM + Key + Camelot detector, and batch renaming of up to 3 short loops per batch (WAV/MP3/M4A, up to 8 MB and 30 seconds per clip, BPM-only filename). LoopBatch Pro ($4.99 once) unlocks up to 50 loops per batch (up to 64 MB total), editable BPM + Key/Camelot tags per file, custom filename templates ({name}_{bpm}BPM_{camelot}_{key}), collision-safe ZIP export, and a mapping.csv manifest with no recurring fee."
+    },
+    {
+      "question": "Why does my DAW or file browser still show the old track name after renaming?",
+      "answer": "LoopBatch renames the file itself and leaves your audio bytes and embedded metadata (like ID3 Title tags) untouched. If a media player displays an old title column instead of the filename, check Finder/Explorer’s Name column or clear embedded Title tags in your DAW."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/#article",
+        "headline": "Tunebat vs. Mixed In Key (and When You Just Need Clean Sample-Pack Filenames)",
+        "description": "Comparing Tunebat vs Mixed In Key — or a free browser alternative? Compare BPM/key detection, DJ cues, local privacy & $4.99 once batch ZIP renaming.",
+        "url": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/",
+        "mainEntityOfPage": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/",
+        "datePublished": "2027-01-02",
+        "dateModified": "2027-01-02",
+        "author": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "LoopBatch",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tunebat vs Mixed In Key",
+            "item": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there a truly free Mixed In Key alternative in the browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For single-loop BPM, musical key, and Camelot detection — yes. LoopBatch’s BPM & Key Detector is free with no account required, and /batch/ lets you rename up to 3 short loops per batch by BPM locally. For full DJ cue-point generation and Rekordbox/Serato library management, Mixed In Key remains the dedicated desktop tool."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does LoopBatch upload my unreleased stems to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Audio decoding, tempo/key estimation, and ZIP packaging run locally in your browser. Your exported ZIP contains byte-identical copies of your original audio files under the new filenames."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are browser BPM and key estimates 100% infallible?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No analyzer — browser or desktop — gets every syncopated beat or modal progression right automatically. That’s why LoopBatch treats every readout as an editable estimate and gives you one-click half/double-time controls and manual key edits before you download."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the exact limits of Free vs. LoopBatch Pro?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Free ($0) includes all core calculators, the single-file BPM + Key + Camelot detector, and batch renaming of up to 3 short loops per batch (WAV/MP3/M4A, up to 8 MB and 30 seconds per clip, BPM-only filename). LoopBatch Pro ($4.99 once) unlocks up to 50 loops per batch (up to 64 MB total), editable BPM + Key/Camelot tags per file, custom filename templates ({name}_{bpm}BPM_{camelot}_{key}), collision-safe ZIP export, and a mapping.csv manifest with no recurring fee."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does my DAW or file browser still show the old track name after renaming?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "LoopBatch renames the file itself and leaves your audio bytes and embedded metadata (like ID3 Title tags) untouched. If a media player displays an old title column instead of the filename, check Finder/Explorer’s Name column or clear embedded Title tags in your DAW."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
