@@ -8,6 +8,12 @@ import siteConfig from '../lib/site-config.json' with { type: 'json' }
 const ORIGIN = 'https://audiobpmcalculator.com'
 const FEED_PATH = join('public', 'pinterest', 'feed.xml')
 const EXPECTED_PINS = [
+  { file: 'lb-06-loopbatch-pro-499-onetime-comparison.png', route: '/pricing/' },
+  { file: 'lb-05-zero-upload-browser-audio-privacy.png', route: '/privacy/' },
+  { file: 'lb-04-offline-batch-50-loops-checklist.png', route: '/batch/' },
+  { file: 'lb-03-dj-120-to-126-bpm-transition-guide.png', route: '/pitch-shift-bpm-calculator/' },
+  { file: 'lb-02-441khz-vs-48khz-sample-frames.png', route: '/loop-length-samples-calculator/' },
+  { file: 'lb-01-bpm-to-ms-delay-reverb-chart.png', route: '/bpm-delay-chart/' },
   { file: 'half-time-double-time-bpm-chart.png', route: '/half-time-double-time/' },
   { file: '44100-vs-48000-sample-frames-cheat-sheet.png', route: '/loop-length-samples-calculator/' },
   { file: 'pitch-shift-semitones-bpm-table.png', route: '/pitch-shift-bpm-calculator/' },
@@ -91,7 +97,7 @@ test('Pinterest RSS 2.0 feed is well-formed, matches exact PNG byte sizes, and o
   assert(!Number.isNaN(Date.parse(lastBuildDate)), 'valid RFC-822 lastBuildDate')
   assert.equal(items.length, EXPECTED_PINS.length)
 
-  const indexedRoutes = new Set(siteConfig.routes.filter((r) => r.index !== false).map((r) => r.path))
+  const publicRoutes = new Set(siteConfig.routes.filter((r) => r.publicExposure !== false).map((r) => r.path))
   const seenGuids = new Set()
   const seenImages = new Set()
 
@@ -105,7 +111,7 @@ test('Pinterest RSS 2.0 feed is well-formed, matches exact PNG byte sizes, and o
 
     const linkUrl = new URL(item.link)
     assert.equal(linkUrl.origin, ORIGIN)
-    assert(indexedRoutes.has(linkUrl.pathname), `unindexed target route: ${linkUrl.pathname}`)
+    assert(publicRoutes.has(linkUrl.pathname), `unregistered or non-public target route: ${linkUrl.pathname}`)
 
     assert(item.enclosure && item.mediaContent, 'item must have both enclosure and media:content')
     assert.equal(item.enclosure.type, 'image/png')
