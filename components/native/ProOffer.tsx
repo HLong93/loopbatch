@@ -119,11 +119,11 @@ export function PricingPro({title}: {title: string; body?: string}) {
   return <article className="bp-bay bp-bay-pro" {...proOfferTags}>
     <div className="bp-bay-head">
       <h3>{title}</h3>
-      <span className="bp-bay-tag">Full pack export</span>
+      <span className="bp-bay-tag">Sample pack export</span>
     </div>
     <div className="bp-price-row">
       <span className="bp-price-num">$4.99</span>
-      <span className="bp-price-terms">paid once in USD, no subscription</span>
+      <span className="bp-price-terms">paid once in USD · no subscription</span>
     </div>
     <div className="bp-bay-meter">
       <div className="bp-bay-meter-head">
@@ -138,10 +138,10 @@ export function PricingPro({title}: {title: string; body?: string}) {
       <span className="bp-specimen-meta">Includes <code>mapping.csv</code> with Original, Exported, BPM, Key, Camelot</span>
     </div>
     <ul className="bp-features">
-      <li><CheckIcon /><span>Tag up to <strong>50 loops per batch</strong> (up to 64 MB total)</span></li>
-      <li><CheckIcon /><span>Auto-detected, editable <strong>Key &amp; Camelot</strong> tags for every loop</span></li>
-      <li><CheckIcon /><span>Custom templates like <code>{'{name}_{bpm}BPM_{camelot}_{key}'}</code></span></li>
-      <li><CheckIcon /><span>Byte-identical ZIP copies plus a ready-to-import <strong>CSV manifest</strong></span></li>
+      <li><CheckIcon /><span>Batch up to <strong>50 loops per ZIP</strong> (up to 64 MB total, 8 MB / 30s per loop)</span></li>
+      <li><CheckIcon /><span>Auto-detected, editable <strong>Key &amp; Camelot</strong> tags on every loop</span></li>
+      <li><CheckIcon /><span>Custom filename templates like <code>{'{name}_{bpm}BPM_{camelot}_{key}'}</code></span></li>
+      <li><CheckIcon /><span>Byte-identical audio copies plus a spreadsheet-ready <code>mapping.csv</code></span></li>
     </ul>
     <div className="bp-bay-action">
       {owned ? <>
@@ -152,12 +152,12 @@ export function PricingPro({title}: {title: string; body?: string}) {
       </> : <>
         <a href="/batch/#pro" className="ss-primary bp-cta" data-pro-action="nav" data-product="pro" {...proOfferTags}
           onClick={e => { if (e.isTrusted && !e.defaultPrevented) funnel.trackOfferOpen() }}>
-          Review Pro — $4.99 once
+          Unlock 50-Loop Pro — $4.99 once
         </a>
         <p className="bp-action-note">
           {signedIn
-            ? '100% browser-local audio. Next: review Pro in Batch Rename.'
-            : '100% browser-local audio. Next: review Pro in Batch Rename, then sign in with Google to pay via Waffo or restore.'}
+            ? 'Opens the Pro panel in Batch Rename so you can check out once via Waffo. Zero audio uploads.'
+            : 'Opens the Pro panel in Batch Rename. Sign in with Google to pay once via Waffo or restore a past purchase. Zero audio uploads.'}
         </p>
       </>}
     </div>

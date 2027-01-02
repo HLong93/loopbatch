@@ -1,8 +1,8 @@
 {
-  "title": "LoopBatch Pro Pricing | Free vs Pro",
-  "description": "Compare free batch renaming for three loops with LoopBatch Pro for up to 50 loops per batch. Pay $4.99 once.",
-  "h1": "LoopBatch Pro Pricing",
-  "heroText": "Rename up to 3 loops by BPM for free, or unlock 50-loop batches with Key, Camelot tags, and a CSV manifest for $4.99 once.",
+  "title": "LoopBatch Pricing: 3 Loops Free vs 50-Loop Pro ($4.99 Once)",
+  "description": "Rename 3 WAV, MP3, or M4A loops free locally, or pay $4.99 once for 50-loop Pro batches with Key, Camelot tags, ZIP copies, and mapping.csv. No subscription.",
+  "h1": "Batch-tag 50-loop packs for $4.99 once",
+  "heroText": "Keep using the tempo calculators and 3-loop BPM batches free forever. Pay $4.99 once when you need 50-loop batches, editable Key and Camelot tags, and a mapping.csv manifest—all processed on your device.",
   "ctas": [
     {
       "label": "Try free batch rename",
@@ -13,23 +13,23 @@
   "sections": [
     {
       "id": "plans",
-      "title": "Choose your plan",
-      "body": "[Detect BPM and key for one loop](/bpm-key-detector/) for free. Unlock Pro in the batch tool.",
+      "title": "Start free, upgrade only when a pack gets big",
+      "body": "Only checking one loop? Get BPM, Key, and Camelot free in the [BPM & Key Detector](/bpm-key-detector/)—no account needed.",
       "items": [
         {
-          "title": "Free for up to 3 loops",
+          "title": "Free · Up to 3 loops",
           "body": "$0\nRename up to 3 loops by BPM only. Halve, double or edit each tempo on your device and download confirmed copies in one ZIP."
         },
         {
-          "title": "Pro for sample packs",
+          "title": "Pro · Up to 50 loops",
           "body": "$4.99 once\nTag up to 50 loops with BPM and key. Download a ZIP and CSV."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "Compare pack features",
-      "body": "After payment, return to the same browser to use Pro. Keep your receipt for support.",
+      "title": "See what lands inside your ZIP",
+      "body": "Both tiers export byte-identical renamed copies and never overwrite your source files. Pro stays tied to your Google sign-in so you can restore it anytime.",
       "table": {
         "caption": "What each plan includes",
         "columns": [
@@ -99,31 +99,31 @@
     },
     {
       "id": "faq",
-      "title": "Billing and access",
-      "body": "For questions about naming a pack, [contact the owner](/contact/)."
+      "title": "Pricing, limits, and billing FAQ",
+      "body": "Questions about a pack limit or receipt? [Contact LoopBatch](/contact/)."
     }
   ],
   "faq": [
     {
-      "question": "Do I need an account?",
-      "answer": "No account is needed for the free tools. Sign in with Google to buy or restore Pro."
+      "question": "Is $4.99 per sample pack, or a one-time unlock?",
+      "answer": "You pay $4.99 USD once and keep Pro permanently. There is no subscription, no credit pack, and no per-batch fee—each ZIP export simply holds up to 50 loops (64 MB total)."
     },
     {
-      "question": "Can I check a second file?",
-      "answer": "Yes. Use the calculator again or batch rename up to 3 files together."
+      "question": "What if my sample folder has more than 50 loops?",
+      "answer": "Split large folders into batches of up to 50 loops (64 MB total; each WAV, MP3, or M4A up to 8 MB and 30 seconds) and run as many batches as you need. You can map out split groups first with the [Audio Batch Size Planner](/audio-batch-splitter/)."
     },
     {
-      "question": "Is Pro a subscription?",
-      "answer": "No. The price is $4.99 once in US dollars. There’s no renewal or subscription to cancel."
+      "question": "How do checkout and restoring Pro work?",
+      "answer": "Open the Pro panel in [Batch Rename](/batch/#pro), choose “Continue with Pro,” and sign in with Google to pay once via Waffo. On another browser or computer, sign in with that same Google account to restore Pro."
     },
     {
-      "question": "Can I pay now?",
-      "answer": "Choose “Continue with Pro” in the batch tool, then sign in with Google to pay through Waffo. If you’ve already paid, sign in to restore your purchase."
+      "question": "Do I need an account for free tools, and what is your refund policy?",
+      "answer": "No account is needed for free single-loop tools or 3-loop batches, and audio never leaves your device. For unused Pro purchases within 14 days—or if a technical fault keeps a paid feature from working—review our [Refund Policy](/refund/) or reach out via [Contact](/contact/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "LoopBatch Pro Pricing"
+    "name": "LoopBatch Pricing: 3 Loops Free vs 50-Loop Pro ($4.99 Once)"
   }
 }

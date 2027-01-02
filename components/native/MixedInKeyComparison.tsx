@@ -7,7 +7,7 @@ import './comparison.css'
 // An illustrative handoff, not a claim about detection accuracy.
 function ExampleSheet() {
   return <figure className="example-sheet">
-    <figcaption>LoopBatch <span>Example tempo sheet</span></figcaption>
+    <figcaption>LoopBatch Pro <span>Example ZIP + CSV output</span></figcaption>
     <div className="example-sheet-wave">
       <svg viewBox="0 0 320 52" aria-hidden="true">
         {[46,32,18,12,8,5,4,3,21,11,7,4,9,5,3,2,38,26,12,7,17,8,5,3,25,15,7,5,4,3,5,4,48,28,19,12,7,5,4,3,20,14,8,4,12,6,4,3,41,27,15,8,16,9,7,4,28,12,7,6,4,3,2,3].map((height, i) =>
@@ -15,11 +15,11 @@ function ExampleSheet() {
       </svg>
     </div>
     <table>
-      <thead><tr><th scope="col">Renamed copy</th><th scope="col">BPM</th><th scope="col">Half</th></tr></thead>
+      <thead><tr><th scope="col">Renamed copy</th><th scope="col">BPM</th><th scope="col">Key / Camelot</th></tr></thead>
       <tbody>
-        <tr><td>Kick_120BPM.wav</td><td>120</td><td>60</td></tr>
-        <tr><td>Break_127BPM.wav</td><td>127</td><td>63.5</td></tr>
-        <tr><td>Hats_140BPM.wav</td><td>140</td><td>70</td></tr>
+        <tr><td>Break_120BPM_8A_Am.wav</td><td>120</td><td>8A · Am</td></tr>
+        <tr><td>Keys_07_92BPM_4A_Fm.wav</td><td>92</td><td>4A · Fm</td></tr>
+        <tr><td>Bass_14_124BPM_11A_F#m.wav</td><td>124</td><td>11A · F#m</td></tr>
       </tbody>
     </table>
   </figure>

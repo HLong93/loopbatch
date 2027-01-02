@@ -41,7 +41,7 @@ export default function BeatmakersPage({ config, content, route }: NativeRoutePr
             <a href={batch.href} className="ss-primary" data-shipsite-cta="">{batch.label}</a>
             <a href={pricing.href} className="ss-secondary">{pricing.label}</a>
           </div>
-          <small>Free: BPM + ZIP. Check Batch Rename for Pro availability.</small>
+          <small>Free: up to 3 loops/batch (BPM + ZIP). Pro: $4.99 once for 50 loops, Key/Camelot &amp; CSV.</small>
         </div>
         <PackExample />
       </div>

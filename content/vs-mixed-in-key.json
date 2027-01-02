@@ -1,41 +1,41 @@
 {
-  "title": "LoopBatch vs Mixed In Key: Loop Renaming or DJ Prep?",
-  "description": "Compare local batch BPM renaming in your browser with desktop DJ prep, energy levels and cue points. Try 3 loops free or use Pro for up to 50 per batch.",
-  "h1": "LoopBatch vs Mixed In Key",
-  "heroText": "Need a folder of loops labeled by BPM? LoopBatch renames copies in your browser, with no install or audio upload. Preparing a DJ set? Mixed In Key helps you plan transitions with energy levels and cue points.",
+  "title": "LoopBatch vs Mixed In Key: Browser Alternative ($4.99 Once)",
+  "description": "Keep Mixed In Key for DJ sets, energy levels & cue points—or use LoopBatch locally to tag 3 loops free, or 50 with BPM, Key, Camelot & CSV ($4.99 once).",
+  "h1": "LoopBatch vs Mixed In Key: Browser Loop Packs vs. DJ Sets",
+  "heroText": "Prepping full DJ tracks with energy levels and automatic cue points? Mixed In Key is built for that desktop workflow. Labeling a folder of short WAV, MP3, or M4A loops with BPM, Key, and Camelot tags? LoopBatch runs locally in your browser—free for 3 loops per batch, or $4.99 once for 50-loop ZIP + CSV exports.",
   "ctas": [
     {"label": "Rename 3 loops free", "href": "/batch/", "primary": true},
-    {"label": "Pro: $4.99 once for up to 50 loops per batch", "href": "/pricing/"}
+    {"label": "See Pro ($4.99 once · 50 loops)", "href": "/pricing/"}
   ],
   "sections": [
     {
       "id": "comparison",
-      "title": "What do you want to take away?",
-      "body": "A producer handing off samples needs filenames that make sense outside the session. A DJ needs to find the right track and know where to bring it in.",
+      "title": "Side-by-side: browser loop packs vs. desktop DJ prep",
+      "body": "Both tools read tempo and musical key, but they produce different outputs. Compare the documented workflows below before installing desktop software or paying for DJ features you don’t use.",
       "table": {
         "columns": ["Workflow", "LoopBatch", "Mixed In Key"],
         "rows": [
-          {"cells": ["Starting point", "Short WAV, MP3 or M4A loops in a browser tab.", "Tracks in a DJ library on Mac or Windows."]},
-          {"cells": ["Tempo and key", "Review the BPM, halve or double it, or type a correction. Pro adds editable key and Camelot fields to batches.", "Analyze track BPM and key to find harmonically compatible mixes."]},
-          {"cells": ["Set preparation", "Print a tempo sheet. LoopBatch doesn’t score energy or set DJ cues.", "Sort by Energy Level and use automatic cue points in supported DJ workflows."]},
-          {"cells": ["Output", "Download confirmed copies in a ZIP. Pro adds a CSV mapping original names to exports.", "Use track metadata and cue points in compatible DJ software. Check support for your setup."]},
-          {"cells": ["Cost", "Free for 3 loops per batch. Pro is $4.99 once for up to 50 per batch.", "Paid desktop software. Check the current edition and price in the [Mixed In Key shop](https://mixedinkey.com/shop/)."]}
+          {"cells": ["Best fit", "Short WAV, MP3, or M4A loops (up to 30s and 8 MB each) in a browser tab—no install, no audio upload.", "Full-length tracks inside a Mac or Windows DJ library."]},
+          {"cells": ["BPM, Key & Camelot", "Verify BPM with ½× / 2× or manual edits. Free single-loop [BPM & Key Detector](/bpm-key-detector/); Pro adds editable Key & Camelot tokens to every batch file.", "Analyzes full-track BPM and Camelot key for harmonic DJ mixing."]},
+          {"cells": ["DJ set prep", "Prints a reference tempo sheet. Does not score Energy Levels, build playlists, or write DJ cue points.", "Scores Energy Levels and generates automatic cue points for supported DJ software."]},
+          {"cells": ["Export & handoff", "Downloads byte-identical renamed copies in a collision-safe ZIP. Pro adds custom filename templates and mapping.csv.", "Writes track metadata and cue points for compatible DJ apps (check your DJ software support)."]},
+          {"cells": ["Price", "Free for single-loop BPM/Key checks and 3 loops/batch (BPM only). Pro is $4.99 once (no subscription) for up to 50 loops and 64 MB per batch.", "Paid desktop license. Check current editions and pricing in the [Mixed In Key shop](https://mixedinkey.com/shop/)."]}
         ]
       }
     },
     {
       "id": "listen",
-      "title": "One break, two possible tempos",
-      "body": "A drum break lasts 8 seconds. Count four bars of 4/4 and you get 120 BPM. Hear the same phrase as two bars and you get 60 BPM. Before you rename the file, loop it against the click in your session. Use the pulse that puts the next downbeat where you expect it.",
+      "title": "When to pick LoopBatch—and when to buy Mixed In Key",
+      "body": "Automated detectors often read an 8-second break at half-time (60 BPM) or double-time (120 BPM). LoopBatch is built around fast human checks and clean file delivery; Mixed In Key is built for full-track DJ libraries.",
       "items": [
-        {"title": "For a sample pack", "body": "Open [Batch Rename](/batch/) and choose “Try 3 test loops” or add your own. Review the estimates, pick a naming pattern and confirm the files you want in the ZIP. Use your browser’s Print command to keep a PDF of the current list."},
-        {"title": "For a DJ set", "body": "Two tracks at 120 BPM can feel very different on the floor. Read how Mixed In Key uses [Energy Levels](https://mixedinkey.com/harmonic-mixing-guide/sorting-playlists-by-energy-level/) to order tracks and [cue points](https://mixedinkey.com/harmonic-mixing-guide/beat-jumping-with-cue-points-dj-mixing-tutorial/) to mark places to start a mix."}
+        {"title": "Pick LoopBatch when you deliver sample packs", "body": "Open [Batch Rename](/batch/) in your browser—no desktop install, no audio uploads. Audition loops against the pulse, flip ½× or 2× on half-time trap or drum breaks, add editable Key and Camelot tags in Pro ($4.99 once), and export a collision-safe ZIP plus mapping.csv for FL Studio, Ableton, or collaborators."},
+        {"title": "Buy Mixed In Key when you prep full DJ sets", "body": "Working with 4-to-7-minute club tracks instead of ≤30s loops? Mixed In Key gives you desktop library analysis plus [Energy Levels](https://mixedinkey.com/harmonic-mixing-guide/sorting-playlists-by-energy-level/) to pace a room and automatic [cue points](https://mixedinkey.com/harmonic-mixing-guide/beat-jumping-with-cue-points-dj-mixing-tutorial/) for supported DJ setups."}
       ]
     },
     {
       "id": "faq",
       "title": "Before you choose",
-      "body": "We make LoopBatch. This comparison covers documented workflows, not a head-to-head accuracy test. Mixed In Key is named for identification only. LoopBatch is not affiliated with or endorsed by Mixed In Key."
+      "body": "Disclosure: We build LoopBatch. This comparison covers documented workflows—not a head-to-head detection accuracy test. Mixed In Key is named for identification only; LoopBatch is independent and not affiliated with or endorsed by Mixed In Key."
     }
   ],
   "faq": [
@@ -50,7 +50,7 @@
     "@context": "https://schema.org",
     "@type": "Article",
     "url": "https://audiobpmcalculator.com/vs-mixed-in-key/",
-    "dateModified": "2026-12-30",
+    "dateModified": "2027-01-02",
     "publisher": {"@type": "Organization", "name": "LoopBatch"}
   }
 }
