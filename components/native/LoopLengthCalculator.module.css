@@ -669,6 +669,82 @@
   text-underline-offset: 3px;
 }
 
+.workedStrip {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #0a0d14;
+  border: 1px solid #242b3a;
+  border-left: 3px solid var(--amber);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.workedStrip strong {
+  color: var(--amber);
+}
+
+.batchPainHook {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 11px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #161a24 0%, #0f121a 100%);
+  border: 1px solid rgba(255, 90, 31, 0.38);
+}
+
+.batchPainHook::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 4%, #ff5a1f 32%, #fbbf24 52%, #ff5a1f 74%, transparent 96%);
+}
+
+.batchPainHook h2 {
+  margin: 0;
+  font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.batchPainLead {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.batchPainList {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 7px;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  color: #cbd5e1;
+}
+
+.batchPainList strong {
+  color: #f3f4f6;
+}
+
+.batchPainList code {
+  font: 600 0.8rem var(--pm);
+  color: var(--amber);
+}
+
+.batchPainActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-top: 2px;
+}
+
 /* Song Length Calculator first-screen module */
 .songModule {
   display: grid;

@@ -19,6 +19,11 @@ export default function HomePage({content,route,config}:NativeRouteProps){
   <main id="main">
    <HeroTool id="tool" title={content.h1} intro={content.heroText?<Copy text={content.heroText}/>:undefined}>
     <Analyzer choose={primaryCta?.label}/>
+    <p style={{margin:'10px auto 0',maxWidth:'64ch',textAlign:'center',fontSize:'0.88rem',lineHeight:1.45,color:'#cbd5e1'}}>
+     Checking a full-length MP3 track? Open the dedicated{' '}
+     <a href="/mp3-bpm-calculator/" style={{color:'var(--accent-ink)',fontWeight:650,textUnderlineOffset:'3px'}}>MP3 BPM Calculator</a>{' '}
+     for VBR decoding and half/double-time checks.
+    </p>
     <nav aria-label="Related tempo tools" className="ss-quick-links">
      <a href="/mp3-bpm-calculator/">MP3 BPM calculator</a>
      <a href="/batch-bpm-analyzer-offline/">Offline DJ batch BPM</a>

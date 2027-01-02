@@ -455,8 +455,8 @@
     {
       "path": "/loop-length-calculator/",
       "contentKey": "loop-length-calculator",
-      "title": "Bars to Seconds Calculator by BPM | LoopBatch",
-      "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
+      "title": "Loop Length & Song Time Calculator by BPM | LoopBatch",
+      "description": "Measure loop length in seconds or calculate full song time (m:ss) from bars and BPM in 4/4, 3/4, or 6/8. Recover BPM from trimmed clips free in your browser.",
       "index": true,
       "canonical": "/loop-length-calculator/",
       "navLabel": "Loop Length Calculator",
@@ -465,9 +465,10 @@
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
-        "Bars to Seconds Calculator",
+        "measure loop online",
+        "song length calculator",
         "Loop Length Calculator",
-        "Song Length Calculator"
+        "Bars to Seconds Calculator"
       ],
       "lastModified": "2027-01-02"
     },
@@ -577,8 +578,8 @@
     {
       "path": "/tempo-change-calculator/",
       "contentKey": "tempo-change-calculator",
-      "title": "Tempo Change Calculator: BPM to Speed % & Duration",
-      "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
+      "title": "Tempo Calculator: BPM to Speed %, Length & Pitch | LoopBatch",
+      "description": "Convert original and target BPM into exact playback rate, speed %, new duration, and varispeed semitones. Plan DAW stretches or DJ pitch shifts free locally.",
       "index": true,
       "canonical": "/tempo-change-calculator/",
       "navLabel": "Tempo Change Calculator",
@@ -587,9 +588,10 @@
       "indexPolicy": "index",
       "publicExposure": true,
       "keywords": [
+        "tempo calculator",
         "Tempo Change Calculator"
       ],
-      "lastModified": "2026-12-30"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/samples-to-ms/",
@@ -734,8 +736,8 @@
     {
       "path": "/mp3-bpm-calculator/",
       "contentKey": "mp3-bpm-calculator",
-      "title": "MP3 BPM Calculator: Free Local Tempo Finder | LoopBatch",
-      "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
+      "title": "MP3 BPM Calculator: Find Song Tempo Locally | LoopBatch",
+      "description": "Drop an MP3, WAV, or M4A to detect BPM locally in your browser with zero uploads. Check half/double-time free, or batch-tag 50 loops ($4.99 once).",
       "index": true,
       "canonical": "/mp3-bpm-calculator/",
       "navLabel": "MP3 BPM Calculator",

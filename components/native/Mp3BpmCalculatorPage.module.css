@@ -14,6 +14,76 @@
   font-size: 0.88rem;
 }
 
+.workedStrip {
+  margin: 10px auto 0;
+  max-width: 66ch;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: #0a0d14;
+  border: 1px solid #242b3a;
+  border-left: 3px solid var(--amber);
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #cbd5e1;
+  text-align: left;
+}
+
+.compareTableWrap {
+  overflow-x: auto;
+  border: 1px solid #242a38;
+  border-radius: 10px;
+  background: #090c12;
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #1d2331;
+}
+
+.compareTable thead th {
+  background: #06080d;
+  color: #e5e7eb;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.compareTable thead th:last-child {
+  color: #fbbf24;
+}
+
+.compareTable tbody tr:last-child th,
+.compareTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compareTable tbody th {
+  color: #f3f4f6;
+  font-weight: 650;
+}
+
+.compareTable tbody td {
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.compareTable tbody td strong {
+  color: #ffffff;
+}
+
+.compareTable tbody td code {
+  font: 600 0.78rem var(--pm);
+  color: #fbbf24;
+}
+
 .quickNav a {
   color: var(--accent-ink);
   font-weight: 650;
@@ -273,6 +343,50 @@
   .proActions :global(.ss-primary),
   .secondaryBtn {
     width: 100%;
+  }
+
+  .compareTable thead {
+    display: none;
+  }
+
+  .compareTable,
+  .compareTable tbody,
+  .compareTable tr,
+  .compareTable th,
+  .compareTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .compareTable tbody tr {
+    padding: 10px 12px;
+    border-bottom: 1px solid #1d2331;
+  }
+
+  .compareTable tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .compareTable tbody th,
+  .compareTable tbody td {
+    padding: 3px 0;
+    border-bottom: 0;
+  }
+
+  .compareTable tbody th {
+    color: #ffffff;
+    font-size: 0.86rem;
+    padding-bottom: 4px;
+  }
+
+  .compareTable tbody td::before {
+    content: attr(data-col) ': ';
+    font-weight: 700;
+    color: #9ca3af;
+  }
+
+  .compareTable tbody td:last-child::before {
+    color: #fbbf24;
   }
 
   .edgeTable tbody th {

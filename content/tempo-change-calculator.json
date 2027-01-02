@@ -1,8 +1,8 @@
 {
-  "title": "Tempo Change Calculator: BPM to Speed % & Duration",
-  "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
-  "h1": "Calculate Speed and Duration from Two BPM Values",
-  "heroText": "Plan a tempo edit without changing your audio.",
+  "title": "Tempo Calculator: BPM to Speed %, Length & Pitch | LoopBatch",
+  "description": "Convert original and target BPM into exact playback rate, speed %, new duration, and varispeed semitones. Plan DAW stretches or DJ pitch shifts free locally.",
+  "h1": "Tempo Calculator: BPM to Speed %, Duration & Pitch",
+  "heroText": "Enter your original BPM, target BPM, and clip length to get the exact playback ratio, speed percentage, new duration, and varispeed pitch shift in semitones. Plan Ableton, FL Studio, Audacity, or DJ deck pitch moves before touching your audio.",
   "ctas": [],
   "sections": [
     {
@@ -33,8 +33,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Tempo Change Calculator: BPM to Speed % & Duration",
-    "description": "Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.",
+    "name": "Tempo Calculator: BPM to Speed %, Length & Pitch | LoopBatch",
+    "description": "Convert original and target BPM into exact playback rate, speed %, new duration, and varispeed semitones. Plan DAW stretches or DJ pitch shifts free locally.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {

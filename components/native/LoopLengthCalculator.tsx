@@ -362,6 +362,10 @@ export default function LoopLengthCalculator() {
         </div>
       </div>
 
+      <p className={s.workedStrip}>
+        <strong>Worked example:</strong> 4 bars of 4/4 at 120 BPM = 8.00 s (352,800 frames at 44.1 kHz). 64 bars at 124 BPM = 2:03.87. Trim the reverb tail first so extra decay does not drag the BPM reading down.
+      </p>
+
       <section id="song-length-calculator" className={s.songModule} aria-labelledby="song-length-title">
         <div className={s.songHead}>
           <span className={s.songKicker}>SONG LENGTH CALCULATOR · FULL TRACK (M:SS)</span>
@@ -477,6 +481,29 @@ export default function LoopLengthCalculator() {
           </aside>
         )
       )}
+
+      <section className={s.batchPainHook} aria-labelledby="loop-batch-pain-heading">
+        <h2 id="loop-batch-pain-heading">Done measuring one loop? Stop renaming a 40-file sample pack by hand.</h2>
+        <p className={s.batchPainLead}>
+          Checking one four-bar cut takes ten seconds. Checking BPM, musical key, and Camelot codes across a whole folder of exported WAV or MP3 loops eats an hour and leaves typo traps in your filenames.
+        </p>
+        <ul className={s.batchPainList}>
+          <li>
+            <strong>Free forever:</strong> All calculators plus up to <strong>3 loops per batch</strong> (BPM-only renamed ZIP, zero audio uploads).
+          </li>
+          <li>
+            <strong>LoopBatch Pro ($4.99 one-time, no subscription):</strong> Up to <strong>50 loops and 64 MB per batch</strong> (WAV, MP3, or M4A up to 30s / 8 MB each), editable <strong>Key &amp; Camelot</strong> tags, half/double-time overrides, custom templates (<code>{'{name}_{bpm}BPM_{camelot}_{key}'}</code>), byte-identical ZIP export, and a formula-safe <code>mapping.csv</code> manifest.
+          </li>
+        </ul>
+        <div className={s.batchPainActions}>
+          <a href="/batch/" className={s.primaryCta}>
+            Try 3 loops free in Batch Rename
+          </a>
+          <a href="/pricing/" className={s.detectorCta}>
+            See Free vs. Pro ($4.99 once)
+          </a>
+        </div>
+      </section>
 
       <p className={s.contextLink}>
         Speeding up or slowing down a track?{' '}
