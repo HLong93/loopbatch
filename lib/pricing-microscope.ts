@@ -319,3 +319,170 @@ export function shouldTriggerMobileUpwardExit(input: {
 }): boolean {
   return input.maxScrollY >= 200 && (input.upwardBurstPx >= 120 || input.currentScrollY <= 80)
 }
+
+export const EXIT_SURVEY_CTA_SELECTOR =
+  '[data-pro-action="nav"], [data-pro-action="buy"], [data-pro-action="open"]'
+
+export const EXIT_SURVEY_SECONDARY_SELECTOR =
+  '.bp-bay-action, .bp-bay-pro .bp-features, main h1, .asf-topbar-meters, .asf-privacy-badge, #ai-set-flow-title, button.ss-primary'
+
+export const EXIT_SURVEY_DESKTOP_MAX_HEIGHT_PX = 118
+
+export type ViewportRect = {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+export type ExitSurveySlot = 'bottom-right' | 'top-right' | 'bottom-left' | 'top-left'
+
+export type ExitSurveyPlacement = {
+  slot: ExitSurveySlot
+  topPx?: number
+  bottomPx?: number
+  rect: ViewportRect
+  overlapsProtected: boolean
+  protectedOverlapArea: number
+  secondaryOverlapArea: number
+}
+
+export function rectOverlapArea(a: ViewportRect, b: ViewportRect, pad = 0): number {
+  const left = Math.max(a.left, b.left - pad)
+  const right = Math.min(a.right, b.right + pad)
+  const top = Math.max(a.top, b.top - pad)
+  const bottom = Math.min(a.bottom, b.bottom + pad)
+  if (right <= left || bottom <= top) return 0
+  return (right - left) * (bottom - top)
+}
+
+function isRectInViewport(r: ViewportRect, vw: number, vh: number): boolean {
+  return (
+    r.right > r.left &&
+    r.bottom > r.top &&
+    r.right > 0 &&
+    r.bottom > 0 &&
+    r.left < vw &&
+    r.top < vh
+  )
+}
+
+export function chooseExitSurveySlot(input: {
+  viewportWidth: number
+  viewportHeight: number
+  bubbleWidth: number
+  bubbleHeight: number
+  headerBottom?: number
+  protectedRects?: ReadonlyArray<ViewportRect>
+  secondaryRects?: ReadonlyArray<ViewportRect>
+  ctaPadding?: number
+}): ExitSurveyPlacement {
+  const vw = Math.max(1, input.viewportWidth)
+  const vh = Math.max(1, input.viewportHeight)
+  const isMobile = vw <= 640
+  const edge = isMobile ? 12 : 16
+  const bw = Math.min(Math.max(1, input.bubbleWidth), Math.max(1, vw - edge * 2))
+  const bh = Math.max(1, input.bubbleHeight)
+  const ctaPadding = input.ctaPadding ?? 8
+  const safeTop = Math.max(edge, Math.ceil(Math.max(0, input.headerBottom ?? 0)) + (isMobile ? 10 : 12))
+
+  const protectedRects = (input.protectedRects ?? []).filter((r) => isRectInViewport(r, vw, vh))
+  const secondaryRects = (input.secondaryRects ?? []).filter((r) => isRectInViewport(r, vw, vh))
+
+  type Candidate = {
+    slot: ExitSurveySlot
+    topPx?: number
+    bottomPx?: number
+    rect: ViewportRect
+    pref: number
+  }
+
+  const rightLeft = isMobile ? edge : Math.max(edge, vw - edge - bw)
+  const bottomTop = Math.max(safeTop, vh - edge - bh)
+
+  const candidates: Candidate[] = [
+    {
+      slot: 'bottom-right',
+      bottomPx: edge,
+      rect: { left: rightLeft, top: bottomTop, right: rightLeft + bw, bottom: bottomTop + bh },
+      pref: 0,
+    },
+    {
+      slot: 'top-right',
+      topPx: safeTop,
+      rect: { left: rightLeft, top: safeTop, right: rightLeft + bw, bottom: safeTop + bh },
+      pref: 1,
+    },
+  ]
+
+  if (!isMobile) {
+    // If a lower-right secondary element (e.g. AI DJ Set-Flow badge on /batch/#pro)
+    // collides with bottom-right while top-right is occupied by the Pro CTA, offer a
+    // gently raised bottom-right anchor sitting cleanly above that lower-right badge.
+    const brRect = candidates[0].rect
+    const collidingBottomSecondary = secondaryRects.filter((r) => rectOverlapArea(brRect, r, 4) > 0)
+    if (collidingBottomSecondary.length > 0) {
+      const highestTop = Math.min(...collidingBottomSecondary.map((r) => r.top))
+      const raisedTop = Math.floor(highestTop - 12 - bh)
+      const raisedBottomPx = Math.round(vh - (raisedTop + bh))
+      if (raisedTop >= safeTop && raisedBottomPx > edge && raisedTop + bh <= vh - edge) {
+        candidates.push({
+          slot: 'bottom-right',
+          bottomPx: raisedBottomPx,
+          rect: { left: rightLeft, top: raisedTop, right: rightLeft + bw, bottom: raisedTop + bh },
+          pref: 1.5,
+        })
+      }
+    }
+
+    candidates.push(
+      {
+        slot: 'bottom-left',
+        bottomPx: edge,
+        rect: { left: edge, top: bottomTop, right: edge + bw, bottom: bottomTop + bh },
+        pref: 2,
+      },
+      {
+        slot: 'top-left',
+        topPx: safeTop,
+        rect: { left: edge, top: safeTop, right: edge + bw, bottom: safeTop + bh },
+        pref: 3,
+      },
+    )
+  }
+
+  const scored = candidates.map((cand) => {
+    const rawProtected = protectedRects.reduce((sum, r) => sum + rectOverlapArea(cand.rect, r, 0), 0)
+    const paddedProtected = protectedRects.reduce(
+      (sum, r) => sum + rectOverlapArea(cand.rect, r, ctaPadding),
+      0,
+    )
+    const secondaryArea = secondaryRects.reduce((sum, r) => sum + rectOverlapArea(cand.rect, r, 4), 0)
+    return {
+      cand,
+      rawProtected,
+      paddedProtected,
+      secondaryArea,
+    }
+  })
+
+  scored.sort((a, b) => {
+    if ((a.rawProtected > 0) !== (b.rawProtected > 0)) return a.rawProtected > 0 ? 1 : -1
+    if (a.rawProtected !== b.rawProtected) return a.rawProtected - b.rawProtected
+    if ((a.paddedProtected > 0) !== (b.paddedProtected > 0)) return a.paddedProtected > 0 ? 1 : -1
+    if (a.paddedProtected !== b.paddedProtected) return a.paddedProtected - b.paddedProtected
+    if (a.secondaryArea !== b.secondaryArea) return a.secondaryArea - b.secondaryArea
+    return a.cand.pref - b.cand.pref
+  })
+
+  const best = scored[0]
+  return {
+    slot: best.cand.slot,
+    topPx: best.cand.topPx,
+    bottomPx: best.cand.bottomPx,
+    rect: best.cand.rect,
+    overlapsProtected: best.rawProtected > 0,
+    protectedOverlapArea: best.rawProtected,
+    secondaryOverlapArea: best.secondaryArea,
+  }
+}

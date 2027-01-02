@@ -9,13 +9,17 @@ import {
   EXIT_SURVEY_REASONS,
 } from '../backend/siteEvents.mjs'
 import {
+  EXIT_SURVEY_CTA_SELECTOR,
+  EXIT_SURVEY_DESKTOP_MAX_HEIGHT_PX,
   EXIT_SURVEY_MIN_DWELL_MS,
   EXIT_SURVEY_OPTIONS,
   PRICING_EVENTS_ENDPOINT,
   PRICING_EXIT_SURVEY_STORAGE_KEY,
   buildMicroscopePayload,
+  chooseExitSurveySlot,
   createExitSurveyController,
   emitPricingMicroscope,
+  rectOverlapArea,
   shouldTriggerMobileUpwardExit,
 } from '../lib/pricing-microscope.ts'
 import { render } from '../billing/sign-in.mjs'
@@ -317,12 +321,13 @@ test('HLO-1438 emitPricingMicroscope posts directly to /api/events without alias
   })
 })
 
-test('HLO-1438 PricingExitSurvey copy, 4 required pills, non-blocking layout, and zero $12 regression', () => {
+test('HLO-1438 PricingExitSurvey copy, 4 required pills, non-blocking layout, and price truth guard', () => {
   const src = read('../components/native/PricingExitSurvey.tsx')
   const css = read('../components/native/batch-pricing.css')
+  const forbiddenLegacyPrice = new RegExp(`\\$${12}\\b`)
   assert.match(src, /Quick 1-tap question: What held you back\?/)
   assert.match(src, /Thanks — noted!/)
-  assert.equal(/\$12\b/.test(src), false)
+  assert.equal(forbiddenLegacyPrice.test(src), false)
   assert.equal(/aria-modal="true"/.test(src), false)
   assert.deepEqual(
     EXIT_SURVEY_OPTIONS.map((o) => [o.reason, o.label]),
@@ -334,6 +339,117 @@ test('HLO-1438 PricingExitSurvey copy, 4 required pills, non-blocking layout, an
     ],
   )
   assert.match(css, /\.bp-exit-survey\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?right:\s*16px;[\s\S]*?bottom:\s*16px;/)
+  assert.match(css, /\.bp-exit-survey\.is-slot-top-right/)
+  assert.match(src, /EXIT_SURVEY_CTA_SELECTOR/)
+  assert.match(src, /chooseExitSurveySlot/)
+  assert.match(EXIT_SURVEY_CTA_SELECTOR, /\[data-pro-action="nav"\]/)
+  assert.match(EXIT_SURVEY_CTA_SELECTOR, /\[data-pro-action="buy"\]/)
+  assert.ok(EXIT_SURVEY_DESKTOP_MAX_HEIGHT_PX <= 118)
+})
+
+test('HLO-1531 chooseExitSurveySlot guarantees zero primary CTA overlap at 1440x900, 1280x720, /batch/#pro, and 390x844', () => {
+  // 1) /pricing/ desktop 1440x900 scrollY=0 (exact geometry from HLO-1451)
+  const cta1440 = { left: 703, top: 711, right: 1300, bottom: 757 }
+  const action1440 = { left: 703, top: 705, right: 1300, bottom: 802 }
+  const h1_1440 = { left: 120, top: 80, right: 770, bottom: 160 }
+  const p1440 = chooseExitSurveySlot({
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    bubbleWidth: 396,
+    bubbleHeight: 113,
+    headerBottom: 65,
+    protectedRects: [cta1440],
+    secondaryRects: [action1440, h1_1440],
+  })
+  assert.equal(p1440.slot, 'top-right')
+  assert.equal(p1440.overlapsProtected, false)
+  assert.equal(rectOverlapArea(p1440.rect, cta1440), 0)
+  assert.equal(rectOverlapArea(p1440.rect, action1440), 0)
+  assert.equal(rectOverlapArea(p1440.rect, h1_1440), 0)
+  assert.ok(p1440.rect.top >= 77)
+  assert.ok(p1440.rect.bottom - p1440.rect.top <= EXIT_SURVEY_DESKTOP_MAX_HEIGHT_PX)
+
+  // 2) /pricing/ desktop 1280x720 scrollY=0 (exact geometry from HLO-1451)
+  const cta1280 = { left: 623, top: 701, right: 1220, bottom: 747 }
+  const action1280 = { left: 623, top: 695, right: 1220, bottom: 792 }
+  const h1_1280 = { left: 40, top: 79, right: 682, bottom: 158 }
+  const p1280 = chooseExitSurveySlot({
+    viewportWidth: 1280,
+    viewportHeight: 720,
+    bubbleWidth: 396,
+    bubbleHeight: 113,
+    headerBottom: 65,
+    protectedRects: [cta1280],
+    secondaryRects: [action1280, h1_1280],
+  })
+  assert.equal(p1280.slot, 'top-right')
+  assert.equal(p1280.overlapsProtected, false)
+  assert.equal(rectOverlapArea(p1280.rect, cta1280), 0)
+  assert.equal(rectOverlapArea(p1280.rect, action1280), 0)
+  assert.equal(rectOverlapArea(p1280.rect, h1_1280), 0)
+  assert.ok(p1280.rect.top >= 77 && p1280.rect.right <= 1264)
+
+  // 3) /pricing/ desktop scrolled past CTA: defaults cleanly to bottom-right
+  const pScrolled = chooseExitSurveySlot({
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    bubbleWidth: 396,
+    bubbleHeight: 113,
+    headerBottom: 65,
+    protectedRects: [{ left: 703, top: -180, right: 1300, bottom: -134 }],
+    secondaryRects: [],
+  })
+  assert.equal(pScrolled.slot, 'bottom-right')
+  assert.equal(pScrolled.bottomPx, 16)
+  assert.equal(pScrolled.overlapsProtected, false)
+
+  // 4) /batch/#pro desktop 1440x900: clears both Pro CTA at top-right and AI DJ Set-Flow badge at bottom-right
+  const batchBuy = { left: 852, top: 155, right: 1285, bottom: 201 }
+  const batchEmailBtn = { left: 1080, top: 520, right: 1280, bottom: 570 }
+  const batchBadge = { left: 901, top: 836, right: 1297, bottom: 872 }
+  const batchTitle = { left: 143, top: 829, right: 779, bottom: 860 }
+  const pBatch = chooseExitSurveySlot({
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    bubbleWidth: 396,
+    bubbleHeight: 113,
+    headerBottom: 65,
+    protectedRects: [batchBuy],
+    secondaryRects: [batchEmailBtn, batchBadge, batchTitle],
+  })
+  assert.equal(pBatch.slot, 'bottom-right')
+  assert.equal(pBatch.overlapsProtected, false)
+  assert.equal(rectOverlapArea(pBatch.rect, batchBuy), 0)
+  assert.equal(rectOverlapArea(pBatch.rect, batchEmailBtn), 0)
+  assert.equal(rectOverlapArea(pBatch.rect, batchBadge), 0)
+  assert.ok(pBatch.rect.bottom <= batchBadge.top - 12)
+
+  // 5) Mobile 390x844: flips to top-right below header if primary CTA sits at bottom, stays bottom when clear
+  const mobileCtaBottom = { left: 32, top: 782, right: 358, bottom: 828 }
+  const pMobileCollide = chooseExitSurveySlot({
+    viewportWidth: 390,
+    viewportHeight: 844,
+    bubbleWidth: 366,
+    bubbleHeight: 164,
+    headerBottom: 65,
+    protectedRects: [mobileCtaBottom],
+  })
+  assert.equal(pMobileCollide.slot, 'top-right')
+  assert.equal(pMobileCollide.overlapsProtected, false)
+  assert.equal(rectOverlapArea(pMobileCollide.rect, mobileCtaBottom), 0)
+
+  const mobileCtaUpper = { left: 32, top: 360, right: 358, bottom: 406 }
+  const pMobileClear = chooseExitSurveySlot({
+    viewportWidth: 390,
+    viewportHeight: 844,
+    bubbleWidth: 366,
+    bubbleHeight: 164,
+    headerBottom: 65,
+    protectedRects: [mobileCtaUpper],
+  })
+  assert.equal(pMobileClear.slot, 'bottom-right')
+  assert.equal(pMobileClear.overlapsProtected, false)
+  assert.equal(rectOverlapArea(pMobileClear.rect, mobileCtaUpper), 0)
 })
 
 async function runSignInMicroscope({
