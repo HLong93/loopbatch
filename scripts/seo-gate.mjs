@@ -27,6 +27,10 @@ function one(nodes, label) {
   assert(nodes.length === 1, `expected one ${label}, found ${nodes.length}`)
   return nodes[0]
 }
+function isValidSchemaType(type) {
+  if (typeof type === 'string') return type.trim().length > 0
+  return Array.isArray(type) && type.length > 0 && type.every(item => typeof item === 'string' && item.trim().length > 0)
+}
 function validateSchema(value) {
   assert(value != null && (typeof value !== 'string' || value.trim()), 'empty JSON-LD value')
   if (typeof value !== 'object') return
@@ -73,7 +77,7 @@ export function inspectPage(html, route) {
     for (const root of Array.isArray(data) ? data : [data]) {
       assert(root['@context'] === 'https://schema.org', 'missing schema.org JSON-LD context')
       const graph = root['@graph'] ?? [root]
-      assert(Array.isArray(graph) && graph.every(n => typeof n['@type'] === 'string'), 'invalid JSON-LD graph or type')
+      assert(Array.isArray(graph) && graph.every(n => n && typeof n === 'object' && !Array.isArray(n) && isValidSchemaType(n['@type'])), 'invalid JSON-LD graph or type')
     }
   }
   const links = new Set()
