@@ -899,6 +899,27 @@
       "lastModified": "2027-01-02"
     },
     {
+      "path": "/vs-openkeyscan/",
+      "contentKey": "vs-openkeyscan",
+      "title": "LoopBatch vs OpenKeyScan & KeyFinder: Browser BPM + Key",
+      "description": "Compare OpenKeyScan, KeyFinder & LoopBatch: desktop ID3 key taggers vs. zero-install browser BPM + Key batch renaming (3 loops free, 50 for $4.99 once).",
+      "index": true,
+      "canonical": "/vs-openkeyscan/",
+      "navLabel": "LoopBatch vs OpenKeyScan",
+      "role": "comparison",
+      "routeArchetype": "comparison",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "openkeyscan alternative",
+        "keyfinder alternative browser",
+        "openkeyscan vs keyfinder",
+        "batch bpm and key renamer browser",
+        "keyfinder windows alternative"
+      ],
+      "lastModified": "2027-01-02"
+    },
+    {
       "path": "/help/",
       "contentKey": "help",
       "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
@@ -1663,6 +1684,10 @@
         {
           "label": "Tunebat vs Mixed In Key",
           "href": "/tunebat-vs-mixed-in-key/"
+        },
+        {
+          "label": "LoopBatch vs OpenKeyScan",
+          "href": "/vs-openkeyscan/"
         }
       ]
     },

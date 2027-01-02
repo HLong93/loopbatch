@@ -155,6 +155,7 @@ export default function TunebatComparison({ config, content, route }: NativeRout
                       <a href="/audio-batch-splitter/">Audio Batch Size Planner</a>
                       <a href="/guides/ableton-auto-detect-bpm/">Ableton Auto-Detect BPM</a>
                       <a href="/vs-mixed-in-key/">LoopBatch vs Mixed In Key</a>
+                      <a href="/vs-openkeyscan/">LoopBatch vs OpenKeyScan</a>
                       <a href="/tunebat-vs-mixed-in-key/">Tunebat vs Mixed In Key</a>
                       <a href="/pricing/">Pricing ($4.99 once)</a>
                     </nav>

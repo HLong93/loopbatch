@@ -1,0 +1,298 @@
+{
+  "title": "LoopBatch vs OpenKeyScan & KeyFinder: Browser BPM + Key",
+  "description": "Compare OpenKeyScan, KeyFinder & LoopBatch: desktop ID3 key taggers vs. zero-install browser BPM + Key batch renaming (3 loops free, 50 for $4.99 once).",
+  "h1": "LoopBatch vs OpenKeyScan & KeyFinder: Key Taggers vs. Loop Packs",
+  "heroText": "OpenKeyScan and KeyFinder (now built into Mixxx) are great free desktop apps when you want to write musical key tags straight into full-length DJ files. When you need both BPM (with ½×/2× auditioning) and Camelot key baked into clean filenames—plus a collision-safe ZIP and mapping.csv with zero desktop install—LoopBatch runs locally in your browser: core calculators and 3 loops/batch free, or $4.99 once for 50-loop Pro batches.",
+  "ctas": [
+    {
+      "label": "Rename 3 loops free",
+      "href": "/batch/",
+      "primary": true
+    },
+    {
+      "label": "Unlock 50-Loop Pro — $4.99 once",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "verdict",
+      "title": "The 30-second verdict: desktop ID3 key taggers vs. zero-install loop delivery",
+      "body": "OpenKeyScan (free, open-source desktop app by the Lexicon DJ team; verify vendor page) and KeyFinder (Ibrahim Sha'ath's classic key engine—native on the Mac App Store, with libkeyfinder now maintained inside free cross-platform Mixxx 2.3+; verify vendor page) both excel at one specific desktop job: scanning full-length DJ tracks offline and writing musical key metadata straight into file tags. Neither app focuses on BPM half-time/double-time checking or sample-pack filename delivery. Choose LoopBatch when you want zero-install browser-local Web Audio processing for short WAV, MP3, or M4A loops (up to 30 seconds and 8 MB each)—combining BPM verification, editable Key and Camelot tags, custom filename templates, byte-identical ZIP copies, and a formula-safe mapping.csv manifest for $0 (3 loops/batch, BPM only) or $4.99 USD one-time (50 loops and 64 MB per batch, no subscription)."
+    },
+    {
+      "id": "comparison",
+      "title": "Side-by-side: LoopBatch vs. OpenKeyScan vs. KeyFinder (Mixxx) vs. Mixed In Key",
+      "body": "All four tools respect your audio workflow in different ways. Compare installation footprint, BPM vs. key coverage, file-overwrite behavior, and pricing before picking one for your studio machine or borrowed laptop.",
+      "table": {
+        "columns": [
+          "Workflow",
+          "LoopBatch",
+          "OpenKeyScan",
+          "KeyFinder / Mixxx",
+          "Mixed In Key"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Best fit",
+              "Zero-install browser batch renaming for short WAV, MP3, or M4A loops (up to 30s & 8 MB each) with ZIP + CSV delivery.",
+              "Free offline desktop batch key tagging for full-length DJ libraries (Windows, macOS, Linux).",
+              "Free open-source desktop key detection—native Mac App Store app, or libkeyfinder inside Mixxx 2.3+ on Windows/macOS/Linux.",
+              "Paid desktop DJ prep with full-track BPM, Camelot keys, Energy Levels, and automated cue points."
+            ]
+          },
+          {
+            "cells": [
+              "Platform & install",
+              "Runs locally inside any modern browser tab—zero install, zero admin rights, zero audio uploads.",
+              "64-bit desktop installer required (Windows 10/11, macOS 10.15+, Ubuntu/Debian Linux — verify vendor page).",
+              "Desktop install required (standalone Windows v1.25 is legacy/unmaintained; current Windows path runs inside Mixxx).",
+              "Desktop installer required (macOS / Windows); FAQ notes internet access for analysis/tag workflows."
+            ]
+          },
+          {
+            "cells": [
+              "BPM + ½× / 2× verification",
+              "Built-in tempo detection plus 1-click ½× / 2× auditioning, tap check, and manual BPM edits before export.",
+              "Key-only focus—relies on your DJ software or existing tags for BPM detection (verify vendor page).",
+              "Key-only in standalone KeyFinder (Mixxx provides separate full DJ deck BPM analysis).",
+              "Full-track BPM and Camelot analysis inside desktop app."
+            ]
+          },
+          {
+            "cells": [
+              "Key & Camelot output",
+              "Free single-loop [BPM & Key Detector](/bpm-key-detector/); Pro adds editable Key & Camelot filename tokens + mapping.csv.",
+              "Writes Camelot, Open Key, or musical key directly into ID3, Vorbis, or MP4 file metadata tags.",
+              "Writes detected musical/Camelot key directly into ID3/file metadata tags.",
+              "Writes Camelot key and Energy Level into ID3 tags / comments depending on user settings."
+            ]
+          },
+          {
+            "cells": [
+              "Source file safety & overwrite risk",
+              "Byte-identical renamed copies inside a fresh ZIP + mapping.csv. Never edits original files, ID3 Comments, or DJ hot cues.",
+              "Edits metadata headers directly on your local files (back up your library before bulk tag runs).",
+              "Edits metadata headers directly on your local files (back up before writing tags in bulk).",
+              "Writes tags/XML directly; enabling 'overwrite existing cue points' or writing to Comments can replace manual DJ work."
+            ]
+          },
+          {
+            "cells": [
+              "Filename templates & mapping.csv",
+              "Custom templates ({name}_{bpm}BPM_{camelot}_{key}), collision-safe suffixes, and formula-safe mapping.csv included in Pro.",
+              "Not a filename batch renamer or ZIP/CSV handoff packager.",
+              "Focused on embedded tags rather than DAW sample-pack ZIP + CSV delivery.",
+              "Focused on DJ metadata/cues; producers still need a separate bulk file renamer for DAW folders."
+            ]
+          },
+          {
+            "cells": [
+              "Price (Jan 2027)",
+              "Free core calculators, single-loop BPM/Key & 3 loops/batch (BPM only). Pro: $4.99 USD one-time (50 loops / 64 MB per batch, unlimited batches, no subscription).",
+              "Free & open-source (verify vendor page).",
+              "Free & open-source (Mac App Store / Mixxx — verify vendor page).",
+              "One-time paid desktop license, no free trial (30-day refund guarantee — verify live shop pricing)."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "when-to-pick",
+      "title": "Honest workflow split: keep desktop key taggers for crates, use LoopBatch for loop packs",
+      "body": "Many DJs and beatmakers keep both a desktop key tagger and a browser loop renamer because they solve two completely different bottlenecks.",
+      "items": [
+        {
+          "title": "Keep OpenKeyScan for full-track DJ library key tagging",
+          "body": "If you have 800 full-length 5-minute club tracks on your home studio computer and want fast offline CNN key detection written straight into MP3/FLAC/M4A tags for Rekordbox, Serato, Traktor, or Engine DJ, install OpenKeyScan. It is free, local, and built for full-track DJ crates."
+        },
+        {
+          "title": "Keep KeyFinder (macOS) or Mixxx 2.3+ for open-source desktop crates",
+          "body": "Prefer Ibrahim Sha'ath's classic libkeyfinder workflow on macOS—or already organize your full DJ library inside Mixxx on Windows, macOS, or Linux? Stick with KeyFinder or Mixxx for embedded track key tags, and always keep a library backup before bulk tag writes."
+        },
+        {
+          "title": "Pick LoopBatch when you need BPM + Key in clean filenames with zero install",
+          "body": "Sending 20 to 50 drum loops, guitar stems, or synth one-shots to a collaborator, BeatStars pack, Ableton Live, or FL Studio? Drop up to 3 loops free in [Batch Rename](/batch/) (or unlock 50 loops and 64 MB per batch for $4.99 once on [Pricing](/pricing/)). Audition ½×/2× tempo glitches, edit Key and Camelot tags, and download byte-identical renamed copies plus mapping.csv—zero desktop install, zero audio uploads, and zero risk of altering your original master files."
+        },
+        {
+          "title": "Pair LoopBatch with free pre-delivery checks",
+          "body": "Already renamed a huge folder and only want to catch missing BPM/Key tokens or duplicate stems? Run up to 500 filenames through the free [Sample Pack Validator](/sample-pack-validator/) without even decoding audio, or check [Half-Time & Double-Time BPM](/half-time-double-time-bpm/) and the [Camelot Wheel Key Chart](/camelot-wheel-key-chart/)."
+        }
+      ]
+    },
+    {
+      "id": "handoff-example",
+      "title": "What a zero-overwrite LoopBatch Pro handoff actually looks like",
+      "body": "Instead of mutating your original audio headers in place, LoopBatch packs untouched copies under clean templates and adds a plain-text mapping.csv audit sheet so teammates or DAWs can trace every renamed loop back to its original take.",
+      "table": {
+        "columns": [
+          "Original filename",
+          "Exported ZIP copy",
+          "Confirmed BPM",
+          "Key / Camelot",
+          "Original source file"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "break_take_04.wav",
+              "break_take_04_124BPM_8A_Am.wav",
+              "124 (fixed from 62 half-time)",
+              "Am · 8A",
+              "100% untouched on disk"
+            ]
+          },
+          {
+            "cells": [
+              "rhodes_chords_v2.wav",
+              "rhodes_chords_v2_92BPM_4A_Fm.wav",
+              "92",
+              "Fm · 4A",
+              "100% untouched on disk"
+            ]
+          },
+          {
+            "cells": [
+              "sub_loop_final.mp3",
+              "sub_loop_final_140BPM_11A_F#m.mp3",
+              "140",
+              "F#m · 11A",
+              "100% untouched on disk"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Before you choose: OpenKeyScan, KeyFinder & LoopBatch FAQ",
+      "body": "Disclosure: We build LoopBatch. This comparison covers documented workflows as of January 2027—not a head-to-head key-accuracy benchmark. OpenKeyScan, KeyFinder, Mixxx, and Mixed In Key are named strictly for identification; LoopBatch is independent and not affiliated with or endorsed by them. Comparing other tools too? See [LoopBatch vs Mixed In Key](/vs-mixed-in-key/), [LoopBatch vs Tunebat](/vs-tunebat/), or [Tunebat vs Mixed In Key](/tunebat-vs-mixed-in-key/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does OpenKeyScan detect BPM as well as musical key?",
+      "answer": "OpenKeyScan focuses specifically on fast offline musical key detection and writing key tags into audio files, relying on your DJ software or existing metadata for BPM (verify the OpenKeyScan documentation for any updates). LoopBatch detects both BPM (with 1-click ½× and 2× auditioning) and Key/Camelot in one browser tab."
+    },
+    {
+      "question": "Is KeyFinder still maintained on Windows, or should I use Mixxx or a browser tool?",
+      "answer": "Ibrahim Sha'ath maintains KeyFinder DJ on the Mac App Store, while the legacy standalone Windows build (v1.25) is no longer actively updated—instead, the underlying libkeyfinder engine is maintained inside free cross-platform Mixxx 2.3+. If you only need quick BPM and Key labeling for short loops without installing Mixxx, LoopBatch runs locally in any Windows, Mac, or Chromebook browser."
+    },
+    {
+      "question": "Does LoopBatch write ID3 tags directly to my original files like OpenKeyScan or KeyFinder?",
+      "answer": "No. LoopBatch never modifies your source files in place and never rewrites embedded ID3 tags or DJ cue points. Instead, it exports byte-identical renamed copies inside a fresh collision-safe ZIP archive plus a mapping.csv sheet (Original, Exported, BPM, Key, Camelot) so your master files, comments, and cue databases stay completely untouched."
+    },
+    {
+      "question": "Can LoopBatch analyze full 5-minute DJ tracks like OpenKeyScan?",
+      "answer": "No—current LoopBatch batch limits cover short WAV, MP3, or M4A loops up to 30 seconds and 8 MB per file (up to 3 loops/batch free, or 50 loops and 64 MB total per batch in Pro). For full-length 4-to-7-minute club tracks and embedded ID3 key tags, keep OpenKeyScan, Mixxx (KeyFinder), or Mixed In Key."
+    },
+    {
+      "question": "What is free in LoopBatch, and what does the $4.99 Pro unlock add?",
+      "answer": "All tempo, delay, pitch-shift, and sample-frame calculators, the single-loop BPM & Key Detector, the 500-filename Sample Pack Validator, and 3-loop BPM batch renaming are free with no account. LoopBatch Pro is $4.99 USD one-time (no subscription, unlimited batches) and unlocks 50 loops / 64 MB per batch, editable Key and Camelot tags, custom filename templates, and mapping.csv."
+    },
+    {
+      "question": "Does LoopBatch upload my audio to a server like cloud analyzers?",
+      "answer": "No. All audio decoding, BPM and key estimation, and ZIP packaging run locally in your browser via Web Audio—your audio bytes never upload. Only loading web pages, optional Google sign-in, and Pro checkout use the network."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": "https://audiobpmcalculator.com/vs-openkeyscan/#article",
+        "headline": "LoopBatch vs OpenKeyScan & KeyFinder: Key Taggers vs. Loop Packs",
+        "description": "Compare OpenKeyScan, KeyFinder & LoopBatch: desktop ID3 key taggers vs. zero-install browser BPM + Key batch renaming (3 loops free, 50 for $4.99 once).",
+        "url": "https://audiobpmcalculator.com/vs-openkeyscan/",
+        "mainEntityOfPage": "https://audiobpmcalculator.com/vs-openkeyscan/",
+        "datePublished": "2027-01-02",
+        "dateModified": "2027-01-02",
+        "author": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://audiobpmcalculator.com/vs-openkeyscan/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "LoopBatch",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "LoopBatch vs OpenKeyScan & KeyFinder",
+            "item": "https://audiobpmcalculator.com/vs-openkeyscan/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://audiobpmcalculator.com/vs-openkeyscan/#faq",
+        "url": "https://audiobpmcalculator.com/vs-openkeyscan/",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does OpenKeyScan detect BPM as well as musical key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OpenKeyScan focuses specifically on fast offline musical key detection and writing key tags into audio files, relying on your DJ software or existing metadata for BPM (verify the OpenKeyScan documentation for any updates). LoopBatch detects both BPM (with 1-click ½× and 2× auditioning) and Key/Camelot in one browser tab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is KeyFinder still maintained on Windows, or should I use Mixxx or a browser tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ibrahim Sha'ath maintains KeyFinder DJ on the Mac App Store, while the legacy standalone Windows build (v1.25) is no longer actively updated—instead, the underlying libkeyfinder engine is maintained inside free cross-platform Mixxx 2.3+. If you only need quick BPM and Key labeling for short loops without installing Mixxx, LoopBatch runs locally in any Windows, Mac, or Chromebook browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does LoopBatch write ID3 tags directly to my original files like OpenKeyScan or KeyFinder?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. LoopBatch never modifies your source files in place and never rewrites embedded ID3 tags or DJ cue points. Instead, it exports byte-identical renamed copies inside a fresh collision-safe ZIP archive plus a mapping.csv sheet (Original, Exported, BPM, Key, Camelot) so your master files, comments, and cue databases stay completely untouched."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can LoopBatch analyze full 5-minute DJ tracks like OpenKeyScan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No—current LoopBatch batch limits cover short WAV, MP3, or M4A loops up to 30 seconds and 8 MB per file (up to 3 loops/batch free, or 50 loops and 64 MB total per batch in Pro). For full-length 4-to-7-minute club tracks and embedded ID3 key tags, keep OpenKeyScan, Mixxx (KeyFinder), or Mixed In Key."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is free in LoopBatch, and what does the $4.99 Pro unlock add?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All tempo, delay, pitch-shift, and sample-frame calculators, the single-loop BPM & Key Detector, the 500-filename Sample Pack Validator, and 3-loop BPM batch renaming are free with no account. LoopBatch Pro is $4.99 USD one-time (no subscription, unlimited batches) and unlocks 50 loops / 64 MB per batch, editable Key and Camelot tags, custom filename templates, and mapping.csv."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does LoopBatch upload my audio to a server like cloud analyzers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All audio decoding, BPM and key estimation, and ZIP packaging run locally in your browser via Web Audio—your audio bytes never upload. Only loading web pages, optional Google sign-in, and Pro checkout use the network."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
