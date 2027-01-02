@@ -16,12 +16,17 @@ export type EmailReportSourcePath =
   | '/half-time-double-time/'
   | '/metronome/'
   | '/ableton-find-bpm-of-clip/'
+  | '/vs-tunebat/'
 
 export type EmailReportCardProps = {
   sourcePath: EmailReportSourcePath
   tracks?: EmailReportTrackSummary[]
   pattern?: string
   cheatSheetMode?: boolean
+  tag?: string
+  heading?: string
+  intro?: string
+  submitLabel?: string
 }
 
 export type EmailReportPayload = {
@@ -138,6 +143,10 @@ export default function EmailReportCard({
   tracks = [],
   pattern,
   cheatSheetMode = false,
+  tag: tagProp,
+  heading: headingProp,
+  intro: introProp,
+  submitLabel: submitLabelProp,
 }: EmailReportCardProps) {
   const emailId = useId()
   const checklistOnlyId = useId()
@@ -161,23 +170,27 @@ export default function EmailReportCard({
 
   const trackCount = tracks.length
   const loopWord = trackCount === 1 ? 'track filename & BPM' : 'track filenames & BPMs'
-  const cardTag = cheatSheetMode ? 'FREE DAW CHEAT SHEET' : 'LOCAL WORKFLOW SUMMARY'
-  const cardHeading = cheatSheetMode
-    ? 'Get the DAW BPM Batch Naming Cheat Sheet'
-    : 'Email me my BPM/Key batch checklist & summary'
-  const submitLabel = cheatSheetMode ? 'Email my cheat sheet' : 'Email my checklist'
-  const subtitle = cheatSheetMode
-    ? 'Collision-safe {name}_{bpm}BPM_{camelot}_{key} rules, half/double-time checks, and DAW folder templates — emailed free.'
-    : trackCount > 0
-      ? checklistOnly
-        ? `Checklist only: omits your ${trackCount} analyzed ${trackCount === 1 ? 'track filename' : 'track filenames'} and sends only the BPM & Key naming checklist.`
-        : `Sends the BPM & Key naming checklist plus your ${trackCount} analyzed ${loopWord}.`
-      : checklistOnly
-        ? 'Checklist only: sends only the local BPM & Key batch renaming checklist with no track filenames.'
-        : 'Get the local BPM & Key batch renaming checklist sent to your inbox.'
+  const cardTag = tagProp ?? (cheatSheetMode ? 'FREE DAW CHEAT SHEET' : 'LOCAL WORKFLOW SUMMARY')
+  const cardHeading =
+    headingProp ??
+    (cheatSheetMode
+      ? 'Get the DAW BPM Batch Naming Cheat Sheet'
+      : 'Email me my BPM/Key batch checklist & summary')
+  const submitLabel = submitLabelProp ?? (cheatSheetMode ? 'Email my cheat sheet' : 'Email my checklist')
+  const subtitle =
+    introProp ??
+    (cheatSheetMode
+      ? 'Collision-safe {name}_{bpm}BPM_{camelot}_{key} rules, half/double-time checks, and DAW folder templates — emailed free.'
+      : trackCount > 0
+        ? checklistOnly
+          ? `Checklist only: omits your ${trackCount} analyzed ${trackCount === 1 ? 'track filename' : 'track filenames'} and sends only the BPM & Key naming checklist.`
+          : `Sends the BPM & Key naming checklist plus your ${trackCount} analyzed ${loopWord}.`
+        : checklistOnly
+          ? 'Checklist only: sends only the local BPM & Key batch renaming checklist with no track filenames.'
+          : 'Get the local BPM & Key batch renaming checklist sent to your inbox.')
 
   const disclosure = cheatSheetMode
-    ? 'Audio never leaves your device. Submitting sends only your email address to receive the DAW BPM Batch Naming Cheat Sheet.'
+    ? `Audio never leaves your device. Submitting sends only your email address to receive the ${headingProp ?? 'DAW BPM Batch Naming Cheat Sheet'}.`
     : checklistOnly
       ? 'Audio files stay on this device. Checklist-only mode sends only your email address—no analyzed track filenames or BPM values.'
       : trackCount > 0
