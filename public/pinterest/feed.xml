@@ -5,8 +5,80 @@
     <link>https://audiobpmcalculator.com/</link>
     <description>Offline-first audio BPM calculators, half-time and double-time pulse grids, 44.1 vs. 48 kHz sample-frame tables, pitch-shift semitone ratios, and browser batch sample-pack renaming guides from LoopBatch. Free core calculators and up to 3 loops/batch; LoopBatch Pro is $4.99 one-time for up to 50 loops/batch with ZIP + CSV manifest.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 01 Jan 2027 13:50:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 08 Jan 2027 06:00:00 +0000</lastBuildDate>
     <atom:link href="https://audiobpmcalculator.com/pinterest/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>LoopBatch Free vs Pro ($4.99 One-Time): Offline 50-Loop Batch Analyzer &amp; ZIP/CSV</title>
+      <link>https://audiobpmcalculator.com/pricing/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270108-lb-06-loopbatch-pro-499-onetime-comparison</guid>
+      <description>Tired of $10+/month subscriptions for basic audio utilities? LoopBatch gives music producers all core BPM, delay ms, sample-frame, and pitch-shift calculators plus up to 3 loops/batch completely free—and LoopBatch Pro is $4.99 one-time (never renews) for up to 50 loops/batch with ZIP + CSV manifest export, 100% offline in your browser.</description>
+      <pubDate>Fri, 08 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-06-loopbatch-pro-499-onetime-comparison.png" length="1209080" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-06-loopbatch-pro-499-onetime-comparison.png" type="image/png" medium="image" fileSize="1209080" width="1000" height="1500">
+        <media:title>LoopBatch Free vs Pro ($4.99 One-Time): Offline 50-Loop Batch Analyzer &amp; ZIP/CSV</media:title>
+        <media:description>Tired of $10+/month subscriptions for basic audio utilities? LoopBatch gives music producers all core BPM, delay ms, sample-frame, and pitch-shift calculators plus up to 3 loops/batch completely free—and LoopBatch Pro is $4.99 one-time (never renews) for up to 50 loops/batch with ZIP + CSV manifest export, 100% offline in your browser.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>Zero-Upload Browser Audio Privacy: Keep Unreleased WAV &amp; MP3 Stems Local</title>
+      <link>https://audiobpmcalculator.com/privacy/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270107-lb-05-zero-upload-browser-audio-privacy</guid>
+      <description>Why upload NDA client mixes or unreleased label demos to cloud BPM websites? LoopBatch decodes WAV, MP3, and M4A loops 100% client-side via Web Audio API—0 bytes uploaded, works offline, zero signup, byte-identical exports. Verify in DevTools on audiobpmcalculator.com.</description>
+      <pubDate>Thu, 07 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-05-zero-upload-browser-audio-privacy.png" length="1448083" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-05-zero-upload-browser-audio-privacy.png" type="image/png" medium="image" fileSize="1448083" width="1000" height="1500">
+        <media:title>Zero-Upload Browser Audio Privacy: Keep Unreleased WAV &amp; MP3 Stems Local</media:title>
+        <media:description>Why upload NDA client mixes or unreleased label demos to cloud BPM websites? LoopBatch decodes WAV, MP3, and M4A loops 100% client-side via Web Audio API—0 bytes uploaded, works offline, zero signup, byte-identical exports. Verify in DevTools on audiobpmcalculator.com.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>Batch-Tag 50 WAV &amp; MP3 Loops Offline: 5-Step Sample Pack Release Checklist</title>
+      <link>https://audiobpmcalculator.com/batch/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270106-lb-04-offline-batch-50-loops-checklist</guid>
+      <description>Prep 50 messy FINAL_v3.wav and MP3 stems without audio drift or cloud uploads: (1) trim 0.5s reverb tails so 124 BPM isn't mis-tagged as 116.5 BPM, (2) audition join #8 with auto-warp off, (3) keep unpitched drums key-blank, (4) preserve byte-identical audio, and (5) export standardized ZIP + CSV manifests locally. Free up to 3 loops/batch; LoopBatch Pro is $4.99 one-time for up to 50 loops/batch.</description>
+      <pubDate>Wed, 06 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-04-offline-batch-50-loops-checklist.png" length="1681251" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-04-offline-batch-50-loops-checklist.png" type="image/png" medium="image" fileSize="1681251" width="1000" height="1500">
+        <media:title>Batch-Tag 50 WAV &amp; MP3 Loops Offline: 5-Step Sample Pack Release Checklist</media:title>
+        <media:description>Prep 50 messy FINAL_v3.wav and MP3 stems without audio drift or cloud uploads: (1) trim 0.5s reverb tails so 124 BPM isn't mis-tagged as 116.5 BPM, (2) audition join #8 with auto-warp off, (3) keep unpitched drums key-blank, (4) preserve byte-identical audio, and (5) export standardized ZIP + CSV manifests locally. Free up to 3 loops/batch; LoopBatch Pro is $4.99 one-time for up to 50 loops/batch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>DJ 120 to 126 BPM Transition Guide: +5% Pitch Math &amp; 4 Pitfalls to Avoid</title>
+      <link>https://audiobpmcalculator.com/pitch-shift-bpm-calculator/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270105-lb-03-dj-120-to-126-bpm-transition-guide</guid>
+      <description>Moving a DJ set from 120 to 126 BPM (+5.00% speed, +0.845 semitones / +84.5 cents with Key Lock off)? Avoid harmonic clash, kick transient smear, and phrase-exit drift using a smooth 120 -&gt; 122 -&gt; 124 -&gt; 126 BPM ramp. Check exact pitch-shift and tempo ratios free offline at LoopBatch.</description>
+      <pubDate>Tue, 05 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-03-dj-120-to-126-bpm-transition-guide.png" length="1519810" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-03-dj-120-to-126-bpm-transition-guide.png" type="image/png" medium="image" fileSize="1519810" width="1000" height="1500">
+        <media:title>DJ 120 to 126 BPM Transition Guide: +5% Pitch Math &amp; 4 Pitfalls to Avoid</media:title>
+        <media:description>Moving a DJ set from 120 to 126 BPM (+5.00% speed, +0.845 semitones / +84.5 cents with Key Lock off)? Avoid harmonic clash, kick transient smear, and phrase-exit drift using a smooth 120 -&gt; 122 -&gt; 124 -&gt; 126 BPM ramp. Check exact pitch-shift and tempo ratios free offline at LoopBatch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>44.1 kHz vs 48 kHz Sample Frames Cheat Sheet: 4-Bar &amp; 8-Bar Loop Lengths</title>
+      <link>https://audiobpmcalculator.com/loop-length-samples-calculator/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270104-lb-02-441khz-vs-48khz-sample-frames</guid>
+      <description>Compare exact 4-bar and 8-bar sample-frame counts at 44.1 kHz vs 48 kHz across 90 to 174 BPM, avoid the +8.84% (+1.47 semitone) sample-rate mismatch trap, and prevent 127 BPM cumulative rounding drift (+450 frames / +10.2 ms over 10 min). Compute exact sample lengths free offline at LoopBatch.</description>
+      <pubDate>Mon, 04 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-02-441khz-vs-48khz-sample-frames.png" length="1824570" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-02-441khz-vs-48khz-sample-frames.png" type="image/png" medium="image" fileSize="1824570" width="1000" height="1500">
+        <media:title>44.1 kHz vs 48 kHz Sample Frames Cheat Sheet: 4-Bar &amp; 8-Bar Loop Lengths</media:title>
+        <media:description>Compare exact 4-bar and 8-bar sample-frame counts at 44.1 kHz vs 48 kHz across 90 to 174 BPM, avoid the +8.84% (+1.47 semitone) sample-rate mismatch trap, and prevent 127 BPM cumulative rounding drift (+450 frames / +10.2 ms over 10 min). Compute exact sample lengths free offline at LoopBatch.</media:description>
+      </media:content>
+    </item>
+    <item>
+      <title>BPM to Milliseconds Chart: Delay, Dotted 1/8 &amp; Reverb Pre-Delay Cheat Sheet</title>
+      <link>https://audiobpmcalculator.com/bpm-delay-chart/</link>
+      <guid isPermaLink="false">loopbatch-pin-20270103-lb-01-bpm-to-ms-delay-reverb-chart</guid>
+      <description>Save this studio BPM-to-ms reference chart for 80 to 174 BPM: exact 1/4, 1/8, dotted 1/8 (x0.75), 1/16, and 1/32 reverb pre-delay timings in milliseconds plus LFO Hz rates (BPM / 60). Calculate any custom tempo free offline in your browser with zero signup at LoopBatch (audiobpmcalculator.com).</description>
+      <pubDate>Sun, 03 Jan 2027 06:00:00 +0000</pubDate>
+      <enclosure url="https://audiobpmcalculator.com/pinterest/lb-01-bpm-to-ms-delay-reverb-chart.png" length="1397026" type="image/png" />
+      <media:content url="https://audiobpmcalculator.com/pinterest/lb-01-bpm-to-ms-delay-reverb-chart.png" type="image/png" medium="image" fileSize="1397026" width="1000" height="1500">
+        <media:title>BPM to Milliseconds Chart: Delay, Dotted 1/8 &amp; Reverb Pre-Delay Cheat Sheet</media:title>
+        <media:description>Save this studio BPM-to-ms reference chart for 80 to 174 BPM: exact 1/4, 1/8, dotted 1/8 (x0.75), 1/16, and 1/32 reverb pre-delay timings in milliseconds plus LFO Hz rates (BPM / 60). Calculate any custom tempo free offline in your browser with zero signup at LoopBatch (audiobpmcalculator.com).</media:description>
+      </media:content>
+    </item>
     <item>
       <title>Sample Pack Batch Rename Checklist: 3 Steps for Clean DAW Loops</title>
       <link>https://audiobpmcalculator.com/batch/</link>
