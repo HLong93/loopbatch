@@ -1,8 +1,8 @@
 {
-  "title": "Batch Rename Audio Files by BPM – Free ZIP | LoopBatch",
-  "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
-  "h1": "Batch Rename Audio Files by BPM",
-  "heroText": "Drop in WAV, MP3 or M4A loops. LoopBatch detects the BPM and previews new names. Check the tempos, then download a ZIP. Your audio stays on this device.",
+  "title": "Batch Rename Audio by BPM & Key: Free ZIP | LoopBatch",
+  "description": "Detect BPM and rename 3 WAV, MP3, or M4A loops free locally with zero uploads. Unlock 50-loop Key and Camelot ZIPs plus mapping.csv for $4.99 once.",
+  "h1": "Batch Rename Audio Loops by BPM and Key",
+  "heroText": "Drop up to 3 WAV, MP3, or M4A loops free to auto-detect BPM, fix half or double time, and download a collision-safe ZIP locally. Tagging a full pack? Unlock 50 loops per batch with editable Key, Camelot codes, and mapping.csv for $4.99 once. Zero uploads.",
   "ctas": [
     {
       "label": "Check one file",
@@ -16,16 +16,16 @@
       "title": "How to rename your loops",
       "steps": [
         {
-          "title": "Choose files or try the test loops",
-          "body": "Your browser checks each loop in turn. A damaged file won’t stop the others."
+          "title": "Drop up to 3 loops free or load the test pack",
+          "body": "Web Audio decodes WAV, MP3, and M4A files in sequence inside your tab. One unreadable file never blocks the rest of your batch."
         },
         {
-          "title": "Check each beat",
-          "body": "Compare the estimate with your session grid. Edit the BPM or use half or double, then confirm each name you want."
+          "title": "Fix half-time and duplicate stems before export",
+          "body": "Audition any loop on the waveform strip, tap 1/2x or 2x, pick a naming pattern, and confirm the tempos you trust."
         },
         {
-          "title": "Download the ZIP",
-          "body": "Only confirmed files are included. Extract the archive into a fresh folder to keep the copies separate from your originals."
+          "title": "Download byte-identical copies in one ZIP",
+          "body": "Only confirmed files go into the archive, with numeric suffixes on collisions so duplicate takes never overwrite each other."
         }
       ]
     },
@@ -37,24 +37,24 @@
     {
       "id": "sample-title",
       "title": "Why does my sample browser still show the old title?",
-      "body": "Your sample browser may show the embedded Title tag instead of the filename. If Break.wav has the title “Break”, the renamed copy can still appear as “Break” because renaming leaves that tag untouched."
+      "body": "Your sample browser may show the embedded Title tag instead of the filename. If Break.wav has the title \"Break\", the renamed copy can still appear as \"Break\" because renaming leaves that tag untouched."
     },
     {
       "id": "check-filename",
       "title": "Check the extracted filename against the preview",
-      "body": "Open the extracted folder in Finder or File Explorer. If the preview showed Break_120BPM.wav and the Name column matches, the rename worked. If it differs, check that you opened the latest ZIP’s contents rather than the original folder, then compare the full name, including any numeric suffix."
+      "body": "Open the extracted folder in Finder or File Explorer. If the preview showed Break_120BPM.wav and the Name column matches, the rename worked. If it differs, check that you opened the latest ZIP's contents rather than the original folder, then compare the full name, including any numeric suffix."
     },
     {
       "id": "export-manifest",
-      "title": "Batch questions",
-      "body": "Free batches use BPM only. For one loop, [check BPM and key for free](/bpm-key-detector/)."
+      "title": "Free 3-loop batches vs. 50-loop Pro",
+      "body": "Free batches rename up to 3 WAV, MP3, or M4A loops by BPM, up to 8 MB and 30 seconds each, with zero uploads. Need musical key for one file? Open the [BPM and Key Detector](/bpm-key-detector/) free. For full packs of up to 50 loops and 64 MB per batch, LoopBatch Pro costs $4.99 once with no subscription and adds editable Key and Camelot tokens, custom templates, a collision-safe ZIP, and mapping.csv."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "LoopBatch",
-    "description": "Auto-detect BPM, review filenames and download a collision-safe ZIP. Rename 3 WAV, MP3 or M4A loops free in your browser. Pro adds 50-loop batches and a CSV.",
+    "description": "Detect BPM and rename 3 WAV, MP3, or M4A loops free locally with zero uploads. Unlock 50-loop Key and Camelot ZIPs plus mapping.csv for $4.99 once.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {
@@ -78,7 +78,7 @@
     },
     {
       "question": "Can I add key and Camelot codes to a whole pack?",
-      "answer": "Yes. Pay $4.99 once for batches of up to 50 loops. You can edit or omit keys and preview names like Loop_124BPM_11A_F#m.wav. The ZIP will include a CSV matching original and exported names with BPM, key and Camelot code."
+      "answer": "Yes. Pay $4.99 once with no subscription for batches of up to 50 loops and 64 MB total, up to 8 MB and 30 seconds per clip. Edit or omit keys per file, preview names like Loop_124BPM_11A_F#m.wav, and export a collision-safe ZIP with a formula-safe mapping.csv listing Original, Exported, BPM, Key, and Camelot."
     }
   ]
 }
