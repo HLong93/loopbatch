@@ -15,15 +15,15 @@ function TrustLedger() {
   return <div className="bp-trust-ledger" aria-label="LoopBatch trust and billing terms">
     <div className="bp-trust-item">
       <div className="bp-trust-head"><ShieldLocalIcon /><span>Zero audio uploads</span></div>
-      <p>Audio decoding, BPM and key detection, and ZIP packing run locally in your browser. Original bytes stay on your device.</p>
+      <p>Audio decoding, BPM and key checks, and ZIP packing run inside your browser tab. Unreleased WAV, MP3, and M4A loops never leave your drive.</p>
     </div>
     <div className="bp-trust-item">
       <div className="bp-trust-head"><OnceIcon /><span>$4.99 once, no subscription</span></div>
-      <p>One US-dollar payment unlocks 50-loop batches permanently. Not per batch, no renewal, nothing to cancel.</p>
+      <p>Pay $4.99 USD one time—not per pack, not per month. Run as many 50-loop batches as you want with no renewal and nothing to cancel.</p>
     </div>
     <div className="bp-trust-item">
       <div className="bp-trust-head"><RestoreIcon /><span>Restore with Google</span></div>
-      <p>Checkout runs through Waffo after Google sign-in. Sign in with the same account anytime to restore Pro access.</p>
+      <p>Google sign-in ties Pro to your account during Waffo checkout. Switch browsers or computers later and sign back in to restore access.</p>
     </div>
   </div>
 }

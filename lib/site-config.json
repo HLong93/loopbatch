@@ -160,8 +160,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "LoopBatch Pro Pricing | Free vs Pro",
-      "description": "Compare free single-loop checks and 3-file ZIP downloads with larger LoopBatch Pro batches.",
+      "title": "LoopBatch Pricing: 3 Loops Free vs 50-Loop Pro ($4.99 Once)",
+      "description": "Rename 3 WAV, MP3, or M4A loops free locally, or pay $4.99 once for 50-loop Pro batches with Key, Camelot tags, ZIP copies, and mapping.csv. No subscription.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -184,7 +184,7 @@
       ],
       "copyContractRef": "copy:d8276e7bfa942092f3bcba134d7662bec7e731db2a59663427035c2ebc8c1486",
       "verdict": "not_applicable",
-      "lastModified": "2026-12-20"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/contact/",
@@ -785,8 +785,8 @@
     {
       "path": "/vs-mixed-in-key/",
       "contentKey": "vs-mixed-in-key",
-      "title": "LoopBatch vs Mixed In Key: Loop Renaming or DJ Prep?",
-      "description": "Compare local batch BPM renaming in your browser with desktop DJ prep, energy levels and cue points. Try 3 loops free or use Pro for up to 50 per batch.",
+      "title": "LoopBatch vs Mixed In Key: Browser Alternative ($4.99 Once)",
+      "description": "Keep Mixed In Key for DJ sets, energy levels & cue points—or use LoopBatch locally to tag 3 loops free, or 50 with BPM, Key, Camelot & CSV ($4.99 once).",
       "index": true,
       "canonical": "/vs-mixed-in-key/",
       "navLabel": "LoopBatch vs Mixed In Key",
@@ -794,7 +794,7 @@
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
       "publicExposure": true,
-      "lastModified": "2026-12-30"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/vs-tunebat/",
@@ -833,8 +833,8 @@
     {
       "path": "/for-beatmakers/",
       "contentKey": "for-beatmakers",
-      "title": "Tag Drum Loops and Sample Packs by BPM & Key | LoopBatch",
-      "description": "Organize 500+ loops in smaller batches. Preview filenames, export a Pro CSV and prepare samples for FL Studio, Rekordbox or Serato.",
+      "title": "Batch-Tag Drum Loops & Sample Packs by BPM & Key | LoopBatch",
+      "description": "Rename drum loops and melodic sample packs locally in your browser. Try 3 loops free or pay $4.99 once for 50-loop batches with Key, Camelot & mapping.csv.",
       "index": true,
       "canonical": "/for-beatmakers/",
       "navLabel": "For beatmakers",
@@ -842,7 +842,7 @@
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
       "publicExposure": true,
-      "lastModified": "2026-12-30"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/invoice/",

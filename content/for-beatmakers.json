@@ -1,8 +1,8 @@
 {
-  "title": "Tag Drum Loops and Sample Packs by BPM & Key | LoopBatch",
-  "description": "Organize 500+ loops in smaller batches. Preview filenames, export a Pro CSV and prepare samples for FL Studio, Rekordbox or Serato.",
-  "h1": "Find the right loop by BPM and key",
-  "heroText": "Give 500+ drum loops and melodic samples searchable filenames. Beatmakers and sample pack producers can check tempos locally and keep the original audio untouched.",
+  "title": "Batch-Tag Drum Loops & Sample Packs by BPM & Key | LoopBatch",
+  "description": "Rename drum loops and melodic sample packs locally in your browser. Try 3 loops free or pay $4.99 once for 50-loop batches with Key, Camelot & mapping.csv.",
+  "h1": "Tag your sample packs by BPM and key—locally",
+  "heroText": "Turn messy folders of drum loops and melodic samples into searchable filenames like Keys_07_92BPM_8A_Am.wav. Process up to 3 loops free or 50 per batch with Pro ($4.99 once)—all inside your browser with your original audio untouched.",
   "ctas": [
     { "label": "Try 3 loops free", "href": "/batch/", "primary": true },
     { "label": "Compare Free and Pro", "href": "/pricing/", "primary": false }
@@ -23,6 +23,6 @@
     { "question": "Can I drop all 500 loops in at once?", "answer": "No. Each WAV, MP3 or M4A loop must be at most 30 seconds and 8 MB. Free handles 3 per batch. Pro handles up to 50 with a 64 MB total limit, so larger files mean smaller groups." },
     { "question": "What tags are in the Pro CSV?", "answer": "Each row lists Original, Exported, BPM, Key and Camelot. Sort mapping.csv by tempo or key in a spreadsheet. These are labels for your catalog, not edits to the audio or embedded tags." },
     { "question": "How do I use the files in FL Studio, Rekordbox or Serato?", "answer": "Drag the extracted loops into FL Studio or import them into a Rekordbox playlist or Serato crate. Show the filename column if the old track title appears. LoopBatch does not sync libraries, set beat grids or write cue points." },
-    { "question": "Do I need Pro for every sample pack?", "answer": "No. Free includes BPM-only renaming and ZIP downloads. Where available, Pro adds larger batches, key and Camelot labels, filename templates and CSV export for $4.99 USD once. There is no subscription." }
+    { "question": "Do I need Pro for every sample pack?", "answer": "No. Free covers BPM-only renaming and ZIP downloads for up to 3 loops per batch. LoopBatch Pro is $4.99 USD once (no subscription) and unlocks up to 50 loops per batch, editable Key and Camelot tags, custom filename templates, and mapping.csv." }
   ]
 }

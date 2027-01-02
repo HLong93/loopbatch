@@ -591,7 +591,7 @@ test('HLO-684 P1-01 regression #1: reload on /batch/#pro dedupes same-entry payw
         hasDollar12: /\\$12\\b/.test(document.body.innerText),
       })`)
       assert.equal(pricingCheck.overflow, false, `No horizontal overflow on /pricing/ at ${width}x${height}`)
-      assert.match(pricingCheck.ctaText, /Review Pro/i)
+      assert.match(pricingCheck.ctaText, /Unlock 50-Loop Pro/i)
       assert.match(pricingCheck.ctaText, /\$4\.99 once/i)
       assert.equal(pricingCheck.hasDollar12, false)
 
