@@ -38,7 +38,7 @@
     {
       "id": "mp3-accuracy-edge-cases",
       "title": "MP3 encoding quirks that trip up BPM calculators",
-      "body": "Unlike uncompressed WAV files, MP3 encoders add frame padding and compress transients. Knowing these four quirks helps you verify a reading in seconds before locking a DAW grid or DJ crate."
+      "body": "Unlike uncompressed WAV files, MP3 encoders add frame padding and compress transients. Knowing these five quirks helps you verify a reading in seconds before locking a DAW grid or DJ crate."
     },
     {
       "id": "single-vs-batch-mp3",
