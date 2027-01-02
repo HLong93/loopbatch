@@ -13,12 +13,21 @@
     {
       "id": "example",
       "body": "Varispeed moves the tuning by 12 × log₂(1.2), about +3.16 semitones. If the break contains a bass line that needs to stay in key, choose pitch-preserving time stretching in your editor instead. The target duration stays the same but the pitch shift no longer applies."
+    },
+    {
+      "id": "song-length-link",
+      "title": "Start from bar count or measure an MP3 first",
+      "body": "If you only know an arrangement’s bar count and BPM (for example, 96 bars at 120 BPM = 3:12), compute the starting duration first in the [Bars to Seconds & Song Length Calculator](/loop-length-calculator/), then paste those seconds above to check how a BPM change shifts the final track length. Need the original BPM of a file on disk? Drop it into the [MP3 BPM Calculator](/mp3-bpm-calculator/) locally with zero uploads."
     }
   ],
   "faq": [
     {
       "question": "Which percentage goes in my editor?",
       "answer": "To fit a 30-second break at 100 BPM into a 120 BPM cue, enter 120% if the control asks for playback rate, +20% if it asks for speed change, or 83.33% if it asks for length. Use 25 seconds directly when possible to avoid rounding drift."
+    },
+    {
+      "question": "How do I find the original clip or song length from bars before stretching?",
+      "answer": "Convert your total bars and starting BPM into seconds and m:ss using the [Bars to Seconds & Song Length Calculator](/loop-length-calculator/). Paste that duration into Clip length above to see the exact new runtime after changing tempo."
     }
   ],
   "schema": {

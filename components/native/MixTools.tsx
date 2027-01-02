@@ -15,6 +15,10 @@ export function DelayChart() {
   const bpm = Number(tempo)
   const eighth = times(bpm,8)
   return <div className="tool-workbench mix-sheet">
+    <p className="mix-scope-note">
+      Quick genre delay presets &amp; note grid. Need audio echo preview, custom reverb decay math, or LFO Hz?{' '}
+      <a href="/bpm-to-ms/">Open the full BPM to Delay &amp; Reverb Calculator →</a>
+    </p>
     <Tempo value={tempo} change={setTempo}/>
     <output>{eighth ? `Dotted 1/8 · ${eighth[1]} ms delay  /  1/64 · ${times(bpm,64)![0]} ms pre-delay` : 'Enter 1–400 BPM.'}</output>
     {eighth && <table><caption>Milliseconds per note at {bpm} BPM</caption>
@@ -23,7 +27,13 @@ export function DelayChart() {
     </table>}
     <h2>Genre starting points</h2>
     <div className="mix-options">{genres.map(([label,n])=><button type="button" key={n} aria-pressed={n===bpm} onClick={()=>setTempo(String(n))}>{label} · {n} BPM<br/>1/4 = {times(n,4)![0]} ms</button>)}</div>
-    <a href="/batch/">Find the BPM of a folder of loops</a>
+    <p className="mix-handoff-links">
+      <a href="/mp3-bpm-calculator/">Measure an MP3’s BPM locally</a>
+      {' · '}
+      <a href="/batch/">Batch-rename 3 loops free</a>
+      {' · '}
+      <a href="/batch/#pro">50-loop Pro ($4.99 once)</a>
+    </p>
   </div>
 }
 

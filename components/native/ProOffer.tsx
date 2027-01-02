@@ -437,7 +437,68 @@ export function BatchPro({
     }
   }, [])
 
-  if (!billing.loaded) return null
+  if (!billing.loaded) {
+    const offer = describeBatchProOffer(limitAttempt, exported)
+    return <aside
+      className={`bp-batch-pro is-loading${proTarget ? ' is-target' : ''}`}
+      id="pro"
+      ref={card}
+      aria-label="LoopBatch Pro — $4.99 one-time"
+      data-pro-ssr="true"
+    >
+      <div className="bp-batch-pro-compare">
+        <div className="bp-batch-pro-head">
+          <h2>{offer.heading}</h2>
+          <p>{offer.body}</p>
+        </div>
+        <CapacityMeter compact />
+        <table className="bp-diff-ledger" aria-label="Free versus Pro batch differences">
+          <thead>
+            <tr><th scope="col">Included</th><th scope="col">Free ($0)</th><th scope="col">Pro ($4.99 once)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Batch size</th>
+              <td>3 loops</td>
+              <td>Up to 50 loops · 64 MB total</td>
+            </tr>
+            <tr>
+              <th scope="row">Filename</th>
+              <td><code>Loop_<span className="bp-tok-bpm">124BPM</span>.wav</code></td>
+              <td><code>Loop_<span className="bp-tok-bpm">124BPM</span>_<span className="bp-tok-key">11A</span>_<span className="bp-tok-key">F#m</span>.wav</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Export</th>
+              <td>ZIP only</td>
+              <td>ZIP + <code className="bp-tok-csv">mapping.csv</code> (BPM, Key, Camelot)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="bp-batch-pro-buy">
+        <div className="bp-batch-price">
+          <strong>$4.99</strong>
+          <span>Paid once, no renewal</span>
+        </div>
+        <button type="button" className="ss-primary bp-cta" disabled>
+          Checking Pro status…
+        </button>
+        <p className="bp-buy-note">
+          No subscription. Sign in with Google to pay once via Waffo or restore a past purchase.
+        </p>
+        <noscript>
+          <p className="bp-buy-note">
+            Enable JavaScript to check out, or <a href="/pricing/">compare Free vs Pro ($4.99 once)</a>.
+          </p>
+        </noscript>
+        <ul className="bp-trust-list" aria-label="Purchase and privacy guarantees">
+          <li><ShieldLocalIcon /><span>Zero upload: all audio stays inside your browser</span></li>
+          <li><OnceIcon /><span>One-time $4.99 unlock, never a subscription</span></li>
+          <li><RestoreIcon /><span>Pay via Waffo or <a href="/api/auth/google/start?returnTo=%2Fbatch%2F" data-shipsite-google-login="true">restore Pro with Google</a></span></li>
+        </ul>
+      </div>
+    </aside>
+  }
 
   if (collapsed) {
     return <aside className="bp-batch-pro-collapsed" id="pro" ref={card} aria-label="LoopBatch Pro">

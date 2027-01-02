@@ -456,7 +456,7 @@
       "path": "/loop-length-calculator/",
       "contentKey": "loop-length-calculator",
       "title": "Bars to Seconds Calculator by BPM | LoopBatch",
-      "description": "Convert bars to seconds from BPM in 4/4, 3/4 or 6/8, or calculate BPM from a measured loop length before setting your DAW grid.",
+      "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
       "index": true,
       "canonical": "/loop-length-calculator/",
       "navLabel": "Loop Length Calculator",
@@ -466,9 +466,10 @@
       "publicExposure": true,
       "keywords": [
         "Bars to Seconds Calculator",
-        "Loop Length Calculator"
+        "Loop Length Calculator",
+        "Song Length Calculator"
       ],
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/bpm-to-ms/",
@@ -493,15 +494,15 @@
       "path": "/bpm-to-ms-delay-calculator/",
       "canonical": "/bpm-to-ms-delay-calculator/",
       "contentKey": "bpm-to-ms-delay-calculator",
-      "title": "BPM to ms Delay Calculator & Genre Chart | LoopBatch",
-      "description": "Compare delay taps and reverb pre-delay at your BPM with a printable note grid and genre examples.",
-      "navLabel": "Delay chart",
+      "title": "Genre Delay Time Presets & Note Grid (BPM to ms) | LoopBatch",
+      "description": "Quick genre delay time presets for Hip-hop (90), House (124), Techno (135) & DnB (174 BPM) with a 1/1–1/64 straight, dotted & triplet ms grid.",
+      "navLabel": "Genre delay presets",
       "index": true,
       "role": "feature",
       "routeArchetype": "tool",
       "indexPolicy": "index",
       "publicExposure": true,
-      "lastModified": "2026-12-31"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/pitch-shift-bpm-calculator/",
@@ -729,6 +730,26 @@
         "musical key finder"
       ],
       "lastModified": "2026-12-25"
+    },
+    {
+      "path": "/mp3-bpm-calculator/",
+      "contentKey": "mp3-bpm-calculator",
+      "title": "MP3 BPM Calculator: Free Local Tempo Finder | LoopBatch",
+      "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
+      "index": true,
+      "canonical": "/mp3-bpm-calculator/",
+      "navLabel": "MP3 BPM Calculator",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "mp3 bpm calculator",
+        "bpm calculator mp3",
+        "bpm calculator",
+        "find bpm of mp3"
+      ],
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/methodology/",
@@ -1495,6 +1516,10 @@
         {
           "label": "BPM Calculator",
           "href": "/"
+        },
+        {
+          "label": "MP3 BPM Calculator",
+          "href": "/mp3-bpm-calculator/"
         },
         {
           "label": "Batch Rename",

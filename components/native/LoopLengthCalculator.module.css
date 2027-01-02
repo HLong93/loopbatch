@@ -669,9 +669,132 @@
   text-underline-offset: 3px;
 }
 
+/* Song Length Calculator first-screen module */
+.songModule {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #121622 0%, #0b0e15 100%);
+  border: 1px solid #262d3d;
+}
+
+.songHead {
+  display: grid;
+  gap: 4px;
+}
+
+.songKicker {
+  font: 700 0.72rem/1.3 var(--pm);
+  letter-spacing: 0.06em;
+  color: var(--amber);
+}
+
+.songHead h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.25;
+  color: #f3f4f6;
+}
+
+.songLead {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.songLead code {
+  font: 600 0.82rem var(--pm);
+  color: var(--amber);
+}
+
+.songPresets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.songPresetBtn {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  text-align: left;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #080a0f;
+  border: 1px solid #2b3242;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.songPresetBtn:hover:not(:disabled) {
+  border-color: var(--accent-ink);
+  background: #131824;
+}
+
+.songPresetBtn[aria-pressed='true'] {
+  background: rgba(255, 90, 31, 0.16);
+  border-color: var(--accent);
+}
+
+.songPresetBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.songPresetBtn strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.songPresetBtn span {
+  font: 600 0.75rem/1.25 var(--pm);
+  color: var(--amber);
+}
+
+.songSections {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #1e2432;
+}
+
+.songSectionCell {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #07090e;
+  border: 1px solid #1c2230;
+}
+
+.songSectionLabel {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.songSectionTime {
+  font: 750 1.05rem/1.2 var(--pm);
+  color: var(--amber);
+}
+
+.songSectionSec {
+  font: 600 0.74rem/1.2 var(--pm);
+  color: #cbd5e1;
+}
+
 @media (max-width: 860px) {
   .deck {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .songPresets,
+  .songSections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

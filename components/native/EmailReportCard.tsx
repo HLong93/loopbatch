@@ -17,6 +17,7 @@ export type EmailReportSourcePath =
   | '/metronome/'
   | '/ableton-find-bpm-of-clip/'
   | '/vs-tunebat/'
+  | '/mp3-bpm-calculator/'
 
 export type EmailReportCardProps = {
   sourcePath: EmailReportSourcePath

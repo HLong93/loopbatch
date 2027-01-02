@@ -1069,33 +1069,40 @@ test('HLO-706 P1-02 regression: 2 valid WAVs + 2 more -> explicit Jump to Pro (c
 test('HLO-706 P1-02 regression: async /api/pay/plan load on /batch/#pro must NOT steal focus if user focused another control (375x812 & 1440x900)', async () => {
   for (const [width, height] of [[375, 812], [1440, 900]]) {
     harness.reset()
-    harness.setPlanDelayMs(700)
+    harness.setPlanDelayMs(3000)
 
     // Case A: User focuses "Choose files" while /api/pay/plan is still in flight -> MUST NOT steal focus or scroll.
     const busyPage = await browser.newPage({width, height})
     try {
       await busyPage.goto(`${origin}/batch/#pro`)
       await busyPage.waitFor(`!!document.querySelector('.batch-drop button')`)
-      const focusedEarly = await busyPage.evaluate(`(() => {
-        const hadProAlready = !!document.getElementById('pro')
+      const focusedEarly = await busyPage.evaluate(`(async () => {
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        const hasStaticProAnchor = !!document.getElementById('pro')
+        const hadHeadingAlready = !!document.getElementById('batch-pro-heading')
+        window.scrollTo({top: 0, behavior: 'instant'})
+        await new Promise(r => requestAnimationFrame(r))
         const btn = document.querySelector('.batch-drop button')
         btn?.focus({preventScroll: true})
         return {
-          hadProAlready,
+          hasStaticProAnchor,
+          hadHeadingAlready,
+          scrollBefore: Math.round(window.scrollY),
           focusedText: document.activeElement?.textContent?.trim() || '',
         }
       })()`)
-      assert.equal(focusedEarly.hadProAlready, false, `Plan delay should keep #pro unmounted before early focus (${width}x${height})`)
+      assert.equal(focusedEarly.hasStaticProAnchor, true, `Static HTML must expose #pro anchor immediately (${width}x${height})`)
+      assert.equal(focusedEarly.hadHeadingAlready, false, `Plan delay should keep live #batch-pro-heading unmounted before early focus (${width}x${height})`)
       assert.equal(focusedEarly.focusedText, 'Choose files')
 
-      // Wait for async /api/pay/plan to resolve and #pro to mount.
+      // Wait for async /api/pay/plan to resolve and live #batch-pro-heading to mount.
       await busyPage.waitFor(`!!document.getElementById('batch-pro-heading')`)
       await wait(250)
 
       const afterAsync = await busyPage.evaluate(SNAPSHOT_BATCH_STATE_EXPR)
       assert.equal(afterAsync.activeText, 'Choose files', `Async load must NOT steal focus from Choose files (${width}x${height}), got "${afterAsync.activeText}" (#${afterAsync.activeId})`)
       assert.equal(afterAsync.activeInsidePro, false, `Async load must NOT move focus inside #pro (${width}x${height})`)
-      assert.equal(afterAsync.scrollY, 0, `Async load must NOT hijack scroll when focus is busy elsewhere (${width}x${height})`)
+      assert.ok(Math.abs(afterAsync.scrollY - focusedEarly.scrollBefore) <= 2, `Async load must NOT hijack scroll when focus is busy elsewhere (${width}x${height}): before=${focusedEarly.scrollBefore}, after=${afterAsync.scrollY}`)
 
       replayLog.push({
         suite: 'p1_02_async_focus_guard',

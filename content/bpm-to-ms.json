@@ -17,6 +17,11 @@
     {
       "id": "reverb-example",
       "body": "For a vocal plate that fits two beats, start with a half note of total reverb time. At 120 BPM that’s 1,000 ms. Subtract a 1/64 pre-delay (31.25 ms) to get 968.75 ms of decay. Listen for the next phrase and shorten the tail if the words blur."
+    },
+    {
+      "id": "delay-tools-scope",
+      "title": "Need a quick genre preset sheet or multi-BPM table instead?",
+      "body": "Stay on this studio calculator when you want playable four-echo previews, custom reverb decay math (total minus pre-delay), and LFO rates in Hz. For one-click genre delay snapshots (Hip-hop 90, House 124, Techno 135, DnB 174 BPM) on a compact note grid, open [Genre Delay Time Presets](/bpm-to-ms-delay-calculator/). For a filterable 60–200 BPM lookup table, use the [BPM Delay Chart](/bpm-delay-chart/). Don’t know your file’s tempo yet? Drop it locally into the [MP3 BPM Calculator](/mp3-bpm-calculator/) first."
     }
   ],
   "faq": [

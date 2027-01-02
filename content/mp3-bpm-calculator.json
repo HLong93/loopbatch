@@ -1,0 +1,113 @@
+{
+  "title": "MP3 BPM Calculator: Free Local Tempo Finder | LoopBatch",
+  "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
+  "h1": "MP3 BPM Calculator — Measure Tempo Locally",
+  "heroText": "Drop any MP3, WAV or M4A file into the deck above to detect BPM locally in your browser. Verify half-time or double-time against the beat grid, preview a clean filename, or batch-rename up to 50 loops in LoopBatch Pro ($4.99 once).",
+  "ctas": [
+    {
+      "label": "Choose an MP3, WAV or M4A",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "Unlock 50-Loop Pro — $4.99 once",
+      "href": "/batch/#pro",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-mp3-detection-works",
+      "title": "How local MP3 BPM detection works in your browser",
+      "body": "LoopBatch decodes your MP3 directly inside your browser tab using the Web Audio API, with an in-browser WebAssembly MPEG decoder fallback when a browser balks at VBR or unusual MP3 headers. Your audio file never leaves your computer, so unreleased promos, client bounces, and sample packs stay private.",
+      "steps": [
+        {
+          "title": "Drop one MP3, WAV or M4A file",
+          "body": "Pick a full song, DJ edit, or trimmed loop from your drive. Single-file checking runs locally with no 30-second batch limit and no account required."
+        },
+        {
+          "title": "Audit the pulse and ½× / 2× grid",
+          "body": "Press Space to audition the waveform and M for the click track. If a 140 BPM trap MP3 reads as 70 BPM—or a 90 BPM boom-bap beat reads as 180—click Double or Half in one click."
+        },
+        {
+          "title": "Copy the BPM or rename a full folder",
+          "body": "Confirm the tempo to copy or download your renamed single file, grab matched DAW delay/LFO values from the sync strip, or move to [Batch Rename](/batch/) to tag 3 loops free or up to 50 loops with Key, Camelot codes, and mapping.csv in [LoopBatch Pro ($4.99 once)](/batch/#pro)."
+        }
+      ]
+    },
+    {
+      "id": "mp3-accuracy-edge-cases",
+      "title": "MP3 encoding quirks that trip up BPM calculators",
+      "body": "Unlike uncompressed WAV files, MP3 encoders add frame padding and compress transients. Knowing these four quirks helps you verify a reading in seconds before locking a DAW grid or DJ crate."
+    },
+    {
+      "id": "single-vs-batch-mp3",
+      "title": "Single MP3 check vs. 50-loop batch rename",
+      "body": "Use this page when you want a fast BPM reading for one MP3 song or loop—or open the [BPM & Key Detector](/bpm-key-detector/) when you also need musical key and Camelot codes for one track. Once you have a folder of ≤30s / ≤8 MB WAV, MP3, or M4A loops to organize, switch to [Batch Rename](/batch/) to process 3 loops free per ZIP or unlock [LoopBatch Pro ($4.99 once)](/batch/#pro) for up to 50 loops and 64 MB per batch with Key, Camelot tags, and a spreadsheet-ready mapping.csv."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this MP3 BPM calculator upload my audio file to a server?",
+      "answer": "No. Decoding and onset-based tempo estimation run locally inside your browser tab via Web Audio and a local WebAssembly MP3 fallback. Your MP3 bytes and filenames never leave your device."
+    },
+    {
+      "question": "Can I check the BPM of a full-length 3–5 minute MP3 song?",
+      "answer": "Yes. The single-file MP3 BPM calculator on this page and the [BPM & Key Detector](/bpm-key-detector/) analyze full-length MP3 tracks locally without the 30-second batch cap. The 30-second and 8 MB per-file cap applies only to multi-file ZIP exports in [Batch Rename](/batch/)."
+    },
+    {
+      "question": "Why does an MP3 read at half or double the tempo I hear?",
+      "answer": "Onset detectors lock onto the strongest repeating rhythmic grid. A sparse snare in a 140 BPM trap or 174 BPM drum & bass MP3 often triggers a 70 or 87 BPM reading, while busy 16th hi-hats on a 90 BPM beat can read at 180 BPM. Click Half or Double on the deck and press M to confirm against the click."
+    },
+    {
+      "question": "Are VBR (variable bitrate) MP3 files accurate?",
+      "answer": "Yes for tempo estimation. LoopBatch decodes the full PCM waveform before measuring beat spacing, so VBR frame sizes do not skew the BPM reading. Watch out for LAME encoder priming silence (26–50 ms) at the start of an MP3 loop if you trim bar boundaries in a DAW."
+    },
+    {
+      "question": "Does LoopBatch write ID3 TBPM tags or rename my MP3 filename?",
+      "answer": "LoopBatch keeps your original MP3 bytes untouched and outputs a renamed copy (such as Track_124BPM.mp3) with any existing ID3 tags preserved. In [LoopBatch Pro ($4.99 once)](/batch/#pro), you can batch-rename up to 50 loops at once with BPM, Key, and Camelot codes plus a mapping.csv manifest."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MP3 BPM Calculator | LoopBatch",
+        "url": "https://audiobpmcalculator.com/mp3-bpm-calculator/",
+        "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Browser-local MP3, WAV and M4A BPM detection with zero uploads",
+          "WebAssembly MPEG fallback decoder for CBR and VBR MP3 files",
+          "Half-time and double-time verification with interactive waveform and click track",
+          "Instant DAW delay ms and LFO Hz sync values",
+          "Direct handoff to 3-loop Free or 50-loop Pro ($4.99 once) batch ZIP renaming"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BPM Calculator",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "MP3 BPM Calculator",
+            "item": "https://audiobpmcalculator.com/mp3-bpm-calculator/"
+          }
+        ]
+      }
+    ]
+  }
+}

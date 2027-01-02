@@ -9,11 +9,13 @@ import {
   LOOP_PRO_MAX_TOTAL_MB,
   LOOP_PRO_PRICE,
   calculateLoopLength,
+  calculateSongSectionRows,
   fourBarExampleInput,
   getLoopMeter,
   loopLengthDefaults,
   loopMeterOptions,
   loopModeOptions,
+  songLengthPresets,
   transitionLoopLengthMode,
   validateLoopLengthField,
   type LoopLengthInput,
@@ -21,6 +23,7 @@ import {
   type LoopMeterKey,
   type LoopModeCarryOverNotice,
   type LoopNumericField,
+  type SongLengthPreset,
 } from '@/lib/loop-length'
 import { PrintButton, StudioSheet } from './StudioSheet'
 import s from './LoopLengthCalculator.module.css'
@@ -146,6 +149,21 @@ export default function LoopLengthCalculator() {
     setCarryOverNotice(null)
   }
 
+  function applySongPreset(preset: SongLengthPreset) {
+    const nextInput: LoopLengthInput = {
+      mode: 'forward',
+      meter: preset.meter,
+      bars: preset.bars,
+      bpm: preset.bpm,
+      seconds: input.seconds,
+    }
+    const nextResult = calculateLoopLength(nextInput)
+    setInput(nextResult ? { ...nextInput, seconds: nextResult.durationValue } : nextInput)
+    setCarryOverNotice(null)
+  }
+
+  const sectionRows = result ? calculateSongSectionRows(result.tempoBpm, input.meter) : []
+
   const secondLabel = reverse ? 'Exact length (seconds)' : meter.tempoLabel
 
   const sheetFields: [string, string][] = result
@@ -155,6 +173,7 @@ export default function LoopLengthCalculator() {
         ['Bars', String(result.bars)],
         [secondLabel, reverse ? result.durationText : result.tempoText],
         [result.primaryLabel, result.primaryValue],
+        ['Song length (m:ss)', result.songLengthText],
         ['Total beats', String(result.beats)],
         ['Beat unit', result.meter.beatUnitDetail],
       ]
@@ -300,6 +319,13 @@ export default function LoopLengthCalculator() {
                   </dd>
                 </div>
 
+                <div className={s.row} data-song-length-readout="true">
+                  <dt>Song length (m:ss)</dt>
+                  <dd>
+                    <CopyReadout value={result.songLengthText} disabled={!ready} />
+                  </dd>
+                </div>
+
                 <div className={s.row}>
                   <dt>Total beats</dt>
                   <dd>
@@ -335,6 +361,52 @@ export default function LoopLengthCalculator() {
           )}
         </div>
       </div>
+
+      <section id="song-length-calculator" className={s.songModule} aria-labelledby="song-length-title">
+        <div className={s.songHead}>
+          <span className={s.songKicker}>SONG LENGTH CALCULATOR · FULL TRACK (M:SS)</span>
+          <h2 id="song-length-title">Estimate full song length from total bars &amp; BPM</h2>
+          <p className={s.songLead}>
+            Load a standard song structure below or enter your own total bars above to see exact duration in both
+            seconds and <code>m:ss</code>.
+          </p>
+        </div>
+
+        <div className={s.songPresets} role="group" aria-label="Song length presets">
+          {songLengthPresets.map(preset => {
+            const active =
+              input.mode === 'forward' &&
+              input.meter === preset.meter &&
+              input.bars.trim() === preset.bars &&
+              input.bpm.trim() === preset.bpm
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={!ready}
+                className={s.songPresetBtn}
+                aria-pressed={active}
+                onClick={() => applySongPreset(preset)}
+              >
+                <strong>{preset.label}</strong>
+                <span>{preset.detail}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {result && sectionRows.length > 0 && (
+          <div className={s.songSections} aria-label={`Song section durations at ${result.tempoText}`}>
+            {sectionRows.map(sec => (
+              <div key={sec.id} className={s.songSectionCell}>
+                <span className={s.songSectionLabel}>{sec.label}</span>
+                <strong className={s.songSectionTime}>{sec.mmSsText}</strong>
+                <span className={s.songSectionSec}>{sec.secondsText}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {!ready ? (
         <div
@@ -407,8 +479,10 @@ export default function LoopLengthCalculator() {
       )}
 
       <p className={s.contextLink}>
-        Need to change a loop’s tempo?{' '}
-        <a href="/tempo-change-calculator/">Calculate playback rate, speed % and new duration</a>
+        Speeding up or slowing down a track?{' '}
+        <a href="/tempo-change-calculator/">Use the Tempo Change Calculator</a> to compute playback rate, speed %, and
+        new song length—or measure an unknown MP3 first with the{' '}
+        <a href="/mp3-bpm-calculator/">MP3 BPM Calculator</a>.
       </p>
 
       <StudioSheet title="Loop length & tempo" fields={sheetFields}>

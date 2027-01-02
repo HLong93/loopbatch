@@ -42,9 +42,10 @@ const groups: [string,[string,string,string][]][] = [
  ['/vinyl-pitch-rpm-calculator/','Vinyl pitch and RPM','Match BPM and semitones on a turntable'],
  ['/pitch-shift-bpm-calculator/','Pitch shift to BPM','Convert cents, semitones and stretch'],
  ['/loop-length-samples-calculator/','Loop length in samples','Find the nearest frame for a bar line'],
- ['/bpm-to-ms-delay-calculator/','Delay chart by genre','Compare note lengths and pre-delay'],
- ['/loop-length-calculator/','Loop length','Bars to seconds or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Find delay times, LFO rates and reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
+ ['/bpm-to-ms-delay-calculator/','Genre delay presets','Quick 90/124/135/174 BPM delay snapshots & note grid'],
+ ['/loop-length-calculator/','Loop & song length','Bars to seconds, m:ss song length, or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Interactive delay, echo preview, LFO Hz & reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
+ ['/mp3-bpm-calculator/','MP3 BPM calculator','Measure MP3, WAV & M4A BPM locally with zero uploads'],
  ['/audio-file-size-calculator/','Audio file size calculator','Convert recording time to MB or GB and back'],
  ['/camelot-wheel-key-chart/','Camelot key chart','Audition compatible keys'],
  ['/daw-bpm-batch-rename-guide/','DAW naming guide','Preview three folder conventions'],
