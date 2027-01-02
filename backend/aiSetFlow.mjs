@@ -806,6 +806,19 @@ export const BANNED_AI_WORDS_RE = /\b(?:seamless|seamlessly|delve|elevate|unleas
 
 export const MAX_LLM_TRANSITION_TIPS = 12;
 
+export const PRIMARY_ATTEMPT_TIMEOUT_MS = 20_000;
+export const FALLBACK_ATTEMPT_TIMEOUT_MS = 14_000;
+export const TOTAL_LLM_BUDGET_MS = PRIMARY_ATTEMPT_TIMEOUT_MS + FALLBACK_ATTEMPT_TIMEOUT_MS; // 34_000
+export const MIN_FALLBACK_TIMEOUT_MS = 2_500;
+export const WORKERS_AI_LLAMA_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const WORKERS_AI_MISTRAL_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+
+const WORKERS_AI_SHORT_ALIASES = {
+  'llama-3.3-70b-instruct-fp8-fast': WORKERS_AI_LLAMA_MODEL,
+  'mistral-small-3.1-24b-instruct': WORKERS_AI_MISTRAL_MODEL,
+};
+const DISABLED_FALLBACK_VALUES = new Set(['none', 'off', 'false', 'disabled']);
+
 export const AI_SET_FLOW_SYSTEM_PROMPT = [
   'You are a veteran touring club DJ and mastering prep engineer writing concise, booth-ready cue notes for LoopBatch.',
   '',
@@ -881,45 +894,197 @@ function isAllowedSameOrigin(request, expectedOrigin) {
   }
 }
 
-function resolveLlmConfig(env) {
-  const apiKey = String(env?.AI_API_KEY || env?.OPENAI_API_KEY || env?.DEEPSEEK_API_KEY || '').trim();
-  if (!apiKey) return null;
-  const usingDeepseekDefault = !env?.AI_API_KEY && !env?.OPENAI_API_KEY && Boolean(env?.DEEPSEEK_API_KEY);
-  const rawBase = String(env?.AI_BASE_URL || (usingDeepseekDefault ? 'https://api.deepseek.com/v1' : 'https://api.openai.com/v1')).trim();
-  const baseUrl = rawBase.replace(/\/+$/, '');
-  const model = String(env?.AI_MODEL || (baseUrl.includes('deepseek') ? 'deepseek-chat' : 'gpt-4o-mini')).trim();
-  return { apiKey, baseUrl, model };
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
 }
 
-function validateAndMergeLlmOutput(parsed, baseline) {
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+function firstNonEmpty(...vals) {
+  for (const val of vals) {
+    if (typeof val === 'string') {
+      const trimmed = val.trim();
+      if (trimmed) return trimmed;
+    }
+  }
+  return '';
+}
 
-  const summary = typeof parsed.summary === 'string' ? cleanText(parsed.summary, 240) : '';
-  if (!summary || checkUnsafeString(summary) || containsBannedAiWord(summary)) return null;
+function isCloudflareWorkersAiUrl(url) {
+  const lower = String(url || '').toLowerCase();
+  return lower.includes('gateway.ai.cloudflare.com')
+    || (lower.includes('api.cloudflare.com') && lower.includes('/ai/'));
+}
+
+function normalizeModelName(rawModel, baseUrl) {
+  const trimmed = String(rawModel || '').trim();
+  if (!trimmed) return '';
+  if (isCloudflareWorkersAiUrl(baseUrl)) {
+    const alias = WORKERS_AI_SHORT_ALIASES[trimmed.toLowerCase()];
+    if (alias) return alias;
+  }
+  return trimmed;
+}
+
+function inferWorkersAiFallbackModel(primaryModel, baseUrl) {
+  if (!isCloudflareWorkersAiUrl(baseUrl)) return undefined;
+  const lower = String(primaryModel || '').toLowerCase();
+  if (lower.includes('llama-3.3-70b-instruct-fp8-fast')) return WORKERS_AI_MISTRAL_MODEL;
+  if (lower.includes('mistral-small-3.1-24b-instruct')) return WORKERS_AI_LLAMA_MODEL;
+  return undefined;
+}
+
+function coerceLlmString(value) {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value) && value.length === 1 && typeof value[0] === 'string') {
+    return value.join(' ');
+  }
+  return null;
+}
+
+function sanitizeAndValidateLlmField(value, maxLen, { required = true } = {}) {
+  if (!required && (value === undefined || value === null || value === '')) return '';
+  const raw = coerceLlmString(value);
+  if (raw === null) return null;
+  if (checkUnsafeString(raw) || containsBannedAiWord(raw)) return null;
+  const cleaned = cleanText(raw, maxLen);
+  if (required && !cleaned) return null;
+  if (cleaned && (checkUnsafeString(cleaned) || containsBannedAiWord(cleaned))) return null;
+  return cleaned;
+}
+
+function parseTransitionIndex(value) {
+  if (typeof value === 'number') return Number.isInteger(value) ? value : NaN;
+  if (typeof value === 'string' && /^\d+$/.test(value.trim())) return Number(value.trim());
+  return NaN;
+}
+
+function extractTextFromContentParts(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    const parts = [];
+    for (const part of content) {
+      if (typeof part === 'string') {
+        parts.push(part);
+      } else if (isPlainObject(part)) {
+        if (typeof part.text === 'string') parts.push(part.text);
+        else if (typeof part.content === 'string') parts.push(part.content);
+      }
+    }
+    return parts.length > 0 ? parts.join('\n') : null;
+  }
+  return null;
+}
+
+function parseJsonFromLlmText(rawText) {
+  if (typeof rawText !== 'string') return null;
+  const trimmed = rawText.trim();
+  if (!trimmed) return null;
+
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenceMatch
+    ? fenceMatch[1].trim()
+    : trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+  try {
+    const parsed = JSON.parse(candidate);
+    if (Array.isArray(parsed) && parsed.length === 1 && isPlainObject(parsed[0])) {
+      return parsed[0];
+    }
+    return parsed;
+  } catch {
+    // Fall back to brace extraction when prose wraps JSON.
+  }
+
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    try {
+      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function extractUpstreamLlmPayload(data) {
+  if (!isPlainObject(data)) return null;
+  const candidates = [
+    data.choices?.[0]?.message?.content,
+    data.result?.response,
+    data.result?.choices?.[0]?.message?.content,
+    data.response,
+  ];
+  for (const candidate of candidates) {
+    if (candidate === undefined || candidate === null) continue;
+    if (isPlainObject(candidate)) return candidate;
+    if (Array.isArray(candidate) && candidate.length === 1 && isPlainObject(candidate[0])) {
+      return candidate[0];
+    }
+    const text = extractTextFromContentParts(candidate);
+    if (text && text.trim()) return parseJsonFromLlmText(text);
+  }
+  return null;
+}
+
+export function resolveLlmConfig(env) {
+  const apiKey = firstNonEmpty(env?.AI_API_KEY, env?.OPENAI_API_KEY, env?.DEEPSEEK_API_KEY);
+  if (!apiKey) return null;
+  const usingDeepseekDefault = !firstNonEmpty(env?.AI_API_KEY, env?.OPENAI_API_KEY)
+    && Boolean(firstNonEmpty(env?.DEEPSEEK_API_KEY));
+  const rawBase = firstNonEmpty(env?.AI_BASE_URL, env?.AI_API_BASE_URL)
+    || (usingDeepseekDefault ? 'https://api.deepseek.com/v1' : 'https://api.openai.com/v1');
+  const baseUrl = rawBase.replace(/\/+$/, '');
+  const endpointUrl = /\/chat\/completions$/i.test(baseUrl) ? baseUrl : `${baseUrl}/chat/completions`;
+  const rawModel = firstNonEmpty(env?.AI_MODEL)
+    || (baseUrl.includes('deepseek')
+      ? 'deepseek-chat'
+      : isCloudflareWorkersAiUrl(baseUrl)
+        ? WORKERS_AI_LLAMA_MODEL
+        : 'gpt-4o-mini');
+  const model = normalizeModelName(rawModel, baseUrl);
+
+  const rawFallback = firstNonEmpty(env?.AI_FALLBACK_MODEL);
+  let fallbackModel;
+  if (rawFallback && DISABLED_FALLBACK_VALUES.has(rawFallback.toLowerCase())) {
+    fallbackModel = undefined;
+  } else if (rawFallback) {
+    const norm = normalizeModelName(rawFallback, baseUrl);
+    fallbackModel = norm && norm !== model ? norm : undefined;
+  } else {
+    const auto = inferWorkersAiFallbackModel(model, baseUrl);
+    fallbackModel = auto && auto !== model ? auto : undefined;
+  }
+
+  return { apiKey, baseUrl, endpointUrl, model, fallbackModel };
+}
+
+export function validateAndMergeLlmOutput(parsed, baseline) {
+  if (!isPlainObject(parsed)) return null;
+
+  const summary = sanitizeAndValidateLlmField(parsed.summary, 240, { required: true });
+  if (!summary) return null;
 
   // Validate transition tips array (up to MAX_LLM_TRANSITION_TIPS overrides by transition index)
   const tipByIndex = new Map();
   if (Array.isArray(parsed.transitionTips)) {
     for (const item of parsed.transitionTips.slice(0, MAX_LLM_TRANSITION_TIPS)) {
-      if (!item || typeof item !== 'object') return null;
-      const idx = Number(item.index);
-      const tip = cleanText(item.producerTip, 220);
-      const blendWindow = item.blendWindow ? cleanText(item.blendWindow, 44) : '';
-      if (!Number.isInteger(idx) || idx < 1 || idx > baseline.transitions.length || !tip) return null;
-      if (checkUnsafeString(tip) || (blendWindow && checkUnsafeString(blendWindow))) return null;
-      if (containsBannedAiWord(tip) || (blendWindow && containsBannedAiWord(blendWindow))) return null;
+      if (!isPlainObject(item)) return null;
+      const idx = parseTransitionIndex(item.index);
+      const tip = sanitizeAndValidateLlmField(item.producerTip, 220, { required: true });
+      const blendWindow = sanitizeAndValidateLlmField(item.blendWindow, 44, { required: false });
+      if (!Number.isInteger(idx) || idx < 1 || idx > baseline.transitions.length) return null;
+      if (tip === null || blendWindow === null) return null;
       tipByIndex.set(idx, { producerTip: tip, blendWindow });
     }
   }
 
   // Validate optional extra DAW tip
   let extraChecklistItem = null;
-  if (parsed.dawProTip && typeof parsed.dawProTip === 'object') {
-    const title = cleanText(parsed.dawProTip.title, 72);
-    const detail = cleanText(parsed.dawProTip.detail, 200);
-    if (!title || !detail) return null;
-    if (checkUnsafeString(title) || checkUnsafeString(detail)) return null;
-    if (containsBannedAiWord(title) || containsBannedAiWord(detail)) return null;
+  if (parsed.dawProTip !== undefined && parsed.dawProTip !== null) {
+    if (!isPlainObject(parsed.dawProTip)) return null;
+    const title = sanitizeAndValidateLlmField(parsed.dawProTip.title, 72, { required: true });
+    const detail = sanitizeAndValidateLlmField(parsed.dawProTip.detail, 200, { required: true });
+    if (title === null || detail === null) return null;
     extraChecklistItem = {
       id: 'ai-producer-tip',
       title,
@@ -950,6 +1115,48 @@ function validateAndMergeLlmOutput(parsed, baseline) {
     transitions: mergedTransitions,
     dawChecklist: mergedChecklist,
   };
+}
+
+async function requestLlmAttempt(baseline, config, model, userPrompt, maxTokens, timeoutMs, fetchImpl) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(config.endpointUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.3,
+        max_tokens: maxTokens,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: AI_SET_FLOW_SYSTEM_PROMPT,
+          },
+          {
+            role: 'user',
+            content: userPrompt,
+          },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) return null;
+    const data = await response.json();
+    const parsed = extractUpstreamLlmPayload(data);
+    if (!parsed) return null;
+    return validateAndMergeLlmOutput(parsed, baseline);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function enhanceWithLlm(baseline, config, fetchImpl) {
@@ -993,48 +1200,33 @@ async function enhanceWithLlm(baseline, config, fetchImpl) {
     })),
   };
 
-  const response = await fetchImpl(`${config.baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: config.model,
-      temperature: 0.3,
-      max_tokens: computeLlmMaxTokens(baseline.transitions.length),
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content: AI_SET_FLOW_SYSTEM_PROMPT,
-        },
-        {
-          role: 'user',
-          content: `Generate booth cue notes JSON strictly for this anonymous crate telemetry (dawTarget=${baseline.dawTarget}, energyCurve=${baseline.energyCurve}):\n${JSON.stringify(promptPayload)}`,
-        },
-      ],
-    }),
-    signal: AbortSignal.timeout(12_000),
-  });
+  const userPrompt = `Generate booth cue notes JSON strictly for this anonymous crate telemetry (dawTarget=${baseline.dawTarget}, energyCurve=${baseline.energyCurve}):\n${JSON.stringify(promptPayload)}`;
+  const maxTokens = computeLlmMaxTokens(baseline.transitions.length);
+  const models = config.fallbackModel ? [config.model, config.fallbackModel] : [config.model];
+  const totalBudgetMs = models.length > 1 ? TOTAL_LLM_BUDGET_MS : PRIMARY_ATTEMPT_TIMEOUT_MS;
+  const deadline = Date.now() + totalBudgetMs;
 
-  if (!response.ok) return null;
-  const data = await response.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== 'string' || !content.trim()) return null;
+  for (let idx = 0; idx < models.length; idx++) {
+    const remainingMs = deadline - Date.now();
+    if (idx > 0 && remainingMs < MIN_FALLBACK_TIMEOUT_MS) break;
+    const attemptTimeoutMs = idx === 0
+      ? Math.min(PRIMARY_ATTEMPT_TIMEOUT_MS, Math.max(1, remainingMs))
+      : Math.min(FALLBACK_ATTEMPT_TIMEOUT_MS, remainingMs);
+    if (attemptTimeoutMs <= 0) break;
 
-  const unfenced = content
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/, '');
-
-  let parsed;
-  try {
-    parsed = JSON.parse(unfenced);
-  } catch {
-    return null;
+    const enhanced = await requestLlmAttempt(
+      baseline,
+      config,
+      models[idx],
+      userPrompt,
+      maxTokens,
+      attemptTimeoutMs,
+      fetchImpl,
+    );
+    if (enhanced) return enhanced;
   }
-  return validateAndMergeLlmOutput(parsed, baseline);
+
+  return null;
 }
 
 export async function handleAiSetFlow(request, env = {}, fetchImpl = fetch) {

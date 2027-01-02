@@ -10,6 +10,14 @@ import {
   validatePayload,
   computeLlmMaxTokens,
   selectPriorityTransitions,
+  resolveLlmConfig,
+  extractUpstreamLlmPayload,
+  validateAndMergeLlmOutput,
+  PRIMARY_ATTEMPT_TIMEOUT_MS,
+  FALLBACK_ATTEMPT_TIMEOUT_MS,
+  TOTAL_LLM_BUDGET_MS,
+  WORKERS_AI_LLAMA_MODEL,
+  WORKERS_AI_MISTRAL_MODEL,
   BANNED_AI_WORDS_RE,
   _resetAiSetFlowRateLimit,
 } from '../backend/aiSetFlow.mjs';
@@ -600,4 +608,388 @@ test('UI mount integrity: AiDjSetFlowPanel mounted on BatchPage and KeyBpmDetect
   assert.match(css, /\.asf-deck\b/);
   assert.match(css, /\.asf-pro-bridge\b/);
   assert.equal(/purple|violet|indigo/i.test(css), false, 'avoid generic dark-purple SaaS styling');
+});
+
+test('timeout constants and budget enforce 20s primary + 14s fallback (34s total)', async () => {
+  assert.equal(PRIMARY_ATTEMPT_TIMEOUT_MS, 20_000);
+  assert.equal(FALLBACK_ATTEMPT_TIMEOUT_MS, 14_000);
+  assert.equal(TOTAL_LLM_BUDGET_MS, 34_000);
+
+  const payload = {
+    tracks: SAMPLE_CRATE.slice(0, 3),
+    energyCurve: 'warmup',
+    dawTarget: 'rekordbox',
+  };
+  const validReply = {
+    summary: 'Three-track crate from 122 to 126 BPM with half-time fix on t3.',
+    transitionTips: [
+      { index: 1, blendWindow: '16-bar bass-swap', producerTip: 'Keep lows clean across bar 17 on t1 into t2.' },
+    ],
+  };
+
+  // Primary succeeds -> single 20s timer
+  const timeoutsOk = [];
+  const origSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, ms, ...args) => {
+    timeoutsOk.push(ms);
+    return origSetTimeout(fn, ms, ...args);
+  };
+  try {
+    const res = await handleAiSetFlow(
+      makeRequest(payload),
+      {
+        AI_API_KEY: 'cf-test-key',
+        AI_API_BASE_URL: 'https://api.cloudflare.com/client/v4/accounts/acc123/ai/v1',
+        AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+      },
+      async () => Response.json({ choices: [{ message: { content: JSON.stringify(validReply) } }] }),
+    );
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).mode, 'ai');
+  } finally {
+    globalThis.setTimeout = origSetTimeout;
+  }
+  assert.deepEqual(timeoutsOk, [20_000]);
+
+  // Primary fails -> second 14s timer
+  const timeoutsFailover = [];
+  globalThis.setTimeout = (fn, ms, ...args) => {
+    timeoutsFailover.push(ms);
+    return origSetTimeout(fn, ms, ...args);
+  };
+  try {
+    let call = 0;
+    const res = await handleAiSetFlow(
+      makeRequest(payload),
+      {
+        AI_API_KEY: 'cf-test-key',
+        AI_API_BASE_URL: 'https://api.cloudflare.com/client/v4/accounts/acc123/ai/v1',
+        AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+      },
+      async () => {
+        call++;
+        if (call === 1) return new Response('primary timeout', { status: 504 });
+        return Response.json({ choices: [{ message: { content: JSON.stringify(validReply) } }] });
+      },
+    );
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).mode, 'ai');
+    assert.equal(call, 2);
+  } finally {
+    globalThis.setTimeout = origSetTimeout;
+  }
+  assert.deepEqual(timeoutsFailover, [20_000, 14_000]);
+});
+
+test('resolveLlmConfig supports AI_API_BASE_URL alias, Workers AI auto-pairing, short aliases, and explicit disable', () => {
+  const cfBase = 'https://api.cloudflare.com/client/v4/accounts/acc123/ai/v1';
+
+  // AI_API_BASE_URL alias + trailing slash + Llama -> Mistral auto-pair
+  const cfg1 = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: `${cfBase}///`,
+    AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+  });
+  assert.equal(cfg1.baseUrl, cfBase);
+  assert.equal(cfg1.endpointUrl, `${cfBase}/chat/completions`);
+  assert.equal(cfg1.model, WORKERS_AI_LLAMA_MODEL);
+  assert.equal(cfg1.fallbackModel, WORKERS_AI_MISTRAL_MODEL);
+
+  // AI_BASE_URL takes precedence over AI_API_BASE_URL + Mistral -> Llama auto-pair
+  const cfg2 = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_BASE_URL: `${cfBase}/chat/completions`,
+    AI_API_BASE_URL: 'https://ignored.example/v1',
+    AI_MODEL: WORKERS_AI_MISTRAL_MODEL,
+  });
+  assert.equal(cfg2.endpointUrl, `${cfBase}/chat/completions`);
+  assert.equal(cfg2.model, WORKERS_AI_MISTRAL_MODEL);
+  assert.equal(cfg2.fallbackModel, WORKERS_AI_LLAMA_MODEL);
+
+  // Short Workers AI alias normalization
+  const cfgAlias = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: cfBase,
+    AI_MODEL: 'llama-3.3-70b-instruct-fp8-fast',
+  });
+  assert.equal(cfgAlias.model, WORKERS_AI_LLAMA_MODEL);
+  assert.equal(cfgAlias.fallbackModel, WORKERS_AI_MISTRAL_MODEL);
+
+  const cfgMistralAlias = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: cfBase,
+    AI_MODEL: 'mistral-small-3.1-24b-instruct',
+  });
+  assert.equal(cfgMistralAlias.model, WORKERS_AI_MISTRAL_MODEL);
+  assert.equal(cfgMistralAlias.fallbackModel, WORKERS_AI_LLAMA_MODEL);
+
+  // Default model on Workers AI URL is Llama 3.3 70B with Mistral fallback
+  const cfgDefault = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: cfBase,
+  });
+  assert.equal(cfgDefault.model, WORKERS_AI_LLAMA_MODEL);
+  assert.equal(cfgDefault.fallbackModel, WORKERS_AI_MISTRAL_MODEL);
+
+  // Explicit AI_FALLBACK_MODEL=none / NONE / off / false disables auto-fallback
+  for (const off of ['none', 'NONE', 'off', 'false', 'disabled']) {
+    const cfgOff = resolveLlmConfig({
+      AI_API_KEY: 'cf-key',
+      AI_API_BASE_URL: cfBase,
+      AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+      AI_FALLBACK_MODEL: off,
+    });
+    assert.equal(cfgOff.fallbackModel, undefined, `expected fallback disabled for ${off}`);
+  }
+
+  // Deduplicate identical explicit fallback (with whitespace)
+  const cfgSame = resolveLlmConfig({
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: cfBase,
+    AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+    AI_FALLBACK_MODEL: `  ${WORKERS_AI_LLAMA_MODEL}  `,
+  });
+  assert.equal(cfgSame.fallbackModel, undefined);
+
+  // Non-Workers-AI URL without AI_FALLBACK_MODEL does not auto-pair
+  const cfgOther = resolveLlmConfig({
+    AI_API_KEY: 'sk-key',
+    AI_BASE_URL: 'https://api.openai.com/v1',
+    AI_MODEL: 'gpt-4o-mini',
+  });
+  assert.equal(cfgOther.fallbackModel, undefined);
+});
+
+test('dual-model failover handles abort, HTTP 500, bad JSON, banned word, none-disable, and double failure', async () => {
+  const cfEnv = {
+    AI_API_KEY: 'cf-key',
+    AI_API_BASE_URL: 'https://api.cloudflare.com/client/v4/accounts/acc123/ai/v1',
+    AI_MODEL: WORKERS_AI_LLAMA_MODEL,
+  };
+  const payload = {
+    tracks: SAMPLE_CRATE.slice(0, 3),
+    energyCurve: 'warmup',
+    dawTarget: 'rekordbox',
+  };
+  const goodReply = {
+    summary: 'Three-track crate from 122 to 126 BPM with half-time fix on t3.',
+    transitionTips: [
+      { index: 1, blendWindow: '16-bar bass-swap', producerTip: 'Keep lows tight and swap at bar 17.' },
+    ],
+  };
+
+  // 1) Primary throws AbortError -> fallback succeeds
+  const modelsAbort = [];
+  const resAbort = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    const model = JSON.parse(init.body).model;
+    modelsAbort.push(model);
+    if (model === WORKERS_AI_LLAMA_MODEL) throw new DOMException('Aborted', 'AbortError');
+    return Response.json({ choices: [{ message: { content: JSON.stringify(goodReply) } }] });
+  });
+  assert.equal(resAbort.status, 200);
+  assert.equal((await resAbort.json()).mode, 'ai');
+  assert.deepEqual(modelsAbort, [WORKERS_AI_LLAMA_MODEL, WORKERS_AI_MISTRAL_MODEL]);
+
+  // 2) Primary returns HTTP 500 -> fallback succeeds
+  const models500 = [];
+  const res500 = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    const model = JSON.parse(init.body).model;
+    models500.push(model);
+    if (model === WORKERS_AI_LLAMA_MODEL) return new Response('err', { status: 500 });
+    return Response.json({ choices: [{ message: { content: JSON.stringify(goodReply) } }] });
+  });
+  assert.equal((await res500.json()).mode, 'ai');
+  assert.deepEqual(models500, [WORKERS_AI_LLAMA_MODEL, WORKERS_AI_MISTRAL_MODEL]);
+
+  // 3) Primary returns malformed JSON -> fallback succeeds
+  const modelsBad = [];
+  const resBad = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    const model = JSON.parse(init.body).model;
+    modelsBad.push(model);
+    if (model === WORKERS_AI_LLAMA_MODEL) return Response.json({ choices: [{ message: { content: '{bad' } }] });
+    return Response.json({ choices: [{ message: { content: JSON.stringify(goodReply) } }] });
+  });
+  assert.equal((await resBad.json()).mode, 'ai');
+  assert.deepEqual(modelsBad, [WORKERS_AI_LLAMA_MODEL, WORKERS_AI_MISTRAL_MODEL]);
+
+  // 4) Primary returns banned word ("seamlessly") -> fallback succeeds
+  const modelsBanned = [];
+  const resBanned = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    const model = JSON.parse(init.body).model;
+    modelsBanned.push(model);
+    if (model === WORKERS_AI_LLAMA_MODEL) {
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify({ summary: 'Tracks blend seamlessly across 122-126 BPM.' }) } }],
+      });
+    }
+    return Response.json({ choices: [{ message: { content: JSON.stringify(goodReply) } }] });
+  });
+  assert.equal((await resBanned.json()).mode, 'ai');
+  assert.deepEqual(modelsBanned, [WORKERS_AI_LLAMA_MODEL, WORKERS_AI_MISTRAL_MODEL]);
+
+  // 5) Primary succeeds -> fallback NOT called
+  const modelsOk = [];
+  const resOk = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    modelsOk.push(JSON.parse(init.body).model);
+    return Response.json({ choices: [{ message: { content: JSON.stringify(goodReply) } }] });
+  });
+  assert.equal((await resOk.json()).mode, 'ai');
+  assert.deepEqual(modelsOk, [WORKERS_AI_LLAMA_MODEL]);
+
+  // 6) AI_FALLBACK_MODEL=none skips fallback even on Workers AI URL
+  const modelsNoFallback = [];
+  const resNoFallback = await handleAiSetFlow(
+    makeRequest(payload),
+    { ...cfEnv, AI_FALLBACK_MODEL: 'none' },
+    async (_url, init) => {
+      modelsNoFallback.push(JSON.parse(init.body).model);
+      return new Response('err', { status: 500 });
+    },
+  );
+  assert.equal(resNoFallback.status, 200);
+  assert.equal((await resNoFallback.json()).mode, 'deterministic');
+  assert.deepEqual(modelsNoFallback, [WORKERS_AI_LLAMA_MODEL]);
+
+  // 7) Both primary and fallback fail -> 200 deterministic with private no-store headers
+  const modelsBothFail = [];
+  const resBothFail = await handleAiSetFlow(makeRequest(payload), cfEnv, async (_url, init) => {
+    modelsBothFail.push(JSON.parse(init.body).model);
+    return new Response('down', { status: 502 });
+  });
+  assert.equal(resBothFail.status, 200);
+  assert.equal(resBothFail.headers.get('cache-control'), 'private, no-store');
+  assert.equal(resBothFail.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal((await resBothFail.json()).mode, 'deterministic');
+  assert.deepEqual(modelsBothFail, [WORKERS_AI_LLAMA_MODEL, WORKERS_AI_MISTRAL_MODEL]);
+});
+
+test('extractUpstreamLlmPayload unwraps Cloudflare native {result:{response}}, fences, and prose wrappers', async () => {
+  const payload = {
+    tracks: SAMPLE_CRATE.slice(0, 3),
+    energyCurve: 'warmup',
+    dawTarget: 'rekordbox',
+  };
+  const cueObj = {
+    summary: 'CF-native 122–126 BPM crate with half-time fix on t3.',
+    transitionTips: [
+      { index: 1, blendWindow: '16-bar EQ swap', producerTip: 'Swap lows on phrase bar 17 between t1 and t2.' },
+    ],
+    dawProTip: {
+      title: 'Lock Export Grids',
+      detail: 'Verify 1.1 markers in Rekordbox before syncing to USB.',
+    },
+  };
+
+  // Direct helper checks
+  assert.deepEqual(extractUpstreamLlmPayload({ result: { response: cueObj } }), cueObj);
+  assert.deepEqual(extractUpstreamLlmPayload({ result: { response: [cueObj] } }), cueObj);
+  assert.deepEqual(extractUpstreamLlmPayload({ response: JSON.stringify(cueObj) }), cueObj);
+  assert.equal(extractUpstreamLlmPayload(null), null);
+  assert.equal(extractUpstreamLlmPayload({}), null);
+
+  // 1) Cloudflare native { result: { response: object } }
+  const resObj = await handleAiSetFlow(
+    makeRequest(payload),
+    { AI_API_KEY: 'cf-key', AI_API_BASE_URL: 'https://api.cloudflare.com/client/v4/accounts/a/ai/v1' },
+    async () => Response.json({ result: { response: cueObj } }),
+  );
+  assert.equal(resObj.status, 200);
+  const jsonObj = await resObj.json();
+  assert.equal(jsonObj.mode, 'ai');
+  assert.equal(jsonObj.summary, cueObj.summary);
+  assert.equal(jsonObj.transitions[0].blendWindow, '16-bar EQ swap');
+  assert.ok(jsonObj.dawChecklist.some((item) => item.id === 'ai-producer-tip'));
+
+  // 2) Cloudflare native fenced string with surrounding prose
+  const resFenced = await handleAiSetFlow(
+    makeRequest(payload),
+    { AI_API_KEY: 'cf-key', AI_API_BASE_URL: 'https://api.cloudflare.com/client/v4/accounts/a/ai/v1' },
+    async () => Response.json({
+      result: { response: `Here is your cue sheet:\n\`\`\`json\n${JSON.stringify(cueObj)}\n\`\`\`\nDone!` },
+    }),
+  );
+  assert.equal(resFenced.status, 200);
+  assert.equal((await resFenced.json()).mode, 'ai');
+
+  // 3) OpenAI choices[0].message.content wrapped in prose without fences
+  const resProse = await handleAiSetFlow(
+    makeRequest(payload),
+    { AI_API_KEY: 'sk-test' },
+    async () => Response.json({
+      choices: [{ message: { content: `Cue notes below:\n${JSON.stringify(cueObj)}\nEnjoy the set.` } }],
+    }),
+  );
+  assert.equal(resProse.status, 200);
+  const jsonProse = await resProse.json();
+  assert.equal(jsonProse.mode, 'ai');
+  assert.equal(jsonProse.summary, cueObj.summary);
+});
+
+test('Mistral single-element string array auto-join tolerance and strict rejection of invalid/PII/banned arrays', () => {
+  const validated = validatePayload({
+    tracks: SAMPLE_CRATE.slice(0, 3),
+    energyCurve: 'warmup',
+    dawTarget: 'rekordbox',
+  });
+  assert.equal(validated.ok, true);
+  const baseline = buildDeterministicSetFlow(validated.data);
+
+  // Valid single-element string arrays + string numeric index "1"
+  const merged = validateAndMergeLlmOutput({
+    summary: ['Clean 122–126 BPM crate with t3 half-time correction.'],
+    transitionTips: [
+      {
+        index: '1',
+        blendWindow: ['16-bar HPF blend'],
+        producerTip: ['Roll 180Hz HPF over bars 9–16 then swap bass on bar 17.'],
+      },
+    ],
+    dawProTip: {
+      title: ['Check Rekordbox Master Tempo'],
+      detail: ['Keep Master Tempo active with ±10% pitch range for clean blends.'],
+    },
+  }, baseline);
+  assert.ok(merged);
+  assert.equal(merged.mode, 'ai');
+  assert.equal(merged.summary, 'Clean 122–126 BPM crate with t3 half-time correction.');
+  assert.equal(merged.transitions[0].blendWindow, '16-bar HPF blend');
+  assert.equal(merged.transitions[0].producerTip, 'Roll 180Hz HPF over bars 9–16 then swap bass on bar 17.');
+  assert.ok(merged.dawChecklist.some((c) => c.id === 'ai-producer-tip' && c.title === 'Check Rekordbox Master Tempo'));
+
+  // Reject invalid, multi-element, non-string, banned-word, PII, and path arrays
+  const badSummaries = [
+    [],
+    ['first', 'second'],
+    [42],
+    [null],
+    ['Tracks blend seamlessly across 124 BPM.'],
+    ['Email dj@studio.com for pack'],
+    ['C:\\Users\\dj\\track.wav'],
+  ];
+  for (const bad of badSummaries) {
+    assert.equal(validateAndMergeLlmOutput({ summary: bad, transitionTips: [] }, baseline), null, `expected null for ${JSON.stringify(bad)}`);
+  }
+
+  // Reject banned word inside tip array and invalid string index
+  assert.equal(
+    validateAndMergeLlmOutput({
+      summary: 'Valid crate summary.',
+      transitionTips: [{ index: 1, producerTip: ['Mix seamlessly at bar 9.'] }],
+    }, baseline),
+    null,
+  );
+  assert.equal(
+    validateAndMergeLlmOutput({
+      summary: 'Valid crate summary.',
+      transitionTips: [{ index: '1.5', producerTip: 'Valid tip.' }],
+    }, baseline),
+    null,
+  );
+  assert.equal(
+    validateAndMergeLlmOutput({
+      summary: 'Valid crate summary.',
+      dawProTip: 'not-an-object',
+    }, baseline),
+    null,
+  );
 });
