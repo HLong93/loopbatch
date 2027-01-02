@@ -256,6 +256,13 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
 
   const result = apiResult ?? localResult
   const outlierIds = useMemo(() => new Set(result.outliers.map((o) => o.trackId)), [result.outliers])
+  const needsRenameCount = result.filenameAudit.needsRenameCount
+  const showFullProBridge = needsRenameCount > 3 || tracks.length > 3
+  const proHref = sourcePath === '/batch/' ? '#pro' : '/batch/?from=ai-set-flow&workflow=naming-audit#pro'
+  const freeBatchHref = sourcePath === '/batch/' ? '#main' : '/batch/?from=ai-set-flow'
+  const sampleProFiles = result.filenameAudit.items.slice(0, 3)
+  const sampleTrack = result.orderedTracks[0]
+  const sampleAudit = sampleProFiles[0]
 
   function applyPreset(presetId: string) {
     const preset = CRATE_PRESETS.find((p) => p.id === presetId)
@@ -685,6 +692,15 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
             </div>
           </div>
 
+          {tracks.length > 3 ? (
+            <p className="asf-cue-tier-note">
+              Cue sheet export (.csv / .md) is free. Need to batch-rename real WAV/MP3/M4A files? Free renames 3 loops/ZIP;{' '}
+              <a href={proHref} className="asf-cue-tier-link">
+                LoopBatch Pro ($4.99 once) renames up to 50 loops/batch + mapping.csv →
+              </a>
+            </p>
+          ) : null}
+
           <ol className="asf-cue-list">
             {result.transitions.map((tr) => {
               const pitchLabel = `${tr.pitchShiftPct > 0 ? '+' : ''}${tr.pitchShiftPct}%`
@@ -775,6 +791,58 @@ export default function AiDjSetFlowPanel({ sourcePath = '/batch/' }: { sourcePat
               </li>
             ))}
           </ul>
+
+          {showFullProBridge ? (
+            <div className="asf-pro-bridge is-highlight" data-asf-pro-bridge="highlight">
+              <span className="asf-pro-eyebrow">LOOPBATCH PRO · $4.99 ONE-TIME</span>
+              <h4 className="asf-pro-heading">
+                {needsRenameCount > 0
+                  ? `Ready to batch-rename all ${needsRenameCount} files to BPM_Key_Title + export mapping.csv?`
+                  : `Ready to batch-rename all ${tracks.length} loops to BPM_Key_Title + export mapping.csv?`}
+              </h4>
+              <p className="asf-pro-copy">
+                Free tier renames 3 loops per ZIP. LoopBatch Pro processes up to 50 loops/batch (64 MB total) with custom BPM_Key_Title naming + CSV manifest.
+              </p>
+              <details className="asf-pro-sample">
+                <summary>See a sample Pro ZIP file list &amp; mapping.csv</summary>
+                <div className="asf-pro-sample-code">
+                  {sampleProFiles.map((item) => (
+                    <div key={item.trackId}>{item.suggestedFilename}</div>
+                  ))}
+                  <div className="asf-pro-sample-divider">mapping.csv</div>
+                  <div>Original,Exported,BPM,Key,Camelot</div>
+                  {sampleTrack && sampleAudit ? (
+                    <div>
+                      {sampleAudit.currentLabel},{sampleAudit.suggestedFilename},{sampleTrack.effectiveBpm},{sampleTrack.keyName},{sampleTrack.camelot}
+                    </div>
+                  ) : null}
+                </div>
+              </details>
+              <ul className="asf-pro-trust">
+                <li>Unlocks Pro in this browser immediately after payment confirms (up to 50 loops/batch).</li>
+                <li>One-time $4.99 USD before tax. No subscription.</li>
+                <li>100% offline Web Audio decoding — your audio files never upload to any server.</li>
+              </ul>
+              <div className="asf-pro-actions">
+                <a href={proHref} className="asf-pro-cta" data-asf-pro-bridge-cta="true">
+                  Review LoopBatch Pro — $4.99 once
+                </a>
+                <a href={freeBatchHref} className="asf-pro-fallback">
+                  Keep exporting 3 loops at a time for free
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div className="asf-pro-bridge is-compact" data-asf-pro-bridge="compact">
+              <p className="asf-pro-copy">
+                Free tier renames 3 loops per ZIP locally. Scaling up a sample pack? LoopBatch Pro processes up to 50 loops/batch (64 MB total) with BPM_Key_Title + mapping.csv — one-time $4.99 USD before tax. No subscription.
+              </p>
+              <a href={proHref} className="asf-pro-cta is-compact" data-asf-pro-bridge-cta="true">
+                Review LoopBatch Pro — $4.99 once
+              </a>
+            </div>
+          )}
+
           <div className="asf-privacy-foot">
             <span>Filename checks run locally. Copied and downloaded cue sheets include your track titles.</span>
           </div>

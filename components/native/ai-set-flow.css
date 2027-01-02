@@ -900,6 +900,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+.asf-cue-tier-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #fffdf8;
+  border: 1px solid var(--asf-paper-line);
+  border-left: 3px solid var(--asf-paper-amber);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--asf-paper-muted);
+}
+
+.asf-cue-tier-link {
+  color: var(--asf-paper-orange);
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
 /* ── Transition Cue Timeline inside Warm Sheet ────────────────────────── */
 .asf-cue-list {
   list-style: none;
@@ -1176,6 +1194,166 @@
   overflow-wrap: anywhere;
 }
 
+/* ── $4.99 LoopBatch Pro Naming Conversion Bridge ─────────────────────── */
+.asf-pro-bridge {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--asf-recess);
+  border: 1px solid var(--asf-line-strong);
+  min-width: 0;
+}
+
+.asf-pro-bridge.is-highlight {
+  background: linear-gradient(180deg, #1b1613 0%, #10131b 100%);
+  border-color: rgba(255, 90, 31, 0.55);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.14);
+}
+
+.asf-pro-bridge.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.asf-pro-eyebrow {
+  font: 800 0.68rem/1.2 var(--asf-mono);
+  letter-spacing: 0.08em;
+  color: var(--asf-amber);
+}
+
+.asf-pro-heading {
+  margin: 0;
+  font-family: var(--asf-display);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.asf-pro-copy {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.asf-pro-sample {
+  border-radius: 7px;
+  border: 1px solid var(--asf-line);
+  background: #090c12;
+  padding: 7px 9px;
+}
+
+.asf-pro-sample summary {
+  cursor: pointer;
+  font: 700 0.76rem/1.3 var(--asf-mono);
+  color: var(--asf-amber);
+  list-style-position: inside;
+}
+
+.asf-pro-sample-code {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--asf-line-strong);
+  display: grid;
+  gap: 2px;
+  font: 600 0.72rem/1.4 var(--asf-mono);
+  color: #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+.asf-pro-sample-divider {
+  margin-top: 5px;
+  color: var(--asf-emerald);
+  font-weight: 700;
+}
+
+.asf-pro-trust {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--asf-muted);
+}
+
+.asf-pro-trust li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.asf-pro-trust li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--asf-emerald);
+}
+
+.asf-pro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 2px;
+}
+
+.asf-pro-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--asf-orange);
+  border: 1px solid #ff7038;
+  color: #0b0d12;
+  font-family: var(--asf-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.asf-pro-cta:hover {
+  background: #ff7038;
+}
+
+.asf-pro-cta.is-compact {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 0.8rem;
+}
+
+.asf-pro-cta:focus-visible,
+.asf-pro-fallback:focus-visible,
+.asf-cue-tier-link:focus-visible,
+.asf-pro-sample summary:focus-visible {
+  outline: 2px solid var(--asf-amber);
+  outline-offset: 2px;
+}
+
+.asf-pro-fallback {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.asf-pro-fallback:hover {
+  color: var(--asf-amber);
+}
+
 .asf-privacy-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1263,5 +1441,20 @@
 
   .asf-crate-row .asf-energy-pips {
     grid-column: 1 / 2;
+  }
+
+  .asf-pro-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .asf-pro-cta {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .asf-pro-fallback {
+    text-align: center;
   }
 }
