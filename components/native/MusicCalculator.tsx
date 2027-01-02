@@ -217,7 +217,13 @@ function TempoChangeCalculator(){
     <aside className="tempo-handoff" aria-label="Next studio steps">
       <div className="tempo-handoff-detect">
         <span>Don’t know the original BPM?</span>
-        <a href="/bpm-key-detector/">Detect BPM &amp; key locally →</a>
+        <a href="/mp3-bpm-calculator/">Measure MP3/WAV BPM locally →</a>
+        {' · '}
+        <a href="/bpm-key-detector/">Detect BPM &amp; key →</a>
+      </div>
+      <div className="tempo-handoff-detect">
+        <span>Converting total bars into song length first?</span>
+        <a href="/loop-length-calculator/">Bars to Seconds &amp; Song Length Calculator →</a>
       </div>
     </aside>
 

@@ -1,14 +1,19 @@
 {
   "title": "Bars to Seconds Calculator by BPM | LoopBatch",
-  "description": "Convert bars to seconds from BPM in 4/4, 3/4 or 6/8, or calculate BPM from a measured loop length before setting your DAW grid.",
+  "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
   "h1": "Bars to Seconds Calculator",
-  "heroText": "Convert bars to seconds by BPM in 4/4, 3/4 or 6/8, or recover tempo from a trimmed loop length.",
+  "heroText": "Convert bars to seconds or full song length (m:ss) by BPM in 4/4, 3/4 or 6/8, or recover tempo from a trimmed clip.",
   "ctas": [],
   "sections": [
     {
       "id": "method",
       "title": "Count the pulses between edit points",
-      "body": "For a 4-bar phrase in 4/4, count 4 × 4 = 16 quarter-note beats. Multiply by 60 and divide by 120 BPM to get 8 seconds. For a 42-bar section in 4/4 at 128 BPM, 168 × 60 ÷ 128 = 78.75 seconds — and dividing those same 10,080 beat-seconds by 78.75 seconds recovers 128 BPM."
+      "body": "For a 4-bar phrase in 4/4, count 4 × 4 = 16 quarter-note beats. Multiply by 60 and divide by 120 BPM to get 8 seconds (0:08). For a 42-bar section in 4/4 at 128 BPM, 168 × 60 ÷ 128 = 78.75 seconds (1:18.75) — and dividing those same 10,080 beat-seconds by 78.75 seconds recovers 128 BPM."
+    },
+    {
+      "id": "song-length-guide",
+      "title": "How to use this as a Song Length Calculator",
+      "body": "Add the bars across your arrangement—for example, an 8-bar intro, two 16-bar verses, three 16-bar choruses, and an 8-bar outro total 96 bars. Multiply total bars by beats per bar, multiply by 60, and divide by BPM: at 120 BPM in 4/4, 96 × 4 × 60 ÷ 120 = 192 seconds (3:12). Need to see how raising or lowering BPM changes that final song length? Open the [Tempo Change Calculator](/tempo-change-calculator/) to get exact playback rate, speed %, and stretched duration, or check an unknown track’s tempo locally in the [MP3 BPM Calculator](/mp3-bpm-calculator/)."
     },
     {
       "id": "example",
@@ -17,19 +22,31 @@
   ],
   "faq": [
     {
+      "question": "How do I calculate full song length from BPM and total bars?",
+      "answer": "Use Song Length (seconds) = Total Bars × Beats per Bar × 60 ÷ BPM, then read the m:ss readout above. In 4/4 time, a 96-bar pop song at 120 BPM runs 192 seconds (3:12), while a 160-bar club extended mix at 128 BPM runs exactly 300 seconds (5:00). For multi-tempo scores with BPM changes mid-song, use the [Tempo Map Calculator](/tempo-map-calculator/)."
+    },
+    {
+      "question": "How many bars is a 3-minute song at 120 BPM or 128 BPM?",
+      "answer": "At 120 BPM in 4/4, one bar lasts 2 seconds, so a 3:00 (180-second) song is exactly 90 bars. At 128 BPM in 4/4, one bar lasts 1.875 seconds, so 96 bars equals exactly 3:00 (180 seconds). At 140 BPM in 4/4 (typical trap or hip-hop), 105 bars equals 3:00."
+    },
+    {
+      "question": "How does changing a song’s BPM affect its total length?",
+      "answer": "Song duration moves inversely with tempo: speeding a 3:00 (180-second) track from 100 BPM to 120 BPM multiplies playback rate by 1.2x (+20% speed) and shortens the track to 150 seconds (2:30). Use the [Tempo Change Calculator](/tempo-change-calculator/) to calculate exact playback rate, length %, and new song duration."
+    },
+    {
       "question": "Where should I trim a drum loop?",
       "answer": "Measure from the first downbeat of bar one to the downbeat of bar five for a four-bar loop. Leave out the reverb tail: that decay can overlap the repeat on a separate track. Including it in the measurement makes the inferred tempo too slow."
     },
     {
       "question": "Which loops can go straight to Batch Rename?",
-      "answer": "Short loops up to 30 seconds and 8 MB per WAV, MP3 or M4A file fit Batch Rename (free for up to 3 loops per ZIP; LoopBatch Pro is $4.99 once for up to 50 loops and 64 MB total per batch, with Key, Camelot tags and a CSV manifest). Longer clips over 30 seconds can be measured in the BPM & Key Detector or trimmed to 30 seconds or less first."
+      "answer": "Short loops up to 30 seconds and 8 MB per WAV, MP3 or M4A file fit Batch Rename (free for up to 3 loops per ZIP; LoopBatch Pro is $4.99 once for up to 50 loops and 64 MB total per batch, with Key, Camelot tags and a CSV manifest). Longer clips over 30 seconds can be measured in the [MP3 BPM Calculator](/mp3-bpm-calculator/) or [BPM & Key Detector](/bpm-key-detector/), or trimmed to 30 seconds or less first."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Bars to Seconds Calculator by BPM | LoopBatch",
-    "description": "Convert bars to seconds from BPM in 4/4, 3/4 or 6/8, or calculate BPM from a measured loop length before setting your DAW grid.",
+    "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {

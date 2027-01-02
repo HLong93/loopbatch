@@ -20,6 +20,7 @@ export default function HomePage({content,route,config}:NativeRouteProps){
    <HeroTool id="tool" title={content.h1} intro={content.heroText?<Copy text={content.heroText}/>:undefined}>
     <Analyzer choose={primaryCta?.label}/>
     <nav aria-label="Related tempo tools" className="ss-quick-links">
+     <a href="/mp3-bpm-calculator/">MP3 BPM calculator</a>
      <a href="/bpm-key-detector/">Detect key &amp; BPM</a>
      <a href="/batch/">Batch rename 3 loops free</a>
      <a href="/tap-tempo/">Tap tempo</a>

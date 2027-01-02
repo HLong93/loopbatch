@@ -2,6 +2,10 @@
    Self-contained Hardware Studio Deck + Warm Archival Booth Cue Sheet.
    Strictly scoped under .asf-* — zero edits to app/globals.css or batch-pricing.css. */
 
+.asf-anchor-target {
+  scroll-margin-top: 96px;
+}
+
 .asf-deck {
   --asf-chassis: #10131b;
   --asf-panel: #151923;

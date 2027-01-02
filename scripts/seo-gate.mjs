@@ -183,7 +183,9 @@ async function run() {
     const llms = await guide.text()
     assert.equal(llms, readFileSync(new URL('../app/llms.txt/guide.md', import.meta.url), 'utf8'))
     for (const url of primaryIndexed) assert(llms.includes(`](${url})`), `missing llms.txt entry: ${url}`)
-    assert(/^[A-Za-z0-9-]{8,128}$/.test((await plain('/indexnow-key.txt')).trim()), 'invalid IndexNow key file')
+    const indexNowKey = '7c9e2a4f8b1d6e30a5c8f2b4d9e17a63'
+    assert.equal((await plain(`/${indexNowKey}.txt`)).trim(), indexNowKey, 'invalid IndexNow key file')
+    await (await get('/indexnow-key.txt', 404)).body?.cancel()
     for (const [assetPath, mime] of [
       ['/brand/logo.svg', 'image/svg+xml'],
       ['/press/loopbatch-home.png', 'image/png'],

@@ -5,6 +5,7 @@
 ## Measure a loop
 
 - [Audio BPM calculator](https://audiobpmcalculator.com/): Select a loop, check confidence and listen for a half-time or double-time reading before choosing a filename.
+- [MP3 BPM calculator](https://audiobpmcalculator.com/mp3-bpm-calculator/): Measure the BPM of an MP3, WAV or M4A locally in the browser with Web Audio and a WASM MP3 fallback, verify half/double-time, or jump to 50-loop Pro batch renaming ($4.99 once).
 - [BPM and key detector](https://audiobpmcalculator.com/bpm-key-detector/): Estimate tempo and key for one loop for free. Check the result by ear.
 - [Tap tempo](https://audiobpmcalculator.com/tap-tempo/): Tap or press Space to compare BPM, stability, half and double tempo, and quarter-note delay times.
 - [BPM to milliseconds](https://audiobpmcalculator.com/bpm-to-ms/): For positive BPM, a quarter note lasts 60,000 / BPM milliseconds. At 120 BPM that is 500 ms; an eighth note is 250 ms and a dotted eighth is 375 ms.
@@ -23,7 +24,7 @@
 - [Half-time and double-time BPM tag checker](https://audiobpmcalculator.com/half-time-double-time-bpm/): Compare tempo candidates with genre ranges and bar lengths.
 - [Loop length in samples calculator](https://audiobpmcalculator.com/loop-length-samples-calculator/): Convert bars, beats, seconds, milliseconds and sample frames at 44.1, 48 or 96 kHz.
 
-- [BPM to ms delay calculator](https://audiobpmcalculator.com/bpm-to-ms-delay-calculator/): Compare delay times and reverb pre-delay across genre presets.
+- [Genre delay time presets & note grid](https://audiobpmcalculator.com/bpm-to-ms-delay-calculator/): Quick one-click delay snapshots for Hip-hop (90), House (124), Techno (135) and DnB (174 BPM) with a 1/1–1/64 straight, dotted and triplet ms grid; use /bpm-to-ms/ for audio echo preview, reverb decay math and LFO Hz.
 - [Camelot wheel key chart](https://audiobpmcalculator.com/camelot-wheel-key-chart/): Find neighboring keys and relative major or minor pairs to audition.
 - [DAW batch rename guide](https://audiobpmcalculator.com/daw-bpm-batch-rename-guide/): Preview filename conventions before renaming loops.
 
@@ -38,7 +39,7 @@
 
 ## More tools and guides
 
-- [Loop length calculator](https://audiobpmcalculator.com/loop-length-calculator/): Convert bars to seconds or estimate BPM from duration.
+- [Loop & song length calculator](https://audiobpmcalculator.com/loop-length-calculator/): Convert bars to seconds or full song length (mm:ss) from BPM in 4/4, 3/4 or 6/8, or recover BPM from a measured duration.
 - [Tempo change calculator](https://audiobpmcalculator.com/tempo-change-calculator/): Compare duration and pitch after a speed change.
 - [Samples to milliseconds](https://audiobpmcalculator.com/samples-to-ms/): Convert sample frames and milliseconds at 44.1–192 kHz, estimate DAW buffer and plug-in PDC latency compensation, and compare 44.1/48/96 kHz reference tables.
 - [Metronome](https://audiobpmcalculator.com/metronome/): Practice with a click.

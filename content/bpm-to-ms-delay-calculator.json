@@ -1,13 +1,52 @@
 {
-  "title":"BPM to ms Delay Calculator & Genre Chart | LoopBatch",
-  "description":"Pick a genre or type your BPM to compare straight, dotted and triplet delays from whole notes to 1/64, with a reverb pre-delay starting point.",
-  "h1":"BPM to ms delay calculator",
-  "heroText":"Pick a tempo above, then turn off sync on your delay. Enter the value in milliseconds, not beats. Genre buttons are examples, not tempo limits.",
-  "ctas":[],
-  "sections":[
-    {"id":"pair","title":"Fit two effects around one vocal","body":"At 120 BPM, set a single delay tap to 375 ms. That lands three sixteenths after the dry vocal. Start with feedback at zero so you can hear whether the repeat masks the next syllable. If it does, try a straight eighth at 250 ms before turning up feedback."},
-    {"id":"space","title":"Leave the consonant dry","body":"On a separate reverb return, try 31.25 ms of pre-delay (1/64 at 120 BPM). This offsets the start of the room sound, not its decay. If the room feels detached, shorten the gap. A plug-in capped at 20 ms cannot reproduce 31.25 ms; use a shorter setting rather than changing the song tempo."},
-    {"id":"math","title":"Check the arithmetic","body":"Assuming the BPM counts quarter notes, a whole note takes 240,000 ÷ BPM milliseconds. Divide by the note denominator, then multiply by 1.5 for a dot or 2/3 for a triplet. At 90 BPM an eighth-note triplet is 222.22 ms. Values round only after the calculation."}
+  "title": "Genre Delay Time Presets & Note Grid (BPM to ms) | LoopBatch",
+  "description": "Quick genre delay time presets for Hip-hop (90), House (124), Techno (135) & DnB (174 BPM) with a 1/1–1/64 straight, dotted & triplet ms grid.",
+  "h1": "Genre Delay Time Presets & Quick Note Grid",
+  "heroText": "Tap a genre preset (Hip-hop 90, House 124, Techno 135, or Drum & Bass 174 BPM) or enter any tempo for a fast 1/1–1/64 straight, dotted, and triplet ms note grid. Want audio echo preview, custom reverb decay math (total − pre-delay), and LFO Hz rates? Open the full [BPM to Delay & Reverb Calculator](/bpm-to-ms/).",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "pair",
+      "title": "Fit two effects around one vocal",
+      "body": "At 120 BPM, set a single delay tap to 375 ms. That lands three sixteenths after the dry vocal. Start with feedback at zero so you can hear whether the repeat masks the next syllable. If it does, try a straight eighth at 250 ms before turning up feedback—or audition four live echoes inside the [BPM to Delay & Reverb Calculator](/bpm-to-ms/)."
+    },
+    {
+      "id": "space",
+      "title": "Leave the consonant dry",
+      "body": "On a separate reverb return, try 31.25 ms of pre-delay (1/64 at 120 BPM). This offsets the start of the room sound, not its decay. If the room feels detached, shorten the gap. Need exact Room, Plate, and Hall decay budgets (`total − pre-delay = decay`)? Switch to the [BPM to Delay & Reverb Calculator](/bpm-to-ms/)."
+    },
+    {
+      "id": "tool-roles",
+      "title": "Which LoopBatch delay tool fits your task?",
+      "body": "Use this page as a lightweight one-click genre delay sheet for Hip-hop (90), House (124), Techno (135), and Drum & Bass (174 BPM). Open the main [BPM to Delay & Reverb Calculator](/bpm-to-ms/) when you want playable echo previews, custom reverb pre-delay/decay math, LFO Hz sync, or the embeddable widget. Browse the [BPM Delay Chart (60–200 BPM)](/bpm-delay-chart/) when comparing multiple tempos side by side—or detect an unknown track’s BPM locally first with the [MP3 BPM Calculator](/mp3-bpm-calculator/)."
+    },
+    {
+      "id": "math",
+      "title": "Check the arithmetic",
+      "body": "Assuming the BPM counts quarter notes, a whole note takes 240,000 ÷ BPM milliseconds. Divide by the note denominator, then multiply by 1.5 for a dot or 2/3 for a triplet. At 90 BPM an eighth-note triplet is 222.22 ms. Values round only after the calculation."
+    }
   ],
-  "schema":{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BPM to ms Delay Calculator","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}}
+  "faq": [
+    {
+      "question": "What is the difference between this Genre Delay Preset sheet and the main BPM to ms calculator?",
+      "answer": "This page focuses on quick one-click genre presets (90, 124, 135, and 174 BPM) and a compact 1/1–1/64 millisecond table. Use the main [BPM to Delay & Reverb Calculator](/bpm-to-ms/) when you need audio echo previews, custom reverb decay math (total length minus pre-delay), LFO rates in Hz, half/double-time buttons, or the embeddable widget."
+    },
+    {
+      "question": "What if I do not know my MP3 or loop’s BPM yet?",
+      "answer": "Measure one file locally in the [MP3 BPM Calculator](/mp3-bpm-calculator/) with zero uploads, or rename 3 loops free (up to 50 loops + Key/Camelot + mapping.csv for $4.99 once in Pro) in [Batch Rename](/batch/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Genre Delay Time Presets & Note Grid (BPM to ms) | LoopBatch",
+    "description": "Quick genre delay time presets for Hip-hop (90), House (124), Techno (135) & DnB (174 BPM) with a 1/1–1/64 straight, dotted & triplet ms grid.",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
 }

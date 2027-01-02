@@ -87,6 +87,30 @@ export const loopLengthDefaults: LoopLengthInput = {
   seconds: '8',
 }
 
+export type SongLengthPreset = {
+  id: string
+  label: string
+  detail: string
+  bars: string
+  bpm: string
+  meter: LoopMeterKey
+}
+
+export const songLengthPresets: readonly SongLengthPreset[] = [
+  { id: 'loop-4', label: '4-bar loop', detail: '120 BPM · 0:08', bars: '4', bpm: '120', meter: '4' },
+  { id: 'trap-80', label: 'Hip-hop / Trap · 80 bars', detail: '140 BPM · 2:17.14', bars: '80', bpm: '140', meter: '4' },
+  { id: 'pop-96', label: 'Radio Pop · 96 bars', detail: '120 BPM · 3:12', bars: '96', bpm: '120', meter: '4' },
+  { id: 'club-160', label: 'Club Extended · 160 bars', detail: '128 BPM · 5:00', bars: '160', bpm: '128', meter: '4' },
+] as const
+
+export type SongSectionRow = {
+  id: string
+  label: string
+  bars: number
+  secondsText: string
+  mmSsText: string
+}
+
 export const fourBarExampleInput: LoopLengthInput = {
   mode: 'reverse',
   meter: '4',
@@ -106,6 +130,7 @@ export type LoopLengthResult = {
   durationValue: string
   tempoText: string
   durationText: string
+  songLengthText: string
   primaryLabel: 'Loop length' | 'Tempo'
   primaryValue: string
   formulaTrace: string
@@ -208,6 +233,44 @@ export function formatLoopNumber(n: number, digits = 6): string {
   return formatFixedTrimmed(n, digits)
 }
 
+export function formatSongLengthMmSs(durationSeconds: number): string {
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return '0:00'
+  const roundedCentis = Math.round(durationSeconds * 100)
+  const totalWholeSeconds = Math.floor(roundedCentis / 100)
+  const centis = roundedCentis % 100
+  const hours = Math.floor(totalWholeSeconds / 3600)
+  const minutes = Math.floor((totalWholeSeconds % 3600) / 60)
+  const seconds = totalWholeSeconds % 60
+  const frac = centis === 0 ? '' : `.${String(centis).padStart(2, '0').replace(/0+$/, '')}`
+  const secStr = `${String(seconds).padStart(2, '0')}${frac}`
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${secStr}`
+  }
+  return `${minutes}:${secStr}`
+}
+
+const SONG_SECTION_TEMPLATE: readonly { id: string; label: string; bars: number }[] = [
+  { id: 'intro', label: 'Intro (8 bars)', bars: 8 },
+  { id: 'verse', label: 'Verse / Chorus (16 bars)', bars: 16 },
+  { id: 'radio', label: 'Full Radio Song (96 bars)', bars: 96 },
+  { id: 'club', label: 'Club Extended (160 bars)', bars: 160 },
+]
+
+export function calculateSongSectionRows(tempoBpm: number, meterKey: LoopMeterKey): SongSectionRow[] {
+  if (!Number.isFinite(tempoBpm) || tempoBpm <= 0) return []
+  const meter = getLoopMeter(meterKey)
+  return SONG_SECTION_TEMPLATE.map(section => {
+    const secs = (60 * section.bars * meter.beatsPerBar) / tempoBpm
+    return {
+      id: section.id,
+      label: section.label,
+      bars: section.bars,
+      secondsText: `${formatFixedTrimmed(secs, 2)} s`,
+      mmSsText: formatSongLengthMmSs(secs),
+    }
+  })
+}
+
 export function validateLoopLengthField(key: LoopNumericField, raw: string): string | undefined {
   const trimmed = raw.trim()
   const { min, max, integer } = LOOP_FIELD_LIMITS[key]
@@ -264,6 +327,7 @@ export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | 
   )
   const tempoText = `${tempoValue} BPM`
   const durationText = `${durationValue} s`
+  const songLengthText = formatSongLengthMmSs(durationSeconds)
   const beatUnitWords = meter.value === '2' ? 'dotted-quarter beats' : 'quarter-note beats'
   const formulaTrace = input.mode === 'reverse'
     ? `${beats} ${beatUnitWords} × 60 ÷ ${durationValue} s = ${tempoText}`
@@ -282,6 +346,7 @@ export function calculateLoopLength(input: LoopLengthInput): LoopLengthResult | 
     durationValue,
     tempoText,
     durationText,
+    songLengthText,
     primaryLabel: input.mode === 'reverse' ? 'Tempo' : 'Loop length',
     primaryValue: input.mode === 'reverse' ? tempoText : durationText,
     formulaTrace,
