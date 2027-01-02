@@ -24,7 +24,7 @@ const publicPaths=new Set([
  '/', '/batch/', '/tap-tempo/', '/pricing/', '/loop-length-calculator/', '/bpm-to-ms/',
  '/tempo-change-calculator/', '/metronome/', '/swing-calculator/', '/half-time-double-time/',
  '/sample-name-generator/', '/samples-to-ms/', '/bpm-key-detector/', '/sample-pack-validator/', '/audio-batch-splitter/',
- '/guides/ableton-original-clip-bpm/', '/guides/ableton-auto-detect-bpm/', '/vs-mixed-in-key/', '/vs-tunebat/', '/help/', '/for-beatmakers/',
+ '/guides/ableton-original-clip-bpm/', '/guides/ableton-auto-detect-bpm/', '/ableton-find-bpm-of-clip/', '/vs-mixed-in-key/', '/vs-tunebat/', '/help/', '/for-beatmakers/',
  '/invoice/', '/methodology/', '/es/', '/de/', '/fr/', '/ja/', '/pt/',
 ])
 function clarityTagUrl(){

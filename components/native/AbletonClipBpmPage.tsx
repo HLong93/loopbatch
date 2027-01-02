@@ -23,6 +23,7 @@ export default function AbletonClipBpmPage({config, content, route}: NativeRoute
         <div className="ss-cluster">
           <a href="#measure-unwarped">Measure a clip</a>
           <a href="#worked-examples">Compare loop lengths</a>
+          <a href="/ableton-find-bpm-of-clip/">Compare 4 Ableton clip BPM methods</a>
           <a href="/guides/ableton-auto-detect-bpm/">Fix Auto-Warp half/double-time</a>
         </div>
       </Section>
@@ -41,6 +42,7 @@ export default function AbletonClipBpmPage({config, content, route}: NativeRoute
           <li><a href="/bpm-key-detector/">Detect BPM and key for a Camelot filename</a></li>
           <li><a href="/loop-length-calculator/">Check the expected loop length</a></li>
           <li><a href="/half-time-double-time/">Compare half-time and double-time tempos</a></li>
+          <li><a href="/ableton-find-bpm-of-clip/">Compare 4 Ableton clip BPM methods &amp; quick-reference cheat sheet</a></li>
           <li><a href="/guides/ableton-auto-detect-bpm/">Fix Ableton auto-detect BPM &amp; Warp half/double-time errors</a></li>
           <li><a href="/batch/">Rename loops and download a ZIP</a></li>
         </ul>}

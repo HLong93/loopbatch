@@ -15,6 +15,7 @@ export type EmailReportSourcePath =
   | '/tempo-change-calculator/'
   | '/half-time-double-time/'
   | '/metronome/'
+  | '/ableton-find-bpm-of-clip/'
 
 export type EmailReportCardProps = {
   sourcePath: EmailReportSourcePath

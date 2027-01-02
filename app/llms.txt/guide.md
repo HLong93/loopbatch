@@ -47,6 +47,7 @@
 - [Sample name generator](https://audiobpmcalculator.com/sample-name-generator/): Preview a filename with tempo and key.
 - [Ableton clip BPM](https://audiobpmcalculator.com/guides/ableton-original-clip-bpm/): Check the original tempo of a clip.
 - [Ableton auto-detect BPM](https://audiobpmcalculator.com/guides/ableton-auto-detect-bpm/): Fix Ableton Live Warp half/double-time BPM misreads and batch-tag loops offline with one-click Fix 2×.
+- [Ableton find BPM of clip](https://audiobpmcalculator.com/ableton-find-bpm-of-clip/): Compare four Ableton Live clip BPM workflows, calculate exact tempo with reverb-tail correction, and batch-tag up to 50 loops locally ($4.99 once for Pro).
 - [LoopBatch vs Mixed In Key](https://audiobpmcalculator.com/vs-mixed-in-key/): Compare workflows.
 - [LoopBatch vs Tunebat](https://audiobpmcalculator.com/vs-tunebat/): Compare browser BPM/key workflows, local Standard vs High Accuracy processing, and offline batch ZIP renaming.
 - [Help](https://audiobpmcalculator.com/help/): Troubleshoot analysis and export.
