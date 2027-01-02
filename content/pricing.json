@@ -29,7 +29,7 @@
     {
       "id": "comparison",
       "title": "See what lands inside your ZIP",
-      "body": "Both tiers export byte-identical renamed copies and never overwrite your source files. Pro stays tied to your Google sign-in so you can restore it anytime. Switching from a subscription analyzer? Read [LoopBatch vs Tunebat](/vs-tunebat/) or [LoopBatch vs Mixed In Key](/vs-mixed-in-key/).",
+      "body": "Both tiers export byte-identical renamed copies and never overwrite your source files. Pro stays tied to your Google sign-in so you can restore it anytime. Switching from a desktop or subscription analyzer? Read [LoopBatch vs Tunebat](/vs-tunebat/), [LoopBatch vs Mixed In Key](/vs-mixed-in-key/), or [LoopBatch vs OpenKeyScan & KeyFinder](/vs-openkeyscan/).",
       "table": {
         "caption": "What each plan includes",
         "columns": [

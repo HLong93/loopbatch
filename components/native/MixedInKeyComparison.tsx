@@ -49,6 +49,7 @@ export default function MixedInKeyComparison({ config, content, route }: NativeR
             <Faq items={content.faq ?? []} />
             <div className="comparison-faq-cta">
               <a className="ss-primary" href={batch.href}>{batch.label}</a>
+              <a className="comparison-price" href="/vs-openkeyscan/">Compare vs OpenKeyScan &amp; KeyFinder</a>
               <a className="comparison-price" href="/vs-tunebat/">Compare LoopBatch vs Tunebat</a>
               <a className="comparison-price" href="/tunebat-vs-mixed-in-key/">Tunebat vs Mixed In Key Guide</a>
             </div>
@@ -57,7 +58,7 @@ export default function MixedInKeyComparison({ config, content, route }: NativeR
             <thead><tr>{table.columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
             <tbody>{table.rows.map(({ cells: [label, ...values] }) => <tr key={label}>
               <th scope="row">{label}</th>
-              {values.map((text, i) => <td key={table.columns[i + 1]}><Copy text={text} /></td>)}
+              {values.map((text, i) => <td key={table.columns[i + 1]} data-label={table.columns[i + 1]}><Copy text={text} /></td>)}
             </tr>)}</tbody>
           </table></div>}
           {items && <div className="workflow-examples">{items.map(item => <div key={item.title} className="workflow-card">

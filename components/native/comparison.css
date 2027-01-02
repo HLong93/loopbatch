@@ -219,6 +219,7 @@
   vertical-align: top;
   text-align: left;
   border-bottom: 1px solid #202532;
+  overflow-wrap: anywhere;
 }
 
 .workflow-table tbody tr:last-child :is(th, td) {
@@ -382,6 +383,9 @@
   .workflow-table tbody td:nth-child(3)::before {
     content: 'Mixed In Key';
     color: #9ca3af;
+  }
+  .workflow-table tbody td[data-label]::before {
+    content: attr(data-label);
   }
   .workflow-table tbody td:last-child {
     border-bottom: 0;

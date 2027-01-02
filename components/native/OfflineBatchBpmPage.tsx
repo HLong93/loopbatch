@@ -191,6 +191,7 @@ export default function OfflineBatchBpmPage({ config, content, route }: NativeRo
               <p className={s.proFootnote}>
                 Byte-identical audio copies · no recurring charges · <a href="/pricing/">Compare Free vs. Pro</a> ·{' '}
                 <a href="/vs-mixed-in-key/">LoopBatch vs. Mixed In Key</a> ·{' '}
+                <a href="/vs-openkeyscan/">LoopBatch vs. OpenKeyScan</a> ·{' '}
                 <a href="/vs-tunebat/">LoopBatch vs. Tunebat</a>
               </p>
             </aside>
@@ -238,6 +239,7 @@ export default function OfflineBatchBpmPage({ config, content, route }: NativeRo
               <a href="/audio-batch-splitter/">Audio Batch Size Planner</a>
               <a href="/sample-pack-naming-validator/">Sample Pack Naming Validator</a>
               <a href="/dj-transition-planner/">DJ Transition Planner</a>
+              <a href="/vs-openkeyscan/">LoopBatch vs. OpenKeyScan</a>
               <a href="/tunebat-vs-mixed-in-key/">Tunebat vs. Mixed In Key</a>
               <a href="#tool">Back to offline batch deck</a>
             </nav>

@@ -33,6 +33,58 @@
       ]
     },
     {
+      "id": "zero-hot-cue-overwrite",
+      "title": "Zero Hot-Cue Overwrite & Zero Comment Clobber—by architecture",
+      "body": "The #1 pre-gig warning in DJ forums about automated taggers isn't detection speed—it's accidentally wiping hours of manual prep. In Mixed In Key, enabling 'Overwrite existing cue points' during a Rekordbox XML sync replaces hand-placed Hot Cues with automated energy cues, and routing Key + Energy strings into the Comments tag replaces your personal track notes (and because Mixed In Key relies on Rekordbox's existing beatgrids rather than rebuilding them, unverified grids can drop auto-cues off-beat). LoopBatch eliminates overwrite anxiety structurally: it reads short WAV, MP3, or M4A loops (up to 30s and 8 MB each) in browser memory and exports byte-identical renamed copies inside a fresh ZIP archive plus mapping.csv. Your original folder, embedded ID3 Comments, DJ software XML databases, beatgrids, and manual Hot Cues are never touched.",
+      "table": {
+        "columns": [
+          "Library risk check",
+          "LoopBatch (Copy-only ZIP + CSV)",
+          "Mixed In Key (Direct tag & XML cue sync)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Manual Hot Cues (Rekordbox / Serato / Engine)",
+              "Zero overwrite—LoopBatch never touches DJ XML databases or cue frames.",
+              "Safe if 'Overwrite existing cue points' stays unchecked; replaces manual cues if enabled during XML export."
+            ]
+          },
+          {
+            "cells": [
+              "Custom ID3 Comments field",
+              "100% preserved—original audio bytes and embedded ID3 frames stay untouched.",
+              "Overwrites existing Comments if configured to write Key/Energy into the Comments tag (configure Key-tag-only mode + Reload Tag to protect notes)."
+            ]
+          },
+          {
+            "cells": [
+              "Original master files on disk",
+              "Never edited in place—downloads a separate collision-safe ZIP plus mapping.csv.",
+              "Writes metadata directly to library files; always back up your Rekordbox/Serato database before mass runs."
+            ]
+          },
+          {
+            "cells": [
+              "Free test before paying",
+              "Yes—core calculators, single-loop BPM/Key & 3 loops/batch free with no account; Pro is $4.99 USD one-time (50 loops / 64 MB per batch).",
+              "No free trial or demo (one-time paid license with 30-day refund guarantee — verify live vendor page)."
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Why byte-identical copies beat in-place rewrites for loop packs",
+          "body": "When you batch-label drum breaks, vocal chops, or transition loops in [Batch Rename](/batch/), LoopBatch writes the confirmed BPM, Key, and Camelot into the exported filename and mapping.csv—keeping every sample byte identical to your master. Want an offline desktop key tagger for full 5-minute tracks without paying for cue automation? Read [LoopBatch vs OpenKeyScan & KeyFinder](/vs-openkeyscan/)."
+        },
+        {
+          "title": "Using Mixed In Key safely alongside Rekordbox?",
+          "body": "Keep Mixed In Key for full-track sets if you already own it—just follow the standard safety order: back up your Rekordbox library first, lock beatgrids inside Rekordbox before exporting XML, uncheck 'Overwrite existing cue points', and target the dedicated Key tag instead of your Comments field."
+        }
+      ]
+    },
+    {
       "id": "faq",
       "title": "Before you choose",
       "body": "Disclosure: We build LoopBatch. This comparison covers documented workflows—not a head-to-head detection accuracy test. Mixed In Key is named for identification only; LoopBatch is independent and not affiliated with or endorsed by Mixed In Key."
@@ -44,7 +96,8 @@
     {"question": "Can I check key and BPM for free?", "answer": "Yes. Use the BPM & Key Detector for a single loop. The free batch tool labels up to 3 loops by BPM only. Pro adds key and Camelot fields to batch filenames."},
     {"question": "How much audio fits in a batch?", "answer": "Use WAV, MP3 or M4A loops up to 30 seconds and 8 MB each. Pro supports up to 50 loops per batch with a 64 MB total limit. A full-length DJ track is outside that scope."},
     {"question": "Is the $4.99 Pro price per batch?", "answer": "No. LoopBatch Pro is a one-time purchase, not a subscription or a pack of 50 credits. The 50-loop limit applies to each batch."},
-    {"question": "Will renaming or printing change my original files?", "answer": "No. The ZIP contains renamed copies. Print or Save as PDF creates a reference sheet with filenames and tempo readings, not the audio. Review the names before sharing it."}
+    {"question": "Will renaming or printing change my original files?", "answer": "No. The ZIP contains renamed copies. Print or Save as PDF creates a reference sheet with filenames and tempo readings, not the audio. Review the names before sharing it."},
+    {"question": "Can LoopBatch overwrite my Rekordbox hot cues, beatgrids, or Comments tags?", "answer": "No. LoopBatch never modifies your original audio files, never edits embedded ID3 Comments or GEOB cue frames, and never writes to Rekordbox, Serato, or Engine DJ XML databases. It exports byte-identical renamed copies inside a new ZIP archive alongside mapping.csv, so your existing cues, grids, and notes stay 100% intact."}
   ],
   "schema": {
     "@context": "https://schema.org",

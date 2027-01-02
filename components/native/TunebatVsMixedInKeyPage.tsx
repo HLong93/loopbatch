@@ -186,6 +186,7 @@ export default function TunebatVsMixedInKeyPage({ config, content, route }: Nati
                   <nav className={styles.relatedNav} aria-label="Related LoopBatch guides">
                     <a href="/vs-tunebat/">LoopBatch vs Tunebat</a>
                     <a href="/vs-mixed-in-key/">LoopBatch vs Mixed In Key</a>
+                    <a href="/vs-openkeyscan/">LoopBatch vs OpenKeyScan</a>
                     <a href="/bpm-key-detector/">BPM &amp; Key Detector</a>
                     <a href="/tempo-change-calculator/">Tempo Change Calculator</a>
                     <a href="/sample-pack-validator/">Sample Pack Validator</a>

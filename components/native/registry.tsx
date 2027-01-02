@@ -2,6 +2,7 @@ import AbletonClipBpmPage from "./AbletonClipBpmPage";
 import AbletonAutoDetectBpmPage from "./AbletonAutoDetectBpmPage";
 import AbletonFindBpmClipPage from "./AbletonFindBpmClipPage";
 import MixedInKeyComparison from "./MixedInKeyComparison";
+import OpenKeyScanComparison from "./OpenKeyScanComparison";
 import TunebatComparison from "./TunebatComparison";
 import TunebatVsMixedInKeyPage from "./TunebatVsMixedInKeyPage";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
@@ -81,6 +82,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/guides/ableton-auto-detect-bpm/": AbletonAutoDetectBpmPage,
   "/ableton-find-bpm-of-clip/": AbletonFindBpmClipPage,
   "/vs-mixed-in-key/": MixedInKeyComparison,
+  "/vs-openkeyscan/": OpenKeyScanComparison,
   "/vs-tunebat/": TunebatComparison,
   "/tunebat-vs-mixed-in-key/": TunebatVsMixedInKeyPage,
   "/tap-tempo/": TapTempoPage,

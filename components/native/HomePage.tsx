@@ -32,6 +32,7 @@ export default function HomePage({content,route,config}:NativeRouteProps){
      <a href="/tap-tempo/">Tap tempo</a>
      {secondaryCta&&<a href={secondaryCta.href}>{secondaryCta.label}</a>}
      <a href="/vs-tunebat/">LoopBatch vs Tunebat</a>
+     <a href="/vs-openkeyscan/">LoopBatch vs OpenKeyScan</a>
     </nav>
    </HeroTool>
    <section className="ss-section email-report-band" aria-label="Email batch checklist">
