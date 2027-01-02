@@ -45,6 +45,7 @@ const groups: [string,[string,string,string][]][] = [
  ['/bpm-to-ms-delay-calculator/','Genre delay presets','Quick 90/124/135/174 BPM delay snapshots & note grid'],
  ['/loop-length-calculator/','Loop & song length','Bars to seconds, m:ss song length, or BPM'],['/bpm-to-ms/','BPM to ms: delay & reverb','Interactive delay, echo preview, LFO Hz & reverb decay'],['/tempo-change-calculator/','Tempo change','Check duration and pitch'],['/samples-to-ms/','Samples to milliseconds','Convert buffer sizes and offsets']]],
  ['Organize files',[
+ ['/batch-bpm-analyzer-offline/','Offline batch BPM analyzer','Tag MP3 & WAV BPM offline for DJ crates with zero uploads'],
  ['/mp3-bpm-calculator/','MP3 BPM calculator','Measure MP3, WAV & M4A BPM locally with zero uploads'],
  ['/audio-file-size-calculator/','Audio file size calculator','Convert recording time to MB or GB and back'],
  ['/camelot-wheel-key-chart/','Camelot key chart','Audition compatible keys'],

@@ -33,6 +33,7 @@
 - [Sample pack naming validator](https://audiobpmcalculator.com/sample-pack-naming-validator/): Paste filenames to preview BPM and key tag styles for Ableton Live, FL Studio and Rekordbox without opening audio.
 - [Sample Pack Validator](https://audiobpmcalculator.com/sample-pack-validator/): Check up to 500 filenames for free. This checks names, not the sound or accuracy of a BPM tag.
 - [Audio batch size planner](https://audiobpmcalculator.com/audio-batch-splitter/): Check WAV, MP3 and M4A pack limits locally and compare Free (3 loops per batch) against Pro ($4.99 once, up to 50 loops and 64 MB total) without uploading or trimming audio.
+- [Offline batch BPM analyzer](https://audiobpmcalculator.com/batch-bpm-analyzer-offline/): Analyze and batch-tag MP3, WAV and M4A BPM 100% locally in your browser with zero uploads, DJ crate naming presets (Rekordbox, Serato, Traktor, DAW), 3-loop free ZIP trial, and 50-loop Pro ($4.99 once) with Key, Camelot codes and mapping.csv.
 - [Batch Rename](https://audiobpmcalculator.com/batch/): Review edits before downloading a ZIP. Free export renames up to three loops per batch with BPM only.
 - [Pricing](https://audiobpmcalculator.com/pricing/): Pro costs US$4.99 once, with no subscription. Each batch supports up to 50 loops and 64 MB total, editable key and Camelot tags, and a mapping.csv manifest.
 - [Privacy](https://audiobpmcalculator.com/privacy/): Audio analysis and ZIP creation run on the device without uploading recordings. Account, checkout and optional analytics requests are separate from audio processing.

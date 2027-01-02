@@ -6,6 +6,7 @@ import TunebatComparison from "./TunebatComparison";
 import TunebatVsMixedInKeyPage from "./TunebatVsMixedInKeyPage";
 import KeyBpmDetectorPage from "./KeyBpmDetectorPage";
 import Mp3BpmCalculatorPage from "./Mp3BpmCalculatorPage";
+import OfflineBatchBpmPage from "./OfflineBatchBpmPage";
 import CalculatorPage from "./CalculatorPage";
 import TapTempoPage from "./TapTempoPage";
 import PackValidatorPage from "./PackValidatorPage";
@@ -73,6 +74,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/audio-batch-splitter/": AudioBatchSplitterPage,
   "/samples-to-ms/": CalculatorPage,
   "/batch/": BatchPage,
+  "/batch-bpm-analyzer-offline/": OfflineBatchBpmPage,
   "/bpm-key-detector/": KeyBpmDetectorPage,
   "/mp3-bpm-calculator/": Mp3BpmCalculatorPage,
   "/guides/ableton-original-clip-bpm/": AbletonClipBpmPage,
