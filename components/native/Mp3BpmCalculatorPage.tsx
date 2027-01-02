@@ -156,6 +156,7 @@ export default function Mp3BpmCalculatorPage({ config, content, route }: NativeR
               <a href="/">Audio BPM Calculator (All Formats)</a>
               <a href="/bpm-key-detector/">BPM &amp; Key Detector</a>
               <a href="/batch/">Batch Rename (3 loops free)</a>
+              <a href="/batch-bpm-analyzer-offline/">Offline DJ Batch BPM Tagger</a>
               <a href="/batch/#pro">LoopBatch Pro ($4.99 once)</a>
               <a href="/tempo-change-calculator/">Tempo Change Calculator</a>
               <a href="/loop-length-calculator/">Bars &amp; Song Length Calculator</a>

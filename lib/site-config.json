@@ -752,6 +752,26 @@
       "lastModified": "2027-01-02"
     },
     {
+      "path": "/batch-bpm-analyzer-offline/",
+      "contentKey": "batch-bpm-analyzer-offline",
+      "title": "Offline Batch BPM Analyzer — Tag MP3 & WAV Locally | LoopBatch",
+      "description": "Analyze and batch-tag MP3, WAV & M4A BPM 100% offline in your browser—zero uploads. Try 3 loops free or unlock 50-loop Pro ($4.99 once) with ZIP + CSV.",
+      "index": true,
+      "canonical": "/batch-bpm-analyzer-offline/",
+      "navLabel": "Offline Batch BPM Analyzer",
+      "role": "feature",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "batch bpm analyzer offline",
+        "tag mp3 bpm without upload",
+        "offline dj bpm tagger",
+        "batch bpm rename offline"
+      ],
+      "lastModified": "2027-01-02"
+    },
+    {
       "path": "/methodology/",
       "contentKey": "methodology",
       "title": "How LoopBatch Estimates BPM and Checks Half-Time | LoopBatch",
@@ -1539,6 +1559,10 @@
         {
           "label": "MP3 BPM Calculator",
           "href": "/mp3-bpm-calculator/"
+        },
+        {
+          "label": "Offline Batch BPM Analyzer",
+          "href": "/batch-bpm-analyzer-offline/"
         },
         {
           "label": "Batch Rename",

@@ -1,0 +1,99 @@
+{
+  "title": "Offline Batch BPM Analyzer — Tag MP3 & WAV Locally | LoopBatch",
+  "description": "Analyze and batch-tag MP3, WAV & M4A BPM 100% offline in your browser—zero uploads. Try 3 loops free or unlock 50-loop Pro ($4.99 once) with ZIP + CSV.",
+  "h1": "Offline Batch BPM Analyzer & DJ File Tagger",
+  "heroText": "Drop up to 3 WAV, MP3, or M4A loops to detect BPM and rename files 100% locally in browser RAM—zero server uploads, zero account required. Verify half/double-time by ear, download a collision-safe ZIP, or unlock LoopBatch Pro ($4.99 once) for up to 50 loops/batch with Key, Camelot codes, and mapping.csv.",
+  "ctas": [
+    {
+      "label": "Unlock 50-Loop Pro — $4.99 once",
+      "href": "/batch/#pro",
+      "primary": true
+    },
+    {
+      "label": "Open Batch Rename",
+      "href": "/batch/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "offline-workflow",
+      "title": "Why DJs batch-tag BPM offline instead of uploading promo files",
+      "body": "Unreleased edits, promo WAVs, and label white-labels should never be uploaded to third-party web servers or silently collected by desktop telemetry. LoopBatch runs Web Audio API and a bundled WebAssembly MP3 decoder strictly inside your local browser tab so your audio bytes stay on your computer from drop to ZIP export."
+    },
+    {
+      "id": "dj-crate-naming",
+      "title": "Match Rekordbox, Serato, Traktor, and DAW folder conventions",
+      "body": "Choose prefix (128BPM_Track.wav), suffix (Track_128BPM.wav), or bracketed ([128] Track.wav) filenames before downloading your ZIP. LoopBatch preserves byte-identical audio and existing ID3 frames while preventing FAT32/APFS case collisions with automatic _2 suffixes."
+    },
+    {
+      "id": "pro-scale",
+      "title": "From 3 free loops to 50-loop DJ crates ($4.99 once)",
+      "body": "Test the offline engine free on up to 3 WAV, MP3, or M4A loops per batch (≤ 8 MB and ≤ 30s each). When you are tagging a full sample pack or DJ prep folder, LoopBatch Pro ($4.99 one-time, no subscription) scales to 50 loops and 64 MB per batch with editable BPM, musical key, Camelot tags, and a spreadsheet-ready mapping.csv manifest."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I really tag MP3 and WAV BPM without uploading my files?",
+      "answer": "Yes. After the page loads, you can switch Chrome or Firefox DevTools Network panel to Offline mode (or turn off Wi-Fi) and still decode WAV, MP3, and M4A files, preview waveforms, and build your renamed ZIP strictly inside local browser RAM with 0 bytes of audio uploaded."
+    },
+    {
+      "question": "Does LoopBatch overwrite ID3 TBPM tags or re-encode my MP3 audio?",
+      "answer": "No. LoopBatch never re-encodes audio and leaves your original file bytes and embedded ID3 frames untouched. It exports collision-safe renamed copies inside a fresh ZIP archive, and LoopBatch Pro ($4.99 once) adds a mapping.csv sheet listing original filename, exported filename, BPM, musical key, and Camelot code."
+    },
+    {
+      "question": "What are the Free limits vs. LoopBatch Pro ($4.99 one-time)?",
+      "answer": "Free includes all single-file calculators plus up to 3 WAV, MP3, or M4A loops per batch ZIP (up to 8 MB and 30 seconds each, BPM-only). LoopBatch Pro costs $4.99 once with no subscription and supports up to 50 loops and 64 MB total per batch, editable BPM + Key + Camelot filename tags, and mapping.csv."
+    },
+    {
+      "question": "How do I fix a DJ loop that detects at 70 BPM instead of 140 BPM?",
+      "answer": "Sparse snares in trap, halftime, or drum & bass loops often trigger a half-time estimate. Click the inline play button on any row to audition the beat and press 2× or ½× before confirming the row—the filename preview updates immediately before ZIP export."
+    },
+    {
+      "question": "What if I want to check a full 4-minute DJ track instead of a 30-second loop?",
+      "answer": "Multi-file ZIP exports cap each loop at 30 seconds and 8 MB to keep browser RAM fast on laptops and phones. For full-length 3–6 minute songs, use the single-file [MP3 BPM Calculator](/mp3-bpm-calculator/) or [BPM & Key Detector](/bpm-key-detector/), which also run 100% locally in your browser."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Offline Batch BPM Analyzer | LoopBatch",
+        "url": "https://audiobpmcalculator.com/batch-bpm-analyzer-offline/",
+        "description": "Analyze and batch-tag MP3, WAV & M4A BPM 100% offline in your browser—zero uploads. Try 3 loops free or unlock 50-loop Pro ($4.99 once) with ZIP + CSV.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "100% browser-local Web Audio and WASM MP3 batch BPM analysis with zero uploads",
+          "Free 3-loop collision-safe ZIP renaming for WAV, MP3, and M4A files",
+          "Interactive Rekordbox, Serato, Traktor, and DAW crate naming presets",
+          "10-second DevTools Offline mode verification protocol for unreleased audio",
+          "LoopBatch Pro ($4.99 once) upgrade path for 50 loops/batch, Key, Camelot tags, and mapping.csv"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "BPM Calculator",
+            "item": "https://audiobpmcalculator.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Offline Batch BPM Analyzer",
+            "item": "https://audiobpmcalculator.com/batch-bpm-analyzer-offline/"
+          }
+        ]
+      }
+    ]
+  }
+}
