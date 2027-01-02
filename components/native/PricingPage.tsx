@@ -3,6 +3,8 @@ import type {NativeRouteProps} from './registry'
 import {Section,Faq} from '../Layout'
 import {Copy} from './Copy'
 import {CheckIcon,OnceIcon,PricingPro,RestoreIcon,ShieldLocalIcon} from './ProOffer'
+import PricingSamplePreview from './PricingSamplePreview'
+import PricingExitSurvey from './PricingExitSurvey'
 import './batch-pricing.css'
 
 const csvPreviewRows = [
@@ -88,6 +90,7 @@ function ArtifactComparison() {
             </div>
           </li>)}
         </ul>
+        <PricingSamplePreview/>
       </div>
     </div>
   </div>
@@ -144,6 +147,7 @@ export default function PricingPage({config,content,route}:NativeRouteProps){
         {s.table&&<div className="bp-spec-wrap"><table className="bp-spec-table"><caption>{s.table.caption}</caption><thead><tr>{s.table.columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{s.table.rows.map((r,k)=><tr key={k}><th scope="row">{r.cells[0]}</th>{r.cells.slice(1).map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table></div>}
         {s.id==='faq'&&content.faq&&<Faq items={content.faq}/>}
       </Section>)}
+      <PricingExitSurvey surface="pricing_page" path="/pricing/" source="pricing_exit_bubble"/>
     </main>
     <SiteFooter config={config}/>
   </>

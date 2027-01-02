@@ -1,6 +1,7 @@
 import {purchaseAuth} from './purchase-auth.mjs'
 import {proFunnel} from './pro-funnel.mjs'
 import {previewApi} from "./preview.mjs"
+import {PRICING_MICROSCOPE_EVENTS,isProbeRequest,sanitizeMicroscopeEvent} from './siteEvents.mjs'
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
 const error=(error,status=400)=>json({error},status)
 const VERSION_ID_RE=/^ver_[a-zA-Z0-9_.-]{1,124}$/
@@ -25,7 +26,8 @@ export async function api(req,env){
  if(p==='/api/pay/plan')return json({plan:'free',active:false,plans:{free:{files:1},pro:{files:50}}})
  if(p==='/api/pay/webhook')return error('invalid_signature',400)
  if(['/api/pay/return','/api/pay/portal','/api/pay/checkout'].includes(p))return error('sales_paused',403)
- if(req.method!=='POST'||!['/api/_site/events','/api/_site/contact'].includes(p))return error('not_found',404)
+ const isEventsPath=p==='/api/_site/events'||p==='/api/events'
+ if(req.method!=='POST'||(!isEventsPath&&p!=='/api/_site/contact'))return error('not_found',404)
  const ip=h.get('cf-connecting-ip')||'local',raw=await req.text();if(raw.length>20000)return error('payload_too_large',413)
  let b;try{b=JSON.parse(raw)}catch{return error('invalid_input')}
  if(!b||typeof b!=='object')return error('invalid_input')
@@ -42,7 +44,15 @@ export async function api(req,env){
  }
  if(over('events'+(h.get('x-shipsite-qa-visit')||ip),180,60000))return error('rate_limited',429)
  const {name,path}=b
- if(typeof name!=='string'||!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_start','checkout_started','checkout_completed','refund','first_paid_use','checkout_redirect','purchase_confirmed','pro_funnel_daily','paywall_impression','paywall_cta_click','buy_cta_click','nav_pricing_click'].includes(name)||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
+ if(typeof name!=='string'||typeof path!=='string'||!/^\/[a-z0-9/-]*$/.test(path))return error('invalid_input')
+ if(PRICING_MICROSCOPE_EVENTS.has(name)){
+  const sanitized=sanitizeMicroscopeEvent(name,path,b.props,h,env,fallbackVersionId,VERSION_ID_RE)
+  if(!sanitized.ok)return error(sanitized.error,400)
+  if(denied(h.get('dnt'))||denied(h.get('sec-gpc')))return json({ok:true})
+  await db.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind('evt_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,path,JSON.stringify(sanitized.props),new Date().toISOString(),'').run()
+  return json({ok:true})
+ }
+ if(!/^[a-z][a-z0-9_]{1,39}$/.test(name)||['purchase','checkout_start','checkout_started','checkout_completed','refund','first_paid_use','checkout_redirect','purchase_confirmed','pro_funnel_daily','paywall_impression','paywall_cta_click','buy_cta_click','nav_pricing_click'].includes(name))return error('invalid_input')
  if(denied(h.get('dnt'))||denied(h.get('sec-gpc')))return json({ok:true})
  const props={};for(const [key,val] of Object.entries(b.props||{}))if(/^(ref|plan_id|offer_id|order_id|provider|sample|demo|attempt_id|site_version_id|probe|retry|operation|capability|tool|reason|error|source|surface|plan|where|moment|offer|variant|experiment|utm_source|utm_medium|utm_campaign|utm_content|format|duration|product|route|state|code)$/.test(key)&&['number','boolean','string'].includes(typeof val)&&String(val).length<=120&&!String(val).includes('@'))props[key]=val
  if(typeof props.site_version_id!=='string'||!VERSION_ID_RE.test(props.site_version_id)){
@@ -52,7 +62,7 @@ export async function api(req,env){
  }
  if(!['wait','limit','result','export','return','page'].includes(props.moment))delete props.moment
  if(name==="page_view"&&b.props?.entrance===true)props.entrance=true
- if(h.has('x-shipsite-qa-visit')||h.get('x-shipsite-probe')==='1')props.probe=1
+ if(isProbeRequest(h,props,env))props.probe=1
  await db.prepare('INSERT INTO shipsite_events(id,name,path,props,occurred_at,sid) VALUES(?,?,?,?,?,?)').bind('evt_'+crypto.randomUUID().replaceAll('-','').slice(0,16),name,path,JSON.stringify(props),new Date().toISOString(),'').run()
  return json({ok:true})
 }
