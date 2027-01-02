@@ -48,6 +48,9 @@ export default function Mp3BpmCalculatorPage({ config, content, route }: NativeR
           intro={content.heroText ? <Copy text={content.heroText} /> : undefined}
         >
           <Analyzer choose={primaryCta?.label ?? 'Choose an MP3, WAV or M4A'} />
+          <p className={s.workedStrip}>
+            Works on CBR and VBR MP3 files locally. Your audio bytes never leave your device, and your original MP3 stays untouched.
+          </p>
           <nav aria-label="MP3 BPM workflow shortcuts" className={s.quickNav}>
             <a href="/bpm-key-detector/">Need MP3 Key &amp; Camelot too?</a>
             <a href="/batch/">Batch rename 3 MP3 loops free</a>
@@ -62,20 +65,48 @@ export default function Mp3BpmCalculatorPage({ config, content, route }: NativeR
             <div className={s.bridgeGrid}>
               <aside className={s.proCard} aria-labelledby="mp3-pro-bridge-title">
                 <span className={s.proEyebrow}>LOCAL MP3 BATCH WORKFLOW · NO SUBSCRIPTION</span>
-                <h2 id="mp3-pro-bridge-title">Organizing a folder of MP3 or WAV loops? Batch-tag up to 50 at once</h2>
+                <h2 id="mp3-pro-bridge-title">One MP3 checked free. Have a folder of 20 to 50 loops waiting for BPM and Key tags?</h2>
                 <p>
-                  Single MP3 checking on this page is free and stays 100% offline in your browser. When you need to rename a full beat folder or sample pack without uploading audio, move straight to Batch Rename.
+                  Keep checking single full-length MP3 songs free right here whenever you need a quick tempo check. When you need to label a whole pack of WAV, MP3, or M4A loops (up to 30s / 8 MB each) for Splice-style folders, beatmakers, or DJ performance pads:
                 </p>
 
-                <div className={s.tierSplit}>
-                  <div className={s.tierBox}>
-                    <strong>Free · $0</strong>
-                    <span>Core calculators + up to 3 WAV, MP3 or M4A loops per batch ZIP (≤ 8 MB &amp; ≤ 30s each, BPM-only).</span>
-                  </div>
-                  <div className={`${s.tierBox} ${s.tierBoxPro}`}>
-                    <strong>LoopBatch Pro · $4.99 once</strong>
-                    <span>Up to 50 loops &amp; 64 MB total per batch, editable BPM + Key + Camelot tags, and <code>mapping.csv</code>.</span>
-                  </div>
+                <div className={s.compareTableWrap}>
+                  <table className={s.compareTable} aria-label="LoopBatch Free vs LoopBatch Pro for MP3 files">
+                    <thead>
+                      <tr>
+                        <th scope="col">What you need</th>
+                        <th scope="col">Free ($0, no account)</th>
+                        <th scope="col">LoopBatch Pro ($4.99 one-time)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row">Single-file MP3/WAV/M4A BPM &amp; Key</th>
+                        <td data-col="Free ($0, no account)">Full-length tracks included</td>
+                        <td data-col="LoopBatch Pro ($4.99 one-time)">Full-length tracks included</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Browser-local privacy (zero upload)</th>
+                        <td data-col="Free ($0, no account)">100% local</td>
+                        <td data-col="LoopBatch Pro ($4.99 one-time)">100% local</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Batch ZIP rename limit</th>
+                        <td data-col="Free ($0, no account)">Up to <strong>3 loops/batch</strong> (BPM only)</td>
+                        <td data-col="LoopBatch Pro ($4.99 one-time)">Up to <strong>50 loops / 64 MB per batch</strong>, unlimited batches</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Key &amp; Camelot tags + custom template</th>
+                        <td data-col="Free ($0, no account)">Single-file preview only</td>
+                        <td data-col="LoopBatch Pro ($4.99 one-time)">Editable <strong>Key + Camelot</strong> + custom <code>{'{name}_{bpm}BPM_{camelot}_{key}'}</code></td>
+                      </tr>
+                      <tr>
+                        <th scope="row">Export output</th>
+                        <td data-col="Free ($0, no account)">Byte-identical renamed ZIP</td>
+                        <td data-col="LoopBatch Pro ($4.99 one-time)">Byte-identical collision-safe ZIP + <code>mapping.csv</code> manifest</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
 
                 <div className={s.specimen} aria-label="Example LoopBatch Pro MP3 output">
@@ -91,13 +122,13 @@ export default function Mp3BpmCalculatorPage({ config, content, route }: NativeR
                     Unlock 50-Loop Pro — $4.99 once
                   </a>
                   <a href="/batch/" className={s.secondaryBtn}>
-                    Try 3 loops free first
+                    Test 3 loops free
                   </a>
                 </div>
 
                 <p className={s.proFootnote}>
                   Zero audio uploads · One-time $4.99 payment, never a subscription ·{' '}
-                  <a href="/pricing/">Compare Free vs. Pro</a> · <a href="/batch/#set-flow">Plan DJ Set-Flow →</a>
+                  <a href="/pricing/">Compare Free vs. Pro ($4.99 once)</a> · <a href="/batch/#set-flow">Plan DJ Set-Flow →</a>
                 </p>
               </aside>
 

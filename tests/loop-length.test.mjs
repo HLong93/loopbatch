@@ -367,12 +367,12 @@ test('invalid inputs report errors and return null without offering batch handof
   }
 })
 
-test('HLO-719 metadata, pricing redline, limits, and privacy/tracking invariants hold', () => {
+test('HLO-719 / HLO-1464 metadata, pricing redline, limits, and privacy/tracking invariants hold', () => {
   const route = siteConfig.routes.find(r => r.path === '/loop-length-calculator/')
   assert.ok(route)
-  assert.equal(route.title, 'Bars to Seconds Calculator by BPM | LoopBatch')
-  assert.equal(loopLengthContent.title, 'Bars to Seconds Calculator by BPM | LoopBatch')
-  assert.equal(loopLengthContent.schema.name, 'Bars to Seconds Calculator by BPM | LoopBatch')
+  assert.equal(route.title, 'Loop Length & Song Time Calculator by BPM | LoopBatch')
+  assert.equal(loopLengthContent.title, 'Loop Length & Song Time Calculator by BPM | LoopBatch')
+  assert.equal(loopLengthContent.schema.name, 'Loop Length & Song Time Calculator by BPM | LoopBatch')
   assert.equal(loopLengthContent.description, route.description)
   assert.equal(loopLengthContent.schema.description, route.description)
   assert.ok([...route.title].length >= 15 && [...route.title].length <= 65)

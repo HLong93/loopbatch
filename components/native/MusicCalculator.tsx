@@ -214,6 +214,10 @@ function TempoChangeCalculator(){
       </div>
     </div>
 
+    <p style={{margin:'12px 0 0',padding:'10px 14px',borderRadius:'9px',background:'#0a0d14',border:'1px solid #242b3a',borderLeft:'3px solid var(--amber)',fontSize:'0.84rem',lineHeight:1.5,color:'#cbd5e1',textAlign:'left'}}>
+      <strong style={{color:'var(--amber)'}}>Worked example:</strong> Pulling a 128 BPM break down to 118 BPM is -7.81% speed (1.0847x length) and -1.41 semitones in varispeed. Jumping 120 to 126 BPM on CDJs is +5.00% on Track A or -4.76% on Track B.
+    </p>
+
     <aside className="tempo-handoff" aria-label="Next studio steps">
       <div className="tempo-handoff-detect">
         <span>Don’t know the original BPM?</span>

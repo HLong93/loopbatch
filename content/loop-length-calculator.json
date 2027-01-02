@@ -1,8 +1,8 @@
 {
-  "title": "Bars to Seconds Calculator by BPM | LoopBatch",
-  "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
-  "h1": "Bars to Seconds Calculator",
-  "heroText": "Convert bars to seconds or full song length (m:ss) by BPM in 4/4, 3/4 or 6/8, or recover tempo from a trimmed clip.",
+  "title": "Loop Length & Song Time Calculator by BPM | LoopBatch",
+  "description": "Measure loop length in seconds or calculate full song time (m:ss) from bars and BPM in 4/4, 3/4, or 6/8. Recover BPM from trimmed clips free in your browser.",
+  "h1": "Loop Length & Song Time Calculator",
+  "heroText": "Measure a trimmed loop in seconds and sample frames, or calculate full song length (m:ss) from bars and BPM in 4/4, 3/4, or 6/8. Work backward from a clip's exact duration to recover its BPM before locking your DAW grid.",
   "ctas": [],
   "sections": [
     {
@@ -45,8 +45,8 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Bars to Seconds Calculator by BPM | LoopBatch",
-    "description": "Calculate loop or full song length (mm:ss & seconds) from bars and BPM in 4/4, 3/4 or 6/8, or recover tempo from a measured duration.",
+    "name": "Loop Length & Song Time Calculator by BPM | LoopBatch",
+    "description": "Measure loop length in seconds or calculate full song time (m:ss) from bars and BPM in 4/4, 3/4, or 6/8. Recover BPM from trimmed clips free in your browser.",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",
     "offers": {

@@ -55,19 +55,19 @@ const CONFIG_BY_PATH: Record<TopCalcFunnelPath, TopCalcProFunnelConfig> = {
   },
   '/tempo-change-calculator/': {
     path: '/tempo-change-calculator/',
-    eyebrow: 'STRETCHED STEMS & DJ SETS · PRO $4.99 ONCE',
+    eyebrow: 'STRETCHED STEMS & DJ CRATES · PRO $4.99 ONCE',
     heading: SHARED_HEADING,
     scenarioCopy:
-      'Prepping time-stretched breaks for a faster cue or DJ crate? Auto-tag up to 50 loops per batch in your browser with verified BPM, Key & Camelot labels and download a ZIP + mapping.csv.',
+      'Prepping a full stem folder or DJ loop crate before loading your DAW? Once you know your target BPM, unlabeled files like Break_final2.wav slow down every session and trigger wrong auto-warp guesses in Ableton or FL Studio. Tag up to 50 short loops in one local pass (up to 64 MB total; loops up to 30s / 8 MB each) with Key, Camelot tags, collision-safe filenames, and a mapping.csv trail while original files stay untouched.',
     specimenFile: 'Stretched_Break_',
     specimenBpmToken: '120BPM',
     specimenKeyToken: '_11A_F#m',
     specimenExt: '.wav',
     pricingTruthLine: SHARED_PRICING_TRUTH,
     proHref: '/batch/?from=tempo-change-calculator&workflow=tempo-stretch#pro',
-    proCtaLabel: 'Batch 50 Loops — $4.99 once',
+    proCtaLabel: 'Unlock 50-loop Pro ($4.99 once)',
     freeBatchHref: '/batch/?from=tempo-change-calculator',
-    freeBatchLabel: 'Try 3 loops free',
+    freeBatchLabel: 'Open Batch Rename (3 loops free)',
   },
   '/half-time-double-time/': {
     path: '/half-time-double-time/',

@@ -101,22 +101,22 @@ test('slower and unchanged tempos format signed speed and varispeed pitch withou
   assert.equal(same.pitchShift, '0 st')
 })
 
-test('HLO-600 metadata stays intact on /tempo-change-calculator/ alongside HLO-719 /loop-length-calculator/', () => {
+test('HLO-1464 golden-keyword metadata stays synced on /tempo-change-calculator/ and /loop-length-calculator/', () => {
   const tempoRoute = siteConfig.routes.find(r => r.path === '/tempo-change-calculator/')
-  assert.equal(tempoRoute.title, 'Tempo Change Calculator: BPM to Speed % & Duration')
+  assert.equal(tempoRoute.title, 'Tempo Calculator: BPM to Speed %, Length & Pitch | LoopBatch')
   assert.equal(
     tempoRoute.description,
-    'Enter the original BPM, target BPM and clip length. See the playback rate, speed change and new duration, plus the pitch shift for varispeed.',
+    'Convert original and target BPM into exact playback rate, speed %, new duration, and varispeed semitones. Plan DAW stretches or DJ pitch shifts free locally.',
   )
   assert.equal(tempoContent.title, tempoRoute.title)
   assert.equal(tempoContent.description, tempoRoute.description)
-  assert.equal(tempoContent.h1, 'Calculate Speed and Duration from Two BPM Values')
+  assert.equal(tempoContent.h1, 'Tempo Calculator: BPM to Speed %, Duration & Pitch')
   assert.equal(tempoContent.schema.name, tempoRoute.title)
   assert.equal(tempoContent.schema.description, tempoRoute.description)
 
   const loopRoute = siteConfig.routes.find(r => r.path === '/loop-length-calculator/')
-  assert.equal(loopRoute.title, 'Bars to Seconds Calculator by BPM | LoopBatch')
+  assert.equal(loopRoute.title, 'Loop Length & Song Time Calculator by BPM | LoopBatch')
   assert.equal(loopLengthContent.title, loopRoute.title)
   assert.equal(loopLengthContent.description, loopRoute.description)
-  assert.equal(loopLengthContent.h1, 'Bars to Seconds Calculator')
+  assert.equal(loopLengthContent.h1, 'Loop Length & Song Time Calculator')
 })

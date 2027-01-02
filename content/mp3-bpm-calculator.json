@@ -1,8 +1,8 @@
 {
-  "title": "MP3 BPM Calculator: Free Local Tempo Finder | LoopBatch",
-  "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
-  "h1": "MP3 BPM Calculator — Measure Tempo Locally",
-  "heroText": "Drop any MP3, WAV or M4A file into the deck above to detect BPM locally in your browser. Verify half-time or double-time against the beat grid, preview a clean filename, or batch-rename up to 50 loops in LoopBatch Pro ($4.99 once).",
+  "title": "MP3 BPM Calculator: Find Song Tempo Locally | LoopBatch",
+  "description": "Drop an MP3, WAV, or M4A to detect BPM locally in your browser with zero uploads. Check half/double-time free, or batch-tag 50 loops ($4.99 once).",
+  "h1": "MP3 BPM Calculator (Zero Uploads)",
+  "heroText": "Drop any MP3, WAV, or M4A to measure its BPM inside your browser tab using Web Audio and a local WebAssembly MP3 fallback. Full-length 3-to-5-minute songs work free on this single-file deck, with one-click Half/Double checks and a click track to verify by ear.",
   "ctas": [
     {
       "label": "Choose an MP3, WAV or M4A",
@@ -75,7 +75,7 @@
         "@type": "SoftwareApplication",
         "name": "MP3 BPM Calculator | LoopBatch",
         "url": "https://audiobpmcalculator.com/mp3-bpm-calculator/",
-        "description": "Drop an MP3, WAV or M4A to measure BPM locally in your browser with zero uploads. Check half/double-time, or batch-tag 50 files ($4.99 once).",
+        "description": "Drop an MP3, WAV, or M4A to detect BPM locally in your browser with zero uploads. Check half/double-time free, or batch-tag 50 loops ($4.99 once).",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web",
         "offers": {
