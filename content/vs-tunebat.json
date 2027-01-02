@@ -1,38 +1,38 @@
 {
-  "title": "LoopBatch vs Tunebat: Tunebat Alternative for Batch BPM",
-  "description": "Honest LoopBatch vs Tunebat comparison. Keep Tunebat for full-song energy & mood, or use LoopBatch for local half-time fixes and batch ZIP renaming.",
+  "title": "LoopBatch vs Tunebat: 50-Loop Local BPM, Key & CSV ($4.99)",
+  "description": "Compare LoopBatch vs Tunebat: zero-upload browser BPM & Key detection for 3 loops free or 50 loops/batch ($4.99 once) with CSV & Rekordbox/Serato-ready names.",
   "h1": "LoopBatch vs Tunebat: An Honest Alternative for Batch Loop Delivery",
-  "heroText": "Looking for a Tunebat alternative, Tunebat Analyzer alternative, or batch BPM finder? Tunebat’s Standard analyzer already runs locally in your browser and shines for full-song mood and energy lookups. LoopBatch focuses on what comes next for producers: fixing half-time readings and exporting byte-identical renamed loops in a collision-safe ZIP—with no subscription.",
+  "heroText": "Looking for a Tunebat alternative, Tunebat Analyzer alternative, or batch BPM finder for DJ crates and sample packs? Tunebat’s Standard analyzer already runs locally in your browser and shines for full-song mood and energy lookups. LoopBatch focuses on what comes next for DJs and producers: zero-upload browser-local BPM + Musical Key batch naming (3 loops free; 50 loops/batch for $4.99 once, no subscription), Rekordbox/Serato/DAW-ready filename templates, and a mapping.csv manifest.",
   "ctas": [
     {
-      "label": "Rename 3 loops free",
+      "label": "Try 3 loops free",
       "href": "/batch/",
       "primary": true
     },
     {
-      "label": "Pro: $4.99 once (up to 50 loops/batch)",
-      "href": "/pricing/"
+      "label": "Unlock 50-Loop Pro ($4.99 once)",
+      "href": "/batch/#pro"
     }
   ],
   "sections": [
     {
       "id": "comparison",
       "title": "LoopBatch vs Tunebat Analyzer: documented workflow comparison",
-      "body": "Public pricing and processing details below reflect [Tunebat Analyzer](https://tunebat.com/Analyzer) and LoopBatch product documentation as of 2027-01-01. Verify current terms on Tunebat’s site before subscribing.",
+      "body": "Public pricing and processing details below reflect [Tunebat Analyzer](https://tunebat.com/Analyzer) and LoopBatch product documentation as of 2027-01-02. Verify current terms on Tunebat’s site before subscribing.",
       "table": {
         "columns": ["Workflow dimension", "LoopBatch", "Tunebat Analyzer"],
         "rows": [
           {
             "cells": [
               "Best fit / starting point",
-              "Short WAV, MP3, or M4A loops (up to 30s and 8 MB each) ready for folder handoff or sample packs.",
+              "Short WAV, MP3, or M4A loops (up to 30s and 8 MB each) for DJ crates, folder handoff, or sample packs.",
               "Full-length songs, finished mixes, and catalog lookups when you want musical feel metrics alongside BPM and key."
             ]
           },
           {
             "cells": [
-              "Privacy & where audio runs",
-              "Analysis, waveform preview, and ZIP packaging run locally in your browser. Account sign-in, Pro checkout, and optional analytics are separate from audio processing.",
+              "Privacy & zero-upload audio",
+              "100% browser-local: audio analysis, waveform preview, and ZIP packaging run inside your tab with zero audio uploads. Account sign-in, Pro checkout, and optional analytics are separate from audio processing.",
               "Standard mode runs locally in your browser without uploading files. High Accuracy mode sends audio to Tunebat’s processing servers (stated as deleted immediately after analysis)."
             ]
           },
@@ -45,15 +45,15 @@
           },
           {
             "cells": [
-              "Batch export & ZIP renaming",
-              "Downloads collision-safe renamed copies inside a ZIP without modifying audio bytes. Pro adds custom templates and a formula-safe mapping.csv manifest.",
-              "Designed primarily around analyzing tracks and exporting readings rather than producing a collision-safe renamed sample-pack ZIP."
+              "Batch export & DJ/DAW naming manifest",
+              "Exports collision-safe, byte-identical ZIP copies plus a formula-safe mapping.csv (Original, Exported, BPM, Key, Camelot). Pro filename templates like {name}_{bpm}BPM_{camelot}_{key} are ready to sort in Rekordbox, Serato, Ableton, and FL Studio.",
+              "Designed primarily around analyzing tracks and exporting readings rather than producing a collision-safe renamed sample-pack ZIP or DAW/DJ folder manifest."
             ]
           },
           {
             "cells": [
               "Key & Camelot workflow",
-              "Free single-loop [BPM & Key Detector](/bpm-key-detector/) gives key and Camelot estimates. Pro unlocks editable Key & Camelot filename tokens in batches.",
+              "Free single-loop [BPM & Key Detector](/bpm-key-detector/) gives key and Camelot estimates. Pro unlocks editable Key & Camelot filename tokens in batches up to 50 loops.",
               "Shows key and Camelot notation on analyzed tracks and across its searchable released-song catalog."
             ]
           },
@@ -67,7 +67,7 @@
           {
             "cells": [
               "Pricing model",
-              "Free: single-loop BPM/key detector + up to 3 loops/batch (BPM only). Pro: $4.99 once (no subscription) for up to 50 loops and 64 MB total per batch, editable Key/Camelot tokens, templates, and mapping.csv.",
+              "Free: core tools + single-loop BPM/key detector + up to 3 loops/batch (BPM only). Pro: $4.99 once (no subscription) for up to 50 loops & 64 MB/batch, editable Key/Camelot tokens, templates, and mapping.csv.",
               "Standard Analyzer is free. High Accuracy requires Analyzer Pro at $7.99/mo or $35.88/yr ($2.99/mo equivalent). The full Tunebat Toolkit is a separate $19.99/mo plan."
             ]
           }
@@ -81,7 +81,7 @@
       "items": [
         {
           "title": "Switch to LoopBatch when…",
-          "body": "You need a batch BPM finder that renames a folder of short loops and exports a collision-safe ZIP.\nYou want to fix 70 → 140 BPM half-time or 180 → 90 BPM double-time readings before collaborators see the filenames.\nYou need a mapping.csv log tracking Original → Exported names, BPM, Key, and Camelot for sample-pack QA.\nYou prefer a $4.99 once payment for batch features instead of a recurring monthly subscription."
+          "body": "You need a batch BPM & Key finder that renames up to 50 short loops locally and exports a collision-safe ZIP.\nYou want Rekordbox, Serato, Ableton, or FL Studio-ready filename templates ({name}_{bpm}BPM_{camelot}_{key}) without overwriting source files.\nYou want to fix 70 → 140 BPM half-time or 180 → 90 BPM double-time readings before collaborators or DJ crates see the filenames.\nYou need a mapping.csv log tracking Original → Exported names, BPM, Key, and Camelot for sample-pack QA.\nYou prefer a one-time $4.99 Pro unlock ($4.99 once) instead of a recurring monthly subscription."
         },
         {
           "title": "Stay with Tunebat when…",
@@ -138,20 +138,46 @@
     {
       "question": "Does batch renaming alter the audio inside my loops?",
       "answer": "No. LoopBatch creates renamed copies inside a downloaded ZIP while leaving original audio bytes untouched. Your source files on disk are never overwritten."
+    },
+    {
+      "question": "Can I use LoopBatch’s renamed files and CSV manifest in Rekordbox, Serato, or my DAW?",
+      "answer": "Yes. Pro ($4.99 once) exports collision-safe filename templates such as {name}_{bpm}BPM_{camelot}_{key} plus a formula-safe mapping.csv (Original, Exported, BPM, Key, Camelot) inside your ZIP. You can drag the renamed copies into Rekordbox, Serato, Ableton, or FL Studio without modifying audio bytes or overwriting originals."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": "https://audiobpmcalculator.com/vs-tunebat/#webpage",
+        "name": "LoopBatch vs Tunebat: An Honest Alternative for Batch Loop Delivery",
+        "description": "Compare LoopBatch vs Tunebat: zero-upload browser BPM & Key detection for 3 loops free or 50 loops/batch ($4.99 once) with CSV & Rekordbox/Serato-ready names.",
+        "url": "https://audiobpmcalculator.com/vs-tunebat/",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-02",
+        "breadcrumb": {
+          "@id": "https://audiobpmcalculator.com/vs-tunebat/#breadcrumb"
+        },
+        "mainEntity": {
+          "@id": "https://audiobpmcalculator.com/vs-tunebat/#article"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "LoopBatch",
+          "url": "https://audiobpmcalculator.com/"
+        }
+      },
+      {
         "@type": "Article",
         "@id": "https://audiobpmcalculator.com/vs-tunebat/#article",
         "headline": "LoopBatch vs Tunebat: An Honest Alternative for Batch Loop Delivery",
-        "description": "Honest LoopBatch vs Tunebat comparison. Keep Tunebat for full-song energy & mood, or use LoopBatch for local half-time fixes and batch ZIP renaming.",
+        "description": "Compare LoopBatch vs Tunebat: zero-upload browser BPM & Key detection for 3 loops free or 50 loops/batch ($4.99 once) with CSV & Rekordbox/Serato-ready names.",
         "url": "https://audiobpmcalculator.com/vs-tunebat/",
-        "mainEntityOfPage": "https://audiobpmcalculator.com/vs-tunebat/",
+        "mainEntityOfPage": {
+          "@id": "https://audiobpmcalculator.com/vs-tunebat/#webpage"
+        },
         "datePublished": "2027-01-01",
-        "dateModified": "2027-01-01",
+        "dateModified": "2027-01-02",
         "author": {
           "@type": "Organization",
           "name": "LoopBatch",
@@ -231,6 +257,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "No. LoopBatch creates renamed copies inside a downloaded ZIP while leaving original audio bytes untouched. Your source files on disk are never overwritten."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use LoopBatch’s renamed files and CSV manifest in Rekordbox, Serato, or my DAW?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Pro ($4.99 once) exports collision-safe filename templates such as {name}_{bpm}BPM_{camelot}_{key} plus a formula-safe mapping.csv (Original, Exported, BPM, Key, Camelot) inside your ZIP. You can drag the renamed copies into Rekordbox, Serato, Ableton, or FL Studio without modifying audio bytes or overwriting originals."
             }
           }
         ]

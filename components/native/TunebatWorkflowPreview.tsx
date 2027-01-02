@@ -324,6 +324,9 @@ export default function TunebatWorkflowPreview() {
           <a className="ss-primary" href="/batch/">
             Try 3 real loops free
           </a>
+          <a className={styles.secondaryLink} href="/batch/#pro">
+            Unlock 50-Loop Pro ($4.99 once)
+          </a>
           <a className={styles.secondaryLink} href="/bpm-key-detector/">
             Single-loop BPM &amp; Key
           </a>

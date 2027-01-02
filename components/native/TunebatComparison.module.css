@@ -753,6 +753,143 @@
 }
 
 /* Decision cards */
+.conversionBridge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.proBridgeCard {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.2rem, 2.5vw, 1.65rem);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 90, 31, 0.45);
+  background: linear-gradient(180deg, #171a24, #0e1017);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.07), 0 16px 36px rgba(0, 0, 0, 0.35);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.proBridgeCard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 4%, #ff5a1f 32%, #fbbf24 52%, #ff5a1f 74%, transparent 96%);
+}
+
+.proBridgeKicker {
+  font: 800 0.72rem/1.25 var(--pm, ui-monospace, SFMono-Regular, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.proBridgeTitle {
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem) !important;
+  line-height: 1.18 !important;
+  margin: 0 !important;
+}
+
+.proBridgeList {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 9px;
+  color: #cdd4e1;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.proBridgeList strong {
+  color: #f3f5f8;
+}
+
+.proBridgeList code {
+  font-family: var(--pm, ui-monospace, SFMono-Regular, monospace);
+  font-size: 0.86em;
+  color: #fbbf24;
+}
+
+.proBridgeSpecimen {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #090b10;
+  border: 1px solid #262d3f;
+  min-width: 0;
+}
+
+.proBridgeSpecimenLabel {
+  font: 700 0.72rem/1.2 var(--pm, ui-monospace, SFMono-Regular, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9ba4b8;
+}
+
+.proBridgeCode {
+  font: 700 0.88rem/1.4 var(--pm, ui-monospace, SFMono-Regular, monospace);
+  color: #eef1f6;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.tokBpm {
+  color: #ff9a66;
+}
+
+.tokKey {
+  color: #6ee7b7;
+}
+
+.tokCsv {
+  color: #fbbf24;
+  font-family: var(--pm, ui-monospace, SFMono-Regular, monospace);
+}
+
+.proBridgeSpecimenMeta {
+  font-size: 0.82rem;
+  color: #b4bdcc;
+}
+
+.proBridgeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.proBridgeActions :global(.ss-primary) {
+  margin-top: 0;
+  min-height: 46px;
+  padding-inline: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #fff;
+}
+
+.proBridgeFootnote {
+  margin: 0 !important;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #9ca5b6 !important;
+}
+
+.emailBridgeWrap {
+  min-width: 0;
+}
+
+.emailBridgeWrap :global(.email-report-card) {
+  max-inline-size: none;
+  margin-inline: 0;
+}
+
 .decisionGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -850,6 +987,12 @@
   }
 }
 
+@media (max-width: 56rem) {
+  .conversionBridge {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 48rem) {
   .decisionGrid {
     grid-template-columns: 1fr;
@@ -861,6 +1004,7 @@
 
   .heroActions > *,
   .honestyActions > *,
+  .proBridgeActions > *,
   .bulkActions > * {
     width: 100%;
     justify-content: center;

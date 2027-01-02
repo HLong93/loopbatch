@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
 import {
   FREE_PREVIEW_MAX_LOOPS,
   PREVIEW_TEMPLATES,
@@ -13,6 +14,9 @@ import {
 import siteConfig from '../lib/site-config.json' with { type: 'json' }
 import tunebatContent from '../content/vs-tunebat.json' with { type: 'json' }
 import mikContent from '../content/vs-mixed-in-key.json' with { type: 'json' }
+import homeContent from '../content/home.json' with { type: 'json' }
+import pricingContent from '../content/pricing.json' with { type: 'json' }
+import { handleEmailReport } from '../worker.mjs'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -90,6 +94,9 @@ test('route config, registry, footer, PrivacyChoices, llms.txt, and inbound link
   assert.equal(route.canonical, path)
   assert.equal(route.index, true)
   assert.equal(route.contentKey, 'vs-tunebat')
+  assert.equal(route.title, tunebatContent.title)
+  assert.equal(route.description, tunebatContent.description)
+  assert.equal(route.lastModified, '2027-01-02')
   assert.ok([...route.title].length >= 15 && [...route.title].length <= 65, `title length ${[...route.title].length}`)
   assert.ok([...route.description].length >= 50 && [...route.description].length <= 165, `desc length ${[...route.description].length}`)
   assert.ok(siteConfig.footerGroups.some((g) => g.links.some((l) => l.href === path)))
@@ -99,6 +106,9 @@ test('route config, registry, footer, PrivacyChoices, llms.txt, and inbound link
   assert.ok(read('../components/native/BatchPage.tsx').includes(`href="${path}"`))
   assert.ok(read('../components/native/KeyBpmDetectorPage.tsx').includes(`href="${path}"`))
   assert.ok(read('../components/native/MixedInKeyComparison.tsx').includes(`href="${path}"`))
+  assert.ok(read('../components/native/HomePage.tsx').includes(`href="${path}"`))
+  assert.ok(JSON.stringify(homeContent).includes(`(${path})`))
+  assert.ok(JSON.stringify(pricingContent).includes(`(${path})`))
 
   const llms = read('../app/llms.txt/guide.md')
   const expectedUrl = `https://${siteConfig.domain}${path}`
@@ -110,9 +120,13 @@ test('vs-tunebat content respects Battlecard 06 honesty, pricing truth, unique H
   assert.ok([...tunebatContent.title].length >= 15 && [...tunebatContent.title].length <= 65)
   assert.ok([...tunebatContent.description].length >= 50 && [...tunebatContent.description].length <= 165)
 
+  const stalePriceRe = new RegExp(`\\${String.fromCharCode(36)}12\\b`)
   const raw = JSON.stringify(tunebatContent)
   assert.ok(raw.includes('$4.99 once'), 'must state real $4.99 once Pro price')
-  assert.equal(/\$12\b/.test(raw), false, 'must never contain stale $12 pricing')
+  assert.match(raw, /Rekordbox/i, 'must mention Rekordbox-ready workflow')
+  assert.match(raw, /Serato/i, 'must mention Serato-ready workflow')
+  assert.match(raw, /mapping\.csv/i, 'must mention mapping.csv manifest')
+  assert.equal(stalePriceRe.test(raw), false, 'must never contain stale $12 pricing')
   assert.ok(raw.includes('$7.99'), 'must mention Tunebat Analyzer Pro monthly price')
   assert.ok(raw.includes('$35.88'), 'must mention Tunebat Analyzer Pro annual price')
   assert.ok(raw.includes('$19.99'), 'must mention full Tunebat Toolkit price')
@@ -122,11 +136,17 @@ test('vs-tunebat content respects Battlecard 06 honesty, pricing truth, unique H
 
   const graph = tunebatContent.schema['@graph']
   assert.ok(Array.isArray(graph))
+  assert.ok(graph.every((n) => typeof n['@type'] === 'string'), 'all JSON-LD @graph nodes must use string @type')
+  assert.ok(graph.some((n) => n['@type'] === 'WebPage' && n.url === 'https://audiobpmcalculator.com/vs-tunebat/'))
   assert.ok(graph.some((n) => n['@type'] === 'Article' && n.url === 'https://audiobpmcalculator.com/vs-tunebat/'))
   assert.ok(graph.some((n) => n['@type'] === 'BreadcrumbList'))
   const faqNode = graph.find((n) => n['@type'] === 'FAQPage')
   assert.ok(faqNode)
   assert.equal(faqNode.mainEntity.length, tunebatContent.faq.length)
+  for (let i = 0; i < tunebatContent.faq.length; i++) {
+    assert.equal(faqNode.mainEntity[i].name, tunebatContent.faq[i].question)
+    assert.equal(faqNode.mainEntity[i].acceptedAnswer.text, tunebatContent.faq[i].answer)
+  }
 
   const css = read('../components/native/TunebatComparison.module.css')
   assert.equal(/#(?:6366f1|7c3aed|8b5cf6|a855f7|4f46e5)/i.test(css), false, 'must avoid purple/indigo gradients')
@@ -138,7 +158,70 @@ test('vs-tunebat content respects Battlecard 06 honesty, pricing truth, unique H
   assert.ok(css.includes(':not(:global(.ss-primary))'), 'must exclude :global(.ss-primary) from .article a')
   assert.ok(css.includes('.heroActions :global(.ss-primary)'), 'must style .heroActions :global(.ss-primary)')
   assert.ok(css.includes('.honestyActions :global(.ss-primary)'), 'must style .honestyActions :global(.ss-primary)')
+  assert.ok(css.includes('.proBridgeActions :global(.ss-primary)'), 'must style .proBridgeActions :global(.ss-primary)')
 
   const pageTsx = read('../components/native/TunebatComparison.tsx')
+  const previewTsx = read('../components/native/TunebatWorkflowPreview.tsx')
+  const emailCardTsx = read('../components/native/EmailReportCard.tsx')
   assert.equal(/Battlecard\s*06/i.test(pageTsx), false, 'must not expose internal Battlecard 06 label')
+
+  for (const [label, src] of [
+    ['TunebatComparison.tsx', pageTsx],
+    ['TunebatWorkflowPreview.tsx', previewTsx],
+    ['EmailReportCard.tsx', emailCardTsx],
+    ['content/home.json', JSON.stringify(homeContent)],
+    ['content/pricing.json', JSON.stringify(pricingContent)],
+  ]) {
+    assert.equal(stalePriceRe.test(src), false, `${label} must never contain stale $12 pricing`)
+  }
+
+  assert.ok(emailCardTsx.includes("'/vs-tunebat/'"), 'EmailReportSourcePath must include /vs-tunebat/')
+  assert.ok(pageTsx.includes('<EmailReportCard'), 'TunebatComparison must render EmailReportCard')
+  assert.ok(pageTsx.includes('sourcePath="/vs-tunebat/"'), 'EmailReportCard must pass sourcePath="/vs-tunebat/"')
+  assert.ok(pageTsx.includes('href="/batch/#pro"'), 'Pro conversion card must link to /batch/#pro')
+  assert.ok(pageTsx.includes('href="/batch/"'), 'Pro conversion card must link to /batch/')
+  assert.ok(pageTsx.includes('href="/pricing/"'), 'Pro conversion card must link to /pricing/')
+  assert.ok(pageTsx.includes('data-vs-tunebat-pro-cta="true"'), 'Pro CTA must include data-vs-tunebat-pro-cta attribute')
+})
+
+test('handleEmailReport accepts and stores /vs-tunebat/ checklist leads', async () => {
+  const sqlite = new DatabaseSync(':memory:')
+  const DB = {
+    prepare(sql) {
+      const stmt = sqlite.prepare(sql)
+      return {
+        run: async () => ({ success: true, meta: stmt.run() }),
+        bind: (...values) => ({
+          run: async () => ({ success: true, meta: stmt.run(...values) }),
+        }),
+      }
+    },
+  }
+  const origin = 'https://audiobpmcalculator.com'
+  const res = await handleEmailReport(
+    new Request(`${origin}/api/email-report`, {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'dj@example.com',
+        website: '',
+        sourcePath: '/vs-tunebat/',
+        marketingOptIn: false,
+        summary: { sourcePath: '/vs-tunebat/', pattern: 'suffix', checklistOnly: true, trackCount: 0, tracks: [] },
+      }),
+    }),
+    { DB, SHIPSITE_ENVIRONMENT: 'production' },
+  )
+  assert.equal(res.status, 200)
+  const body = await res.json()
+  assert.equal(body.ok, true)
+  assert.equal(body.stored, true)
+  assert.equal(body.emailed, false)
+
+  const rows = sqlite.prepare('SELECT email, source_path, marketing_opt_in FROM email_leads').all()
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].email, 'dj@example.com')
+  assert.equal(rows[0].source_path, '/vs-tunebat/')
+  assert.equal(rows[0].marketing_opt_in, 0)
+  sqlite.close()
 })

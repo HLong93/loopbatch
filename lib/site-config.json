@@ -819,8 +819,8 @@
     {
       "path": "/vs-tunebat/",
       "contentKey": "vs-tunebat",
-      "title": "LoopBatch vs Tunebat: Tunebat Alternative for Batch BPM",
-      "description": "Honest LoopBatch vs Tunebat comparison. Keep Tunebat for full-song energy & mood, or use LoopBatch for local half-time fixes and batch ZIP renaming.",
+      "title": "LoopBatch vs Tunebat: 50-Loop Local BPM, Key & CSV ($4.99)",
+      "description": "Compare LoopBatch vs Tunebat: zero-upload browser BPM & Key detection for 3 loops free or 50 loops/batch ($4.99 once) with CSV & Rekordbox/Serato-ready names.",
       "index": true,
       "canonical": "/vs-tunebat/",
       "navLabel": "LoopBatch vs Tunebat",
@@ -834,7 +834,7 @@
         "tunebat key finder alternative",
         "batch bpm finder"
       ],
-      "lastModified": "2027-01-01"
+      "lastModified": "2027-01-02"
     },
     {
       "path": "/help/",

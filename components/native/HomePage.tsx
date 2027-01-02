@@ -24,6 +24,7 @@ export default function HomePage({content,route,config}:NativeRouteProps){
      <a href="/batch/">Batch rename 3 loops free</a>
      <a href="/tap-tempo/">Tap tempo</a>
      {secondaryCta&&<a href={secondaryCta.href}>{secondaryCta.label}</a>}
+     <a href="/vs-tunebat/">LoopBatch vs Tunebat</a>
     </nav>
    </HeroTool>
    <section className="ss-section email-report-band" aria-label="Email batch checklist">

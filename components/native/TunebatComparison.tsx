@@ -1,6 +1,8 @@
+import { Fragment } from 'react'
 import { Faq } from '../Layout'
 import { SiteFooter, SiteHeader } from '../site/SiteChrome'
 import { Copy } from './Copy'
+import EmailReportCard from './EmailReportCard'
 import TunebatWorkflowPreview from './TunebatWorkflowPreview'
 import type { NativeRouteProps } from './registry'
 import styles from './TunebatComparison.module.css'
@@ -51,6 +53,7 @@ export default function TunebatComparison({ config, content, route }: NativeRout
             <nav className={styles.heroAnchors} aria-label="Jump to section">
               <a href="#preview">Before/After Preview</a>
               <a href="#comparison">Side-by-side table</a>
+              <a href="#pro-bridge">$4.99 Pro &amp; DJ Checklist</a>
               <a href="#when-to-choose">Switch vs. stay</a>
               <a href="#migrate">3-step handoff</a>
               <a href="#faq">FAQ</a>
@@ -68,92 +71,167 @@ export default function TunebatComparison({ config, content, route }: NativeRout
           </section>
 
           {content.sections.map(({ id, title, body, table, items }) => (
-            <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-              <h2 id={`${id}-title`}>{title}</h2>
-              <p className={id === 'faq' ? styles.disclosure : undefined}>
-                <Copy text={body} />
-              </p>
+            <Fragment key={id}>
+              <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+                <h2 id={`${id}-title`}>{title}</h2>
+                <p className={id === 'faq' ? styles.disclosure : undefined}>
+                  <Copy text={body} />
+                </p>
 
-              {table && (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table} aria-labelledby={`${id}-title`}>
-                    <thead>
-                      <tr>
-                        {table.columns.map((col) => (
-                          <th key={col} scope="col">
-                            {col}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {table.rows.map(({ cells: [label, ...values] }) => (
-                        <tr key={label}>
-                          <th scope="row">{label}</th>
-                          {values.map((text, i) => (
-                            <td key={table.columns[i + 1]} data-label={table.columns[i + 1]}>
-                              <Copy text={text} />
-                            </td>
+                {table && (
+                  <div className={styles.tableWrap}>
+                    <table className={styles.table} aria-labelledby={`${id}-title`}>
+                      <thead>
+                        <tr>
+                          {table.columns.map((col) => (
+                            <th key={col} scope="col">
+                              {col}
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {table.rows.map(({ cells: [label, ...values] }) => (
+                          <tr key={label}>
+                            <th scope="row">{label}</th>
+                            {values.map((text, i) => (
+                              <td key={table.columns[i + 1]} data-label={table.columns[i + 1]}>
+                                <Copy text={text} />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-              {items && (
-                <div className={styles.decisionGrid}>
-                  {items.map((item, idx) => (
-                    <div
-                      key={item.title}
-                      className={`${styles.decisionCard} ${idx === 0 ? styles.decisionSwitch : ''}`}
-                    >
-                      <h3>{item.title}</h3>
-                      <ul className={styles.decisionList}>
-                        {item.body
-                          .split('\n')
-                          .map((line) => line.trim())
-                          .filter(Boolean)
-                          .map((line) => (
-                            <li key={line}>
-                              <Copy text={line} />
-                            </li>
-                          ))}
+                {items && (
+                  <div className={styles.decisionGrid}>
+                    {items.map((item, idx) => (
+                      <div
+                        key={item.title}
+                        className={`${styles.decisionCard} ${idx === 0 ? styles.decisionSwitch : ''}`}
+                      >
+                        <h3>{item.title}</h3>
+                        <ul className={styles.decisionList}>
+                          {item.body
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((line) => (
+                              <li key={line}>
+                                <Copy text={line} />
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {id === 'migrate' && (
+                  <ol className={styles.stepsList}>
+                    {MIGRATION_STEPS.map((item) => (
+                      <li key={item.step} className={styles.stepCard}>
+                        <span className={styles.stepNumber}>{item.step}</span>
+                        <h3>{item.title}</h3>
+                        <p>
+                          <Copy text={item.body} />
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
+                {id === 'faq' && (
+                  <>
+                    <Faq items={content.faq ?? []} />
+                    <nav className={styles.relatedNav} aria-label="Related LoopBatch links">
+                      <a href="/batch/">Batch Rename (3 loops free)</a>
+                      <a href="/batch/#pro">LoopBatch Pro ($4.99 once)</a>
+                      <a href="/bpm-key-detector/">BPM &amp; Key Detector</a>
+                      <a href="/sample-pack-validator/">Sample Pack Validator</a>
+                      <a href="/audio-batch-splitter/">Audio Batch Size Planner</a>
+                      <a href="/guides/ableton-auto-detect-bpm/">Ableton Auto-Detect BPM</a>
+                      <a href="/vs-mixed-in-key/">LoopBatch vs Mixed In Key</a>
+                      <a href="/pricing/">Pricing ($4.99 once)</a>
+                    </nav>
+                  </>
+                )}
+              </section>
+
+              {id === 'comparison' && (
+                <section id="pro-bridge" className={styles.section} aria-labelledby="pro-bridge-title">
+                  <div className={styles.conversionBridge}>
+                    <aside className={styles.proBridgeCard} aria-labelledby="pro-bridge-title">
+                      <span className={styles.proBridgeKicker}>
+                        FREE CORE TOOLS VS $4.99 ONE-TIME PRO
+                      </span>
+                      <h2 id="pro-bridge-title" className={styles.proBridgeTitle}>
+                        Start with 3 loops free — unlock 50-loop packs for $4.99 once
+                      </h2>
+                      <ul className={styles.proBridgeList}>
+                        <li>
+                          <strong>Free ($0 forever):</strong> Core BPM &amp; Key tools (
+                          <a href="/bpm-key-detector/">BPM &amp; Key Detector</a>,{' '}
+                          <a href="/tap-tempo/">Tap Tempo</a>) plus 3-loop local batch ZIP (BPM-only filenames, no
+                          account).
+                        </li>
+                        <li>
+                          <strong>LoopBatch Pro ($4.99 once, no subscription):</strong> Up to{' '}
+                          <strong>50 loops &amp; 64 MB per batch</strong>, editable{' '}
+                          <strong>BPM + Musical Key + Camelot</strong> templates for Rekordbox/Serato/DAW folders,
+                          collision-safe byte-identical ZIP, and formula-safe <code>mapping.csv</code> manifest. 100%
+                          browser-local (zero audio uploads).
+                        </li>
                       </ul>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {id === 'migrate' && (
-                <ol className={styles.stepsList}>
-                  {MIGRATION_STEPS.map((item) => (
-                    <li key={item.step} className={styles.stepCard}>
-                      <span className={styles.stepNumber}>{item.step}</span>
-                      <h3>{item.title}</h3>
-                      <p>
-                        <Copy text={item.body} />
+                      <div className={styles.proBridgeSpecimen} aria-label="Sample Pro output filename and CSV">
+                        <span className={styles.proBridgeSpecimenLabel}>
+                          Example Pro output inside LoopBatch-Pro.zip
+                        </span>
+                        <code className={styles.proBridgeCode}>
+                          Midnight_Groove_<span className={styles.tokBpm}>124BPM</span>_
+                          <span className={styles.tokKey}>8A_Am</span>.wav
+                        </code>
+                        <span className={styles.proBridgeSpecimenMeta}>
+                          Plus <code className={styles.tokCsv}>mapping.csv</code> (Original, Exported, BPM, Key,
+                          Camelot)
+                        </span>
+                      </div>
+                      <div className={styles.proBridgeActions}>
+                        <a
+                          className="ss-primary"
+                          href="/batch/#pro"
+                          data-vs-tunebat-pro-cta="true"
+                        >
+                          Unlock 50-Loop Pro — $4.99 once
+                        </a>
+                        <a className={styles.ctaSecondary} href="/batch/">
+                          Try 3 loops free first
+                        </a>
+                      </div>
+                      <p className={styles.proBridgeFootnote}>
+                        Free core tools &amp; 3-loop batch · $4.99 one-time Pro for 50 loops/batch &amp; CSV manifest
+                        · <a href="/pricing/">Compare Free vs. Pro</a> ·{' '}
+                        <a href="/bpm-key-detector/">Single-loop BPM &amp; Key</a>
                       </p>
-                    </li>
-                  ))}
-                </ol>
-              )}
+                    </aside>
 
-              {id === 'faq' && (
-                <>
-                  <Faq items={content.faq ?? []} />
-                  <nav className={styles.relatedNav} aria-label="Related LoopBatch links">
-                    <a href="/batch/">Batch Rename (3 loops free)</a>
-                    <a href="/bpm-key-detector/">BPM &amp; Key Detector</a>
-                    <a href="/sample-pack-validator/">Sample Pack Validator</a>
-                    <a href="/guides/ableton-auto-detect-bpm/">Ableton Auto-Detect BPM</a>
-                    <a href="/vs-mixed-in-key/">LoopBatch vs Mixed In Key</a>
-                    <a href="/pricing/">Pricing ($4.99 once)</a>
-                  </nav>
-                </>
+                    <div className={styles.emailBridgeWrap}>
+                      <EmailReportCard
+                        sourcePath="/vs-tunebat/"
+                        cheatSheetMode
+                        tag="FREE DJ BATCH WORKFLOW CHECKLIST"
+                        heading="Get the DJ & Producer Batch Naming Checklist"
+                        intro="Email yourself the 3-step browser-local workflow for half-time checks, Rekordbox/Serato/DAW filename templates, and 50-loop mapping.csv QA."
+                        submitLabel="Email me the checklist"
+                      />
+                    </div>
+                  </div>
+                </section>
               )}
-            </section>
+            </Fragment>
           ))}
         </article>
       </main>
