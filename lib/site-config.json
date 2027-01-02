@@ -837,6 +837,25 @@
       "lastModified": "2027-01-02"
     },
     {
+      "path": "/tunebat-vs-mixed-in-key/",
+      "contentKey": "tunebat-vs-mixed-in-key",
+      "title": "Tunebat vs Mixed In Key vs LoopBatch (2027 Honest Guide)",
+      "description": "Comparing Tunebat vs Mixed In Key — or a free browser alternative? Compare BPM/key detection, DJ cues, local privacy & $4.99 once batch ZIP renaming.",
+      "index": true,
+      "canonical": "/tunebat-vs-mixed-in-key/",
+      "navLabel": "Tunebat vs Mixed In Key",
+      "role": "comparison",
+      "routeArchetype": "comparison",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "keywords": [
+        "tunebat vs mixed in key",
+        "mixed in key free alternative",
+        "batch bpm finder"
+      ],
+      "lastModified": "2027-01-02"
+    },
+    {
       "path": "/help/",
       "contentKey": "help",
       "title": "Help Center: Audio, Batch Exports & Billing | LoopBatch",
@@ -1589,6 +1608,10 @@
         {
           "label": "LoopBatch vs Tunebat",
           "href": "/vs-tunebat/"
+        },
+        {
+          "label": "Tunebat vs Mixed In Key",
+          "href": "/tunebat-vs-mixed-in-key/"
         }
       ]
     },

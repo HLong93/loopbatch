@@ -50,6 +50,7 @@
 - [Ableton find BPM of clip](https://audiobpmcalculator.com/ableton-find-bpm-of-clip/): Compare four Ableton Live clip BPM workflows, calculate exact tempo with reverb-tail correction, and batch-tag up to 50 loops locally ($4.99 once for Pro).
 - [LoopBatch vs Mixed In Key](https://audiobpmcalculator.com/vs-mixed-in-key/): Compare workflows.
 - [LoopBatch vs Tunebat](https://audiobpmcalculator.com/vs-tunebat/): Compare browser BPM/key workflows, local Standard vs High Accuracy processing, and offline batch ZIP renaming.
+- [Tunebat vs Mixed In Key vs LoopBatch](https://audiobpmcalculator.com/tunebat-vs-mixed-in-key/): Three-way comparison of song catalog lookup, desktop DJ cue libraries, and local browser batch sample-pack ZIP + CSV handoff ($4.99 once Pro).
 - [Help](https://audiobpmcalculator.com/help/): Troubleshoot analysis and export.
 - [LoopBatch for beatmakers](https://audiobpmcalculator.com/for-beatmakers/): Organize loops for a session.
 - [Invoice help](https://audiobpmcalculator.com/invoice/): Find purchase documentation.
