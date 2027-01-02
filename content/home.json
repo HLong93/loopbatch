@@ -131,7 +131,10 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": [
+          "WebApplication",
+          "SoftwareApplication"
+        ],
         "name": "LoopBatch",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Web",

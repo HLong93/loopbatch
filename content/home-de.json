@@ -50,7 +50,7 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": ["WebApplication", "SoftwareApplication"],
     "name": "LoopBatch",
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Web",

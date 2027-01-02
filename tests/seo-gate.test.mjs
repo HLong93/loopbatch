@@ -37,8 +37,18 @@ for (const [label, from, to, reason] of [
   ['broken JSON-LD', '"@graph":', '"@graph"', /invalid JSON-LD/],
   ['empty graph', '[{"@type":"WebPage"}]', '[]', /empty JSON-LD/],
   ['unverified rating', 'WebPage', 'AggregateRating', /rating/],
+  ['unverified rating in multi-type array', '"WebPage"', '["WebApplication","AggregateRating"]', /rating/],
+  ['empty @type array', '"WebPage"', '[]', /empty JSON-LD/],
+  ['non-string item in @type array', '"WebPage"', '["WebApplication",123]', /invalid JSON-LD graph or type/],
+  ['blank item in @type array', '"WebPage"', '["WebApplication","   "]', /empty JSON-LD/],
 ]) test(`gate rejects ${label}`, () => {
   assert.throws(() => inspectPage(html.replace(from, to), route), reason)
+})
+
+test('gate accepts Schema.org multi-type @type array such as ["WebApplication", "SoftwareApplication"]', () => {
+  const multiTypeHtml = html.replace('"WebPage"', '["WebApplication","SoftwareApplication"]')
+  const result = inspectPage(multiTypeHtml, route)
+  assert.equal(result.h1, 'rename loops')
 })
 
 test('sitemap must be well formed and match the indexable route set exactly', () => {
