@@ -9,6 +9,8 @@ import ProCard from './ProCard'
 import EmailReportCard from './EmailReportCard'
 import {count} from '@/lib/free-events'
 import {readAudio,issue,LoopLimitError} from '@/lib/decode'
+import {diagnoseDecodeFailure,type DecodeFailureDiagnosis} from '@/lib/decode-fallback'
+import DecodeFallbackCard from './DecodeFallbackCard'
 import {download,preview,testLoop} from '@/lib/batch'
 import {assessBatchAttempt,describeFreeLimitNotice,type BatchLimitAssessment} from '@/lib/batch-offer'
 import {resolveBatchEntrySource,type ProAnchorMode,type ProEntrySource} from '@/lib/pro-funnel'
@@ -58,6 +60,7 @@ export default function BatchTool(){
  const [drawer,setDrawer]=useState(false)
  const [limitAttempt,setLimitAttempt]=useState<BatchLimitAssessment|null>(null)
  const [exported,setExported]=useState(false)
+ const [decodeFailure,setDecodeFailure]=useState<DecodeFailureDiagnosis|null>(null)
  const [message,setMessage]=useState('')
  const nextRowIdRef=useRef(0)
  const audioCtxRef=useRef<AudioContext|null>(null)
@@ -127,24 +130,27 @@ export default function BatchTool(){
  function patch(id:string, changes:Partial<Row>){
   setRows(old=>old.map(r=>r.id===id?{...r,...changes}:r))
  }
- async function add(files:File[],demo=false){
+ async function add(files:File[],demo=false,replace=false){
   if(!files.length||busy)return
-  const assessment=assessBatchAttempt(rows.map(r=>r.file),files,limit)
+  const existingFiles=replace?[]:rows.map(r=>r.file)
+  const assessment=assessBatchAttempt(existingFiles,files,limit)
   const overLimit=!demo && assessment.overFreeLimit
   setDrawer(overLimit)
   setLimitAttempt(overLimit?assessment:null)
   if(overLimit)setProCollapsed(false)
   if(assessment.overFreeLimit){if(!demo)count('batch_limit','batch',{reason:'capacity'});setMessage('');return}
-  setBusy(true);setExported(false)
-  if(!rows.length)countedConfirmation.current=false
+  if(replace)release()
+  setBusy(true);setExported(false);setDecodeFailure(null)
+  if(replace||!rows.length)countedConfirmation.current=false
   if(demo)count('demo_start','batch_sample')
   else {
    count('file_selected','batch')
    count('task_start','batch')
   }
   let reason='',usable=0,manual=false,limited=false
+  let firstFailure:DecodeFailureDiagnosis|null=null
   const added=files.map(file=>({id:'row-' + ++nextRowIdRef.current,demo,file,note:'Waiting',value:''}))
-  setRows(old=>old.concat(added))
+  setRows(old=>replace?added:old.concat(added))
   for(const [i,{file,id}] of added.entries()){
    if(!mounted.current)return
    setMessage(`Checking file ${i+1} of ${files.length}…`)
@@ -158,17 +164,25 @@ export default function BatchTool(){
     patch(id,{ready:true,...peaksFromBuffer(buf),value,note:value?`${strong?'Estimate':'Uncertain estimate'}: ${value} BPM`:'Silence or no clear beat. Enter a known BPM or skip.'})
     }catch(error){
     const failure=issue(error)
+    const diagnosis=diagnoseDecodeFailure(error,file)
+    if(!firstFailure)firstFailure=diagnosis
     if(error instanceof LoopLimitError)limited=true
     reason=!reason||reason===failure.code?failure.code:'mixed_errors'
     patch(id,{note:failure.message})
    }
   }
+  if(firstFailure&&!demo)setDecodeFailure(firstFailure)
   if(limited&&!demo)count('batch_limit','batch',{reason:'file_limit'})
   if(usable){
    const state=usable<files.length?'partial':'complete'
    count(demo?'demo_complete':'task_complete',demo?'batch_sample':'batch',{state,operation:manual?'manual_needed':'estimated'})
-  }else if(!demo)count('task_error','batch',{reason:reason||'unreadable'})
+  }else if(!demo){
+   count('task_error','batch',firstFailure?firstFailure.telemetryProps:{reason:reason||'unreadable'})
+  }
   setBusy(false);setMessage('')
+ }
+ function tryThreeTestLoops(){
+  void add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true,true)
  }
  const used=new Set<string>()
  const list=rows.map(r=>({...r,name:!r.skipped && valid(+r.value)?formatted(r.file,+r.value,used,pattern):''}))
@@ -260,12 +274,12 @@ export default function BatchTool(){
  {!rows.length&&<><div className="batch-drop-lead">Drop up to {limit} loops free</div><div className="batch-drop-spec">WAV, MP3, or M4A up to 8 MB and 30s each. Processed locally on this device.</div></>}
  <div className="ss-cluster batch-toolbar">
  {rows.length<limit&&<button ref={chooseBtnRef} type="button" className={rows.length||drawer?'ss-secondary':'ss-primary'} disabled={busy} onClick={()=>picker.current?.click()}>{rows.length?'Add files':'Choose files'}</button>}
- {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={()=>add([testLoop(120,'Break.wav'),testLoop(120,'break.wav'),testLoop(140,'Loop.wav')],true)}>Try 3 test loops</button>:<>
+ {!rows.length?<button type="button" data-shipsite-sample="" className="ss-secondary" disabled={busy} onClick={tryThreeTestLoops}>Try 3 test loops</button>:<>
  <div role="group" aria-label="Filename pattern" className="batch-patterns">
  {(Object.keys(patterns) as Pattern[]).map(key=><button type="button" className="batch-pat-btn" key={key} aria-pressed={pattern===key} disabled={busy} onClick={()=>{setPattern(key);setMessage('')}}>{patterns[key]}</button>)}
  </div>
  <button type="button" className="batch-btn batch-confirm-all" disabled={busy||!pending.length} onClick={confirmAll}>Confirm all ({pending.length})</button>
- <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setLimitAttempt(null);setExported(false);setMessage('')}}>Reset</button></>}
+ <button type="button" className="batch-btn" disabled={busy} onClick={()=>{release();setRows([]);setDrawer(false);setLimitAttempt(null);setDecodeFailure(null);setExported(false);setMessage('')}}>Reset</button></>}
  </div>
  </div>
  {pro ? <strong role="status">Pro active · Reset to open the 50-loop workspace · <a href="/api/pay/account">Google account</a></strong> : billing.returning ? <div className="ss-flow">
@@ -278,6 +292,7 @@ export default function BatchTool(){
   </div>
  </div> : null}
  {drawer&&limitAttempt&&<LaunchNotice assessment={limitAttempt} canUpgrade={billing.loaded&&billing.ready===true&&billing.products.includes('pro')&&!pro&&!billing.returning} onJumpToPro={handleExpandPro} close={()=>{setDrawer(false);setLimitAttempt(null);setMessage('');(chooseBtnRef.current??dropRef.current?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus()}}/>}
+ {decodeFailure&&!busy&&<DecodeFallbackCard diagnosis={decodeFailure} surface="batch" busy={busy} onTrySample={tryThreeTestLoops} onChooseAnother={()=>picker.current?.click()}/>}
  {list.map(({id,peaks,duration=0,peakDb=-Infinity,demo,file,note,value,name,confirmed,skipped,ready},i)=>{
   const isPlaying=playing===id
   function edit(value:string){patch(id,{value,confirmed:false});setMessage('')}
@@ -332,7 +347,7 @@ export default function BatchTool(){
      patch(id,{confirmed:!confirmed});setMessage('')}}>{confirmed?'Confirmed ✓':'Confirm BPM'}</button>:<span>Enter 1–999 BPM</span>}
    </>}
    {ready&&<button type="button" className="batch-btn" disabled={busy} onClick={()=>{patch(id,{skipped:!skipped,confirmed:false});setMessage('')}}>{skipped?'Restore':'Skip'}</button>}
-   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);setRows(old=>old.filter(r=>r.id!==id));setExported(false);setDrawer(false);setLimitAttempt(null);setMessage('')}}>Remove</button>
+   <button type="button" className="batch-btn" disabled={busy} onClick={()=>{if(isPlaying)stop();bufferCacheRef.current.delete(id);const remaining=rows.filter(r=>r.id!==id);setRows(remaining);if(!remaining.some(r=>!r.ready))setDecodeFailure(null);setExported(false);setDrawer(false);setLimitAttempt(null);setMessage('')}}>Remove</button>
    </div>
   </div>
  })}

@@ -8,19 +8,28 @@ export type EmailReportTrackSummary = {
   confirmed?: boolean
 }
 
+export type EmailReportSourcePath =
+  | '/'
+  | '/batch/'
+  | '/pitch-shift-bpm-calculator/'
+  | '/tempo-change-calculator/'
+  | '/half-time-double-time/'
+  | '/metronome/'
+
 export type EmailReportCardProps = {
-  sourcePath: '/' | '/batch/'
+  sourcePath: EmailReportSourcePath
   tracks?: EmailReportTrackSummary[]
   pattern?: string
+  cheatSheetMode?: boolean
 }
 
 export type EmailReportPayload = {
   email: string
   website: string
-  sourcePath: '/' | '/batch/'
+  sourcePath: EmailReportSourcePath
   marketingOptIn: boolean
   summary: {
-    sourcePath: '/' | '/batch/'
+    sourcePath: EmailReportSourcePath
     pattern: string
     checklistOnly: boolean
     trackCount: number
@@ -58,7 +67,7 @@ export function buildEmailReportPayload({
 }: {
   email: string
   website: string
-  sourcePath: '/' | '/batch/'
+  sourcePath: EmailReportSourcePath
   marketingOptIn: boolean
   checklistOnly: boolean
   pattern?: string
@@ -98,7 +107,7 @@ export function buildLocalChecklistText({
   tracks = [],
   checklistOnly = false,
 }: {
-  sourcePath: '/' | '/batch/'
+  sourcePath: EmailReportSourcePath
   tracks?: EmailReportTrackSummary[]
   checklistOnly?: boolean
 }): string {
@@ -123,7 +132,12 @@ export function buildLocalChecklistText({
   return lines.join('\n')
 }
 
-export default function EmailReportCard({ sourcePath, tracks = [], pattern }: EmailReportCardProps) {
+export default function EmailReportCard({
+  sourcePath,
+  tracks = [],
+  pattern,
+  cheatSheetMode = false,
+}: EmailReportCardProps) {
   const emailId = useId()
   const checklistOnlyId = useId()
   const optInId = useId()
@@ -146,21 +160,31 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
 
   const trackCount = tracks.length
   const loopWord = trackCount === 1 ? 'track filename & BPM' : 'track filenames & BPMs'
-  const subtitle = trackCount > 0
-    ? checklistOnly
-      ? `Checklist only: omits your ${trackCount} analyzed ${trackCount === 1 ? 'track filename' : 'track filenames'} and sends only the BPM & Key naming checklist.`
-      : `Sends the BPM & Key naming checklist plus your ${trackCount} analyzed ${loopWord}.`
-    : checklistOnly
-      ? 'Checklist only: sends only the local BPM & Key batch renaming checklist with no track filenames.'
-      : 'Get the local BPM & Key batch renaming checklist sent to your inbox.'
-
-  const disclosure = checklistOnly
-    ? 'Audio files stay on this device. Checklist-only mode sends only your email address—no analyzed track filenames or BPM values.'
+  const cardTag = cheatSheetMode ? 'FREE DAW CHEAT SHEET' : 'LOCAL WORKFLOW SUMMARY'
+  const cardHeading = cheatSheetMode
+    ? 'Get the DAW BPM Batch Naming Cheat Sheet'
+    : 'Email me my BPM/Key batch checklist & summary'
+  const submitLabel = cheatSheetMode ? 'Email my cheat sheet' : 'Email my checklist'
+  const subtitle = cheatSheetMode
+    ? 'Collision-safe {name}_{bpm}BPM_{camelot}_{key} rules, half/double-time checks, and DAW folder templates — emailed free.'
     : trackCount > 0
-      ? `Audio files stay on this device. Submitting sends your email address along with your ${trackCount} analyzed ${trackCount === 1 ? 'track filename and BPM' : 'track filenames and BPMs'}.`
-      : 'Audio files stay on this device. Submitting sends your email address and any analyzed track filenames and BPM values unless Checklist only is checked.'
+      ? checklistOnly
+        ? `Checklist only: omits your ${trackCount} analyzed ${trackCount === 1 ? 'track filename' : 'track filenames'} and sends only the BPM & Key naming checklist.`
+        : `Sends the BPM & Key naming checklist plus your ${trackCount} analyzed ${loopWord}.`
+      : checklistOnly
+        ? 'Checklist only: sends only the local BPM & Key batch renaming checklist with no track filenames.'
+        : 'Get the local BPM & Key batch renaming checklist sent to your inbox.'
 
-  const checklistText = buildLocalChecklistText({ sourcePath, tracks, checklistOnly })
+  const disclosure = cheatSheetMode
+    ? 'Audio never leaves your device. Submitting sends only your email address to receive the DAW BPM Batch Naming Cheat Sheet.'
+    : checklistOnly
+      ? 'Audio files stay on this device. Checklist-only mode sends only your email address—no analyzed track filenames or BPM values.'
+      : trackCount > 0
+        ? `Audio files stay on this device. Submitting sends your email address along with your ${trackCount} analyzed ${trackCount === 1 ? 'track filename and BPM' : 'track filenames and BPMs'}.`
+        : 'Audio files stay on this device. Submitting sends your email address and any analyzed track filenames and BPM values unless Checklist only is checked.'
+
+  const effectiveChecklistOnly = cheatSheetMode ? true : checklistOnly
+  const checklistText = buildLocalChecklistText({ sourcePath, tracks, checklistOnly: effectiveChecklistOnly })
 
   async function onCopyChecklist() {
     if (copyTimerRef.current !== null) {
@@ -196,7 +220,7 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
         website,
         sourcePath,
         marketingOptIn,
-        checklistOnly,
+        checklistOnly: effectiveChecklistOnly,
         pattern,
         tracks,
       })
@@ -237,8 +261,8 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
   return (
     <aside className="email-report-card" data-clarity-mask="true" aria-label="Email BPM and Key batch report">
       <div className="email-report-head">
-        <span className="email-report-tag">LOCAL WORKFLOW SUMMARY</span>
-        <h3>Email me my BPM/Key batch checklist &amp; summary</h3>
+        <span className="email-report-tag">{cardTag}</span>
+        <h3>{cardHeading}</h3>
         <p>{subtitle}</p>
       </div>
       <form className="email-report-form" data-email-report="true" data-clarity-mask="true" onSubmit={onSubmit} noValidate>
@@ -276,20 +300,22 @@ export default function EmailReportCard({ sourcePath, tracks = [], pattern }: Em
             />
           </label>
           <button type="submit" className="ss-primary email-report-submit" disabled={submitting}>
-            {submitting ? 'Sending…' : 'Email my checklist'}
+            {submitting ? 'Sending…' : submitLabel}
           </button>
         </div>
-        <label className="email-report-optin" htmlFor={checklistOnlyId}>
-          <input
-            id={checklistOnlyId}
-            name="checklistOnly"
-            type="checkbox"
-            checked={checklistOnly}
-            disabled={submitting}
-            onChange={(e) => setChecklistOnly(e.target.checked)}
-          />
-          <span>Checklist only (omit track filenames)</span>
-        </label>
+        {!cheatSheetMode && (
+          <label className="email-report-optin" htmlFor={checklistOnlyId}>
+            <input
+              id={checklistOnlyId}
+              name="checklistOnly"
+              type="checkbox"
+              checked={checklistOnly}
+              disabled={submitting}
+              onChange={(e) => setChecklistOnly(e.target.checked)}
+            />
+            <span>Checklist only (omit track filenames)</span>
+          </label>
+        )}
         <label className="email-report-optin" htmlFor={optInId}>
           <input
             id={optInId}

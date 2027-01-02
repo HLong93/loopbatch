@@ -219,15 +219,6 @@ function TempoChangeCalculator(){
         <span>Don’t know the original BPM?</span>
         <a href="/bpm-key-detector/">Detect BPM &amp; key locally →</a>
       </div>
-      <div className="tempo-handoff-card">
-        <p className="tempo-handoff-copy">
-          Renaming keeps your audio speed unchanged. Free up to 3 loops; Pro is $4.99 one-time for up to 50 loops per batch.
-        </p>
-        <div className="tempo-handoff-actions">
-          <a href="/batch/" className="tempo-handoff-cta">Check and rename my loops</a>
-          <a href="/pricing/" className="tempo-handoff-pricing">Compare Free vs Pro</a>
-        </div>
-      </div>
     </aside>
 
     <StudioSheet title="Tempo change" fields={sheetFields}>

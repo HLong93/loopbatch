@@ -10,6 +10,7 @@ import Studio from './Studio'
 import {DelayChart, KeyChart, NamePreview} from './MixTools'
 import {PitchShift, PulseCheck, LoopSamples} from './LoopTools'
 import {TransitionPlanner, NamingValidator} from './DjTools'
+import TopCalcProFunnel from './TopCalcProFunnel'
 
 const mixTools: Partial<Record<string, typeof DelayChart>> = {
  '/audio-file-size-calculator/': FileSize,
@@ -68,6 +69,7 @@ export default function CalculatorPage({config,content,route}:NativeRouteProps) 
   route.path==='/bpm-to-ms/' ? <DelayStudio/> :
    <div className="tool-workbench">{studio?<Studio path={route.path}/>:<MusicCalculator path={route.path}/>}</div>}
  <p><Copy text={content.heroText||''}/></p>
+ <TopCalcProFunnel path={route.path}/>
  </Section>
  <Section title={content.sections[0].title}>
  {content.sections.map((s,i)=><div key={s.id} id={s.id}>{i>0&&s.title&&<h3>{s.title}</h3>}<p><Copy text={s.body||''}/></p></div>)}

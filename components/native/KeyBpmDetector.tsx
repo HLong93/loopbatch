@@ -4,6 +4,8 @@ import {IdleScreen,BpmStepper} from './Analyzer'
 import {useState,useEffect,useRef,useCallback} from 'react'
 import {ToolFrame,Dropzone,PrimaryAction} from '../Layout'
 import {readAudio,issue} from '@/lib/decode'
+import {diagnoseDecodeFailure,type DecodeFailureDiagnosis} from '@/lib/decode-fallback'
+import DecodeFallbackCard from './DecodeFallbackCard'
 import {tempo} from '@/lib/tempo'
 import {detectKey,keys,formatTaggedName} from '@/lib/key'
 import {count} from '@/lib/free-events'
@@ -17,7 +19,7 @@ type Result=ReturnType<typeof detectKey>&ReturnType<typeof tempo>&{name:string,a
 export default function KeyBpmDetector(){
  const [file,setFile]=useState<File>(),[over,drag]=useState(false),[sample,setSample]=useState(false)
  const [reason,setReason]=useState('')
- const [stage,step]=useState(-1),[error,fail]=useState(''),[result,show]=useState<Result>()
+ const [stage,step]=useState(-1),[error,fail]=useState(''),[decodeFailure,setDecodeFailure]=useState<DecodeFailureDiagnosis|null>(null),[result,show]=useState<Result>()
  const [bpm,setBpm]=useState(''),[code,setCode]=useState(''),[message,notify]=useState('')
  const synth=useKeySynth(notify)
  const [playOnWheel,setPlayOnWheel]=useState(false)
@@ -44,12 +46,12 @@ export default function KeyBpmDetector(){
   setDownloadUrl(url)
   return ()=>URL.revokeObjectURL(url)
  },[result])
- function pick(f?:File){if(working)return;synth.stop();setFile(f);show(undefined);fail('');setSample(false);notify('')}
+ function pick(f?:File){if(working)return;synth.stop();setFile(f);show(undefined);fail('');setDecodeFailure(null);setSample(false);notify('')}
  async function run(demo=false){
   if(working||(!demo&&!file))return
   synth.stop()
   const source=demo?'key_detector_sample':'key_detector'
-  show(undefined);setSample(demo);fail('');step(0);notify('')
+  show(undefined);setSample(demo);fail('');setDecodeFailure(null);step(0);notify('')
   count(demo?'demo_start':'task_start',source)
   try{
    const audio=demo?new File([await (await fetch('/Funkorama.wav')).blob()],'Funkorama.wav'):file!
@@ -61,7 +63,7 @@ export default function KeyBpmDetector(){
    setBpm(beat.bpm?String(+beat.bpm.toFixed(2)):'');setCode(detected.camelot)
    show({...beat,...detected,name:audio.name,audioBuffer:buf,file:audio})
    count(demo?'demo_complete':'task_complete',source)
-  }catch(e){const problem=issue(e);setReason(problem.code);fail(problem.message)}finally{step(-1)}
+  }catch(e){const problem=issue(e);const diagnosis=diagnoseDecodeFailure(e,demo?undefined:file);setReason(problem.code);setDecodeFailure(diagnosis);fail(problem.message);if(!demo)count('task_error','key_detector',diagnosis.telemetryProps)}finally{step(-1)}
  }
  async function copy(){try{await navigator.clipboard.writeText(preview);notify('Filename copied.')}catch{notify('Select the filename above and copy it manually.')}}
  return <div data-capability="bpm-key-detector" data-operation="analyze" data-state={state} data-shipsite-manual-tasks="" data-clarity-mask="true">
@@ -100,7 +102,7 @@ export default function KeyBpmDetector(){
  </div></div>:<div className="console-input">
  <div onDragOver={e=>{e.preventDefault();drag(true)}} onDragLeave={()=>drag(false)} onDrop={e=>{e.preventDefault();drag(false);pick(e.dataTransfer.files[0])}}>
  <Dropzone over={over} choose={file?'Change audio':t.choose} file={<input type="file" data-clarity-mask="true" data-tool-input="audio" aria-label={t.choose} accept=".wav,.mp3,.m4a,audio/mp4" onChange={e=>{pick(e.target.files?.[0]);e.target.value=''}}/>}>{!file&&<span className="drop-icon"><svg width="26" height="26" viewBox="0 0 76 76" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M30 65H12V8H45L62 25V52M44 8V26H62M25 42L36 31L47 42M36 32V55M36 65H51M56 65H70"/></svg></span>}<strong data-clarity-mask="true">{file?.name||t.drop}</strong></Dropzone></div>
- {error&&<p role="alert">{error}</p>}
+ {decodeFailure?<DecodeFallbackCard diagnosis={decodeFailure} surface="detector" busy={working} onTrySample={()=>void run(true)}/>:error&&<p role="alert">{error}</p>}
  {file&&<PrimaryAction data-tool-action="run" onClick={()=>run()}>{t.run}</PrimaryAction>}
  </div>}
  {!working&&!result&&<div className="det-idle-side"><div className="sample"><div className="sample-pills"><button className="sample-pad" data-shipsite-sample="" onClick={()=>run(true)}><span className="pad-cue"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><path fill="currentColor" d="M1 0L8 4L1 8Z"/></svg></span><strong>Try Funkorama</strong><small>16s</small></button></div><a href="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3">Kevin MacLeod, excerpt</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
